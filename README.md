@@ -1,148 +1,121 @@
 # SCRIPE
 
-**Modular Monolith Platform** - enterprise-grade SCRIPE foundation for identity, tenancy, entitlements, compliance, docs, plugins, marketplace, and vertical-ready business applications.
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-111827.svg)](./LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](./SCRIPE-Backend)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000.svg)](./SCRIPE-Frontend)
+[![Flutter](https://img.shields.io/badge/Flutter-Dart%203.13%2B-02569B.svg)](./SCRIPE-Coach-App)
 
-Current strategic direction:
+**Enterprise Modular Monolith Platform** — unified SCRIPE foundation for identity, multi-tenancy, entitlements, compliance, catalog pricing, CRM, finance, HRMS, marketplace, plugins, sports operations, and vertical applications.
 
 ```text
 SCRIPE is the platform.
 Football Academy OS is the first vertical wedge.
 ```
 
-Football Academy OS Release 1 planning lives under `SCRIPE-Vertical/` and must include Academy Web Portal, Flutter Coach App, SCRIPE horizontal foundation, Sports Core, and Football Intelligence Engine together. See `SCRIPE-Vertical/README.md` before starting any Football OS work.
+Football Academy OS Release 1 planning lives under `SCRIPE-Vertical/` (Academy Web Portal, Flutter Coach App, SCRIPE horizontal foundation, Sports Core, and Football Intelligence Engine). See [`SCRIPE-Vertical/README.md`](./SCRIPE-Vertical/README.md) before starting Football OS work.
+
+---
 
 ## Repository Structure
 
-```
+```text
 SCRIPE/
-├── SCRIPE-Backend/        ← ASP.NET Core 10 · DDD · AstraFlow · CQRS
-├── SCRIPE-Frontend/       ← Next.js 16 · React 19 · TypeScript · Modular Clean Architecture
-├── SCRIPE-Vertical/       ← Vertical strategy, validation, showcase, and handoff material
-├── SCRIPE-Dev-Tools/      ← Developer Toolchain (v5.x)
-│   ├── scripe-cli/        ← CLI v5.1.3 — 202 commands across 11 categories (111 templates)
-│   ├── scripe-codegen/    ← @scripe/codegen v5.0.0 — Pure SSOT codegen & blueprint engine
-│   └── scripe-studio/     ← Visual Developer Dashboard v5.1.0 (Engine + UI)
-├── docs/                  ← Legacy/exported reference; durable docs live in frontend docs portal source
-├── docs-commercial/       ← Enterprise commercial documentation
-├── helm/                  ← Kubernetes Helm charts
-└── scripe.config.json     ← Monorepo configuration
+├── SCRIPE-Backend/        <- .NET 10 · 21 Sovereign Modules · AstraFlow 2.4.7 · Multi-DB + RLS
+├── SCRIPE-Frontend/       <- Next.js 16.4.6 · React 19.3.1 · Tailwind 4.3.5 · 17 Sub-Modules (MVVM)
+├── SCRIPE-Coach-App/      <- Flutter Mobile Client (Dart ^3.13.0) · Offline-First + BLoC
+├── SCRIPE-Docs-Portal/    <- Dedicated Docs Portal (:3002) · 7 Languages · Integrated /archify SSOT
+├── SCRIPE-Dev-Tools/      <- Developer Toolchain (v5.x)
+│   ├── scripe-cli/        <- CLI v5.1.3 — 202 commands across 11 categories (111 templates)
+│   ├── scripe-codegen/    <- @scripe/codegen v5.0.0 — Pure SSOT codegen & blueprint engine
+│   └── scripe-studio/     <- Visual Developer Dashboard v5.1.0 (Next.js 16 + Express 5)
+├── SCRIPE-Website/        <- Public Marketing Website (scripe.org)
+├── SCRIPE-Vertical/       <- Vertical strategy, validation, showcase, and handoff specs
+├── docs/                  <- Architecture Decision Records (docs/adr/INDEX.md) & exported references
+├── docker-compose.microservices.yml
+└── scripe.config.json     <- Monorepo configuration
 ```
+
+---
 
 ## Quick Start
 
-### Clone with Submodules
+### 1. Clone with Submodules
 
 ```bash
 git clone --recurse-submodules https://github.com/SCRIPE-org/SCRIPE.git
 cd SCRIPE
 ```
 
-### CLI Setup (First Time)
+### 2. Restore Dependencies & Verify Toolchain
 
 ```bash
-node tools/setup.js
+scripe restore
+scripe doctor --full
 ```
 
-### Using the CLI (Recommended)
+*(If `scripe` is not globally linked, run `node SCRIPE-Dev-Tools/scripe-cli/dist/bin/scripe.js <cmd>` from the monorepo root.)*
+
+### 3. Run Development Stack
 
 ```bash
-# Start everything (backend + frontend) in dev mode
+# Start Backend + Frontend (+ Docs Portal when needed)
 scripe dev all
 
 # Or start individually
-scripe dev frontend
-scripe dev backend
+scripe dev backend     # .NET 10 API (:5035)
+scripe dev frontend    # Next.js 16 Web App (:3000)
+scripe dev docs        # Docs Portal + /archify SSOT (:3002)
+scripe studio --dev    # SCRIPE Studio UI (:4200) + Engine (:4201)
 ```
 
-### Using SCRIPE Studio
+---
 
-```bash
-# Launch the visual developer dashboard
-scripe studio --dev
+## Platform Architecture
 
-# Or production mode
-scripe studio
-```
-
-### Manual Setup
-
-```bash
-# Backend
-cd SCRIPE-Backend
-dotnet restore
-dotnet run --project src/Host/API
-
-# Frontend
-cd SCRIPE-Frontend
-pnpm install
-pnpm dev
-```
-
-## Production
-
-```bash
-# Build everything
-scripe build all
-
-# Start production servers (auto-opens browser)
-scripe start all
-
-# With pre-compiled backend DLL (faster startup)
-scripe start all --published
-
-# Without auto-browser (CI/headless)
-scripe start all --no-browser
-```
-
-## Architecture
-
-| Layer | Technology | Description |
+| Layer | Technology | Scope & Capabilities |
 |---|---|---|
-| **Backend** | ASP.NET Core 10, EF Core, AstraFlow | Modular Monolith + DDD, Dynamic RBAC, Versioned API (v1) |
-| **Frontend** | Next.js 16, React 19, TypeScript | Modular Clean Architecture, MVVM |
-| **Database** | SQL Server, PostgreSQL, Oracle | Multi-tenant with RLS & data scoping |
-| **Auth** | JWT + Refresh Tokens | 2FA, Session Management, Impersonation |
-| **CLI** | Node.js, Commander, `@scripe/codegen` | 202 commands across 11 categories, 111 Handlebars templates |
-| **Studio** | Express 5 + Socket.io + Next.js 16 | Visual dashboard (22 routes, 182 endpoints), real-time execution |
+| **Backend** | .NET 10, EF Core, AstraFlow 2.4.7 | 21 sovereign DDD/CQRS modules, `Result<T>`, 5-layer PBAC, 3-TX idempotency, Outbox/Inbox |
+| **Frontend** | Next.js 16.4.6, React 19.3.1, TS 5, Tailwind 4.3.5 | 17 sub-modules, strict 5-layer SOLID MVVM, `@core/ui/*`, TanStack Query v5, Zustand v5, EN/AR RTL |
+| **Database** | SQL Server, PostgreSQL, Oracle | Multi-DB parity migrations (`scripe db diff --all-providers`) + database-enforced RLS |
+| **Mobile** | Flutter (Dart `^3.13.0`), BLoC, Drift | Offline-first pitch-side coaching app with secure token vault & bilingual RTL |
+| **Docs Portal** | Next.js 16.4.6, Vitest, Archify | 260+ modular docs specs, 7 languages (`en/ar/fr/ru/zh/es/de`), integrated `/archify` hub |
+| **Toolchain** | `scripe-cli` v5.1.3, `@scripe/codegen` v5.0.0, `scripe-studio` v5.1.0 | 202 commands, 111 templates, 99 `arch-check` rules, 22 Studio routes / 182 endpoints |
 
-## Key Features
+---
 
-- 🔐 **Dynamic RBAC** — Role-based access with field-level restrictions
-- 🏢 **Multi-Tenancy** — Hierarchical tenant tree with cascading permissions
-- 🌍 **Localization** — Arabic + English with JSON-based locale engine
-- 📊 **Audit System** — Full request/entity/security logging with SignalR
-- 🔄 **API Versioning** — URL-based versioning (`/api/v1/...`)
-- ♻️ **Recycle Bin** — Soft delete with bulk restore
-- 🛠️ **SCRIPE Studio v5.1** — Visual developer dashboard with Relations Canvas, 26 generators, and real-time terminal
-- ⚡ **CLI v5.1.3** — 202 commands for scaffolding, builds, Multi-DB & RLS, AstraFlow, crypto, docs, and 99 `arch-check` rules
-
-## CLI Quick Reference
-
-| Category | Commands |
-|---|---|
-| **Scaffolding** | `new-module`, `new-feature`, `new-event`, `new-spec`, `new-validator`, `new-enum`, `new-dto`, `new-mapper`, `new-repository`, `new-service`, `new-seeder`, `new-test`, `new-controller`, `new-job` |
-| **Dev & Build** | `dev`, `build`, `start`, `check`, `lint`, `format`, `install`, `restore` |
-| **Database & RLS** | `db add-migration`, `db update`, `db diff`, `db seed`, `db reset`, `db status`, `db backup`, `db restore`, `db rls status\|apply\|verify\|setup-dev-role`, `db outbox` |
-| **Studio & AstraFlow** | `studio`, `studio --dev`, `studio build`, `astraflow status\|inspect\|validate\|graph\|baseline\|compare` |
-| **Docker & Crypto** | `docker up\|down\|build\|logs\|status`, `crypto status\|verify\|rotate\|rewrap\|all` |
-| **Quality & Docs** | `test`, `e2e`, `audit`, `analyze`, `validate-locales`, `arch-check` (99 rules), `docs sync\|validate\|export\|ci` |
-| **Architecture** | `graph`, `stats`, `diff`, `inspect`, `unused`, `complexity`, `coverage merge`, `search` |
-| **Enterprise** | `cache flush`, `cache stats`, `tenant list`, `webhook test`, `feature toggle`, `benchmark` |
-| **Security** | `license check`, `secret-scan`, `cors check`, `permissions audit` |
+## Quality & Verification Gates
 
 ```bash
-scripe --help           # See all 202 commands
-scripe info             # Platform diagnostics dashboard
-scripe doctor           # Check prerequisites
+scripe build backend
+scripe build frontend
+scripe arch-check
+scripe check --quick
 ```
 
-## License
+---
 
-**Proprietary** — © 2025-2026 Seif Moustafa. All rights reserved. See [LICENSE](./LICENSE) for full terms.
+## Repository Ecosystem & Governance
 
-## Community
+All SCRIPE repositories share unified commercial licensing, security reporting, and engineering governance:
 
-- [Contributing Guide](./CONTRIBUTING.md)
-- [Code of Conduct](./CODE_OF_CONDUCT.md)
+| Repository | Role | Governance Policies |
+|---|---|---|
+| **SCRIPE** (Monorepo) | Root orchestration & `.agents/` governance | [LICENSE](./LICENSE) · [SECURITY](./SECURITY.md) · [CONTRIBUTING](./CONTRIBUTING.md) · [CODE_OF_CONDUCT](./CODE_OF_CONDUCT.md) |
+| **SCRIPE-Backend** | `.NET 10` Modular Monolith API | [`SCRIPE-Backend/README.md`](./SCRIPE-Backend/README.md) |
+| **SCRIPE-Frontend** | `Next.js 16` Web Platform | [`SCRIPE-Frontend/README.md`](./SCRIPE-Frontend/README.md) |
+| **SCRIPE-Dev-Tools** | CLI, Codegen & Studio | [`SCRIPE-Dev-Tools/README.md`](./SCRIPE-Dev-Tools/README.md) |
+| **SCRIPE-Docs-Portal** | Docs Portal & `/archify` SSOT | [`SCRIPE-Docs-Portal/README.md`](./SCRIPE-Docs-Portal/README.md) |
+| **SCRIPE-Coach-App** | Flutter Coach Mobile App | [`SCRIPE-Coach-App/README.md`](./SCRIPE-Coach-App/README.md) |
+| **SCRIPE-Website** | Public Marketing Site (`scripe.org`) | [`SCRIPE-Website/README.md`](./SCRIPE-Website/README.md) |
+
+---
+
+## License & Legal
+
+**Proprietary & Confidential** — Copyright (c) 2025-2026 SCRIPE. All rights reserved.  
+This software is closed-source commercial intellectual property. See [LICENSE](./LICENSE) for full terms.
+
 - [Security Policy](./SECURITY.md)
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Engineering Code of Conduct](./CODE_OF_CONDUCT.md)
 - [Changelog](./CHANGELOG.md)

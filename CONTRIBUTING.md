@@ -1,101 +1,99 @@
 # Contributing to SCRIPE
 
-Thank you for your interest in contributing to SCRIPE! This guide will help you get started.
+> **Proprietary Closed-Source Organization:** SCRIPE is commercial, confidential software. Contributions are restricted to authorized SCRIPE team members, contractors, and approved partners under executed agreements and [LICENSE](./LICENSE).
 
-## Prerequisites
+---
 
-- **Node.js** ≥ 22
-- **.NET** ≥ 10.0
-- **pnpm** (via corepack)
-- **Docker** (for infrastructure services)
-- **Oracle/SQL Server/PostgreSQL** (one database)
+## 1. Prerequisites
 
-## Quick Start
+- **Node.js** >= 22 (with **pnpm** >= 9 via Corepack)
+- **.NET SDK** >= 10.0
+- **Flutter SDK** stable channel (`Dart ^3.13.0`, for `SCRIPE-Coach-App`)
+- **Docker** (Redis, RabbitMQ, SQL Server / PostgreSQL / Oracle)
+- **Git** >= 2.40 (with `--recurse-submodules`)
+
+---
+
+## 2. Quick Start (CLI-First)
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/SCRIPE-org/SCRIPE.git
+# 1. Clone with submodules
+git clone --recurse-submodules https://github.com/SCRIPE-org/SCRIPE.git
 cd SCRIPE
 
-# 2. Install all dependencies
+# 2. Restore monorepo dependencies and build CLI
 scripe restore
-
-# 3. Check environment prerequisites
 scripe doctor --full
 
-# 4. Start infrastructure (Redis, RabbitMQ)
-scripe docker up redis rabbitmq
-
-# 5. Run database migrations
+# 3. Start infrastructure & apply database migrations
+scripe docker up -d
 scripe db update --all
 
-# 6. Start development servers
+# 4. Start development stack
 scripe dev all
 ```
 
-## Development Workflow
+*(If `scripe` is not globally linked, run `node SCRIPE-Dev-Tools/scripe-cli/dist/bin/scripe.js <cmd>` from the monorepo root.)*
 
-### Making Changes
+---
 
-1. **Create a branch**: `git checkout -b feature/your-feature`
-2. **Make changes** following the architecture rules in `.agents/rules/`
-3. **Build and verify**: `scripe check` (runs lint + format + build + test + locales)
-4. **Commit**: Use conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`)
-5. **Push and create PR**
+## 3. Branching, Micro-Commits & PR Discipline
 
-### CLI Commands to Know
+Never commit directly to `main` or `development`.
 
-| Command | Purpose |
-|---------|---------|
-| `scripe build all` | Build both backend + frontend |
-| `scripe check` | Full quality gate (lint, format, build, test, locales) |
-| `scripe dev all` | Start both dev servers |
-| `scripe test backend` | Run backend tests |
-| `scripe test frontend --coverage` | Run frontend tests with coverage |
-| `scripe e2e` | Run Playwright E2E tests |
+1. **Domain-First Branch Naming:** Branch from `origin/development` using:
+   - `<type>/<ISSUE-KEY>-<domain-slug>` (e.g., `feat/SCRIPE-808-unified-query-state-contract`, `fix/SCRIPE-807-navigation-blockers`)
+   - Allowed types: `feat/`, `fix/`, `security/`, `refactor/`, `perf/`, `docs/`, `chore/`
+   - Cross-repo changes MUST use the exact same branch name across all touched repositories.
+   - Never embed `wave*`, `phase*`, `sprint*`, `task*`, or `milestone*` in branch names, filenames, or symbols.
+2. **Commit-As-You-Go Micro-Slicing:** Commit each small compiling, tested slice immediately using Conventional Commits (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
+3. **Submodule Push Order:** Push child submodule branches to `origin` **before** updating submodule pointers in the root `SCRIPE` monorepo.
+4. **Pull Request Standard:** Target `development`, follow `.github/PULL_REQUEST_TEMPLATE.md`, include verification evidence at exact `HEAD` SHA, and wait for CodeRabbit + CI + peer review before merging.
 
-### Adding a New Module
+---
+
+## 4. Architecture & Governance Rules
+
+All contributions must comply with `.agents/rules/` and pass `scripe arch-check`:
+
+| Rule File | Scope |
+|---|---|
+| `.agents/rules/cli-tools.md` | CLI-first workflow, safety tiers, verification sequence |
+| `.agents/rules/git-branching-and-pr-workflow.md` | Branching, micro-commits, 12-part PR standard |
+| `.agents/rules/naming-conventions.md` | Domain-first naming invariants (`BE-036`, `FE-034`) |
+| `.agents/rules/uat-readiness-and-seeding.md` | 11-point vertical-slice readiness, seeding, UAT proof |
+| `.agents/rules/api-conventions.md` | `Result<T>`, endpoint versioning, rate limiting, CORS |
+| `.agents/rules/security-and-infrastructure.md` | 5-layer PBAC, Multi-DB RLS, AES-GCM, audit logging |
+| `.agents/rules/domain-modeling-and-performance.md` | `AuditableEntity`, specifications, UTC, AsNoTracking |
+| `.agents/rules/deployment-and-environment.md` | Multi-DB providers, Docker Compose, secrets hygiene |
+
+---
+
+## 5. Quality & Formatting Gates
+
+- **Backend (.NET 10):** `CSharpier` + `Roslynator`
+- **Frontend & Docs (TypeScript):** `oxlint` + `oxfmt`
+- **Universal Verification Gate:**
 
 ```bash
-scripe new-module <ModuleName>  # Scaffolds full-stack module
+scripe build backend
+scripe build frontend
+scripe arch-check
+scripe check --quick
 ```
 
-### Adding a New Feature
+*(On PR branches, use `scripe check --quick --changed --base origin/development` and `scripe arch-check --changed --base origin/development`.)*
 
-```bash
-scripe new-feature <Module> <Entity> -p "Name:string:required,Status:enum(Draft|Active)"
-```
+---
 
-## Architecture Rules
+## 6. Security & Code of Conduct
 
-Read these rules carefully before contributing:
+- Never commit `.env`, `appsettings.Secrets.json`, `.studio/token`, or credentials.
+- Report security findings privately per [SECURITY.md](./SECURITY.md).
+- Follow [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
 
-| Rule File | Covers |
-|-----------|--------|
-| `backend-architecture.md` | 3-project module pattern, CQRS, DI |
-| `frontend-architecture.md` | Clean architecture layers, DI container |
-| `frontend-patterns.md` | State management, CRUD engine, permissions |
-| `api-conventions.md` | Response formats, versioning, security |
-| `security-and-infrastructure.md` | Auth, caching, events, multi-tenancy |
-| `domain-modeling-and-performance.md` | Entity design, specs, performance |
-| `ui-components.md` | Mandatory shared component usage |
-| `cli-tools.md` | CLI commands reference |
+---
 
-## Code Standards
+## 7. License & Intellectual Property Assignment
 
-- **Backend**: C# with `dotnet format` (built-in)
-- **Frontend**: TypeScript with ESLint + Prettier
-- **Commits**: [Conventional Commits](https://www.conventionalcommits.org/)
-- **Never skip builds**: Always run `scripe build all` before pushing
-
-## Reporting Issues
-
-Use [GitHub Issues](https://github.com/SCRIPE-org/SCRIPE/issues) with:
-- Clear title describing the problem
-- Steps to reproduce
-- Expected vs actual behavior
-- Environment details (OS, .NET version, Node version)
-
-## License
-
-By contributing, you agree that your contributions will be licensed under the project's [Proprietary License](./LICENSE). All contributions become the intellectual property of the project owner.
+By submitting any commit, pull request, or feedback to this repository, you confirm that your contribution is governed by and assigned to SCRIPE exclusively under the [Proprietary Commercial Software License](./LICENSE) and your governing employment or contractor agreement.
