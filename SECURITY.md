@@ -1,84 +1,69 @@
 # Security Policy
 
-## Supported Versions
+> **Proprietary Closed-Source Platform:** SCRIPE is commercial, confidential software governed by [LICENSE](./LICENSE). Do **not** open public GitHub issues, pull requests, or discussions for security vulnerabilities.
 
-| Version | Supported          |
-|---------|--------------------|
-| 0.9.x   | ✅ Currently active |
-| < 0.9   | ❌ Not supported    |
+## 1. Supported Versions
 
-## Reporting a Vulnerability
+Active security maintenance and patch releases apply to the current `SCRIPE` monorepo release stream:
 
-We take the security of SCRIPE seriously. If you discover a security vulnerability, please report it responsibly.
-
-### How to Report
-
-**⚠️ Do NOT open a public GitHub issue for security vulnerabilities.**
-
-Instead, please report vulnerabilities via one of these channels:
-
-1. **Email** (preferred): Send details to **seif.moustafa516@gmail.com**
-   - Use subject line: `[SECURITY] SCRIPE — Brief Description`
-   - Encrypt sensitive details if possible
-
-2. **GitHub Private Advisory**: Use [GitHub Security Advisories](https://github.com/SCRIPE-org/SCRIPE/security/advisories/new) to privately report the vulnerability.
-
-### What to Include
-
-Please provide as much of the following as possible:
-
-- **Description** of the vulnerability
-- **Steps to reproduce** (detailed, step-by-step)
-- **Affected component** (Backend, Frontend, CLI, Studio, specific module)
-- **Impact assessment** (what could an attacker achieve?)
-- **Proof of concept** (code, screenshots, or logs if available)
-- **Suggested fix** (if you have one)
-
-### Response Timeline
-
-| Action | Timeframe |
-|--------|-----------|
-| Acknowledgment of report | Within **48 hours** |
-| Initial assessment | Within **5 business days** |
-| Status update | Within **10 business days** |
-| Fix release (critical) | Within **30 days** |
-| Fix release (non-critical) | Next scheduled release |
-
-### What to Expect
-
-1. **Acknowledgment** — We'll confirm receipt and assign a tracking reference.
-2. **Assessment** — We'll evaluate the severity using CVSS scoring.
-3. **Communication** — We'll keep you updated on progress.
-4. **Fix** — We'll develop, test, and release a patch.
-5. **Credit** — With your permission, we'll credit you in the security advisory.
-
-### Severity Levels
-
-| Level | Description | Examples |
-|-------|-------------|----------|
-| **Critical** | Full system compromise | RCE, auth bypass, SQL injection |
-| **High** | Significant data exposure | Privilege escalation, data leak |
-| **Medium** | Limited impact | XSS, CSRF bypass, info disclosure |
-| **Low** | Minimal risk | Minor info leak, UI redress |
-
-## Security Best Practices
-
-When deploying SCRIPE, ensure you follow these practices:
-
-- [ ] Change `Jwt.Secret` to a unique 256-bit key per environment
-- [ ] Change `IdEncryption.Key` to a unique AES key per environment
-- [ ] Never use default credentials in production
-- [ ] Enable HTTPS/TLS for all endpoints
-- [ ] Restrict CORS origins to your production domain
-- [ ] Disable Swagger UI in production
-- [ ] Keep all dependencies updated (`scripe audit`)
-- [ ] Enable rate limiting on all public endpoints
-- [ ] Run `scripe doctor --full` to verify security prerequisites
-
-## Acknowledgments
-
-We appreciate the security research community's efforts in helping keep SCRIPE secure. Responsible reporters will be acknowledged (with permission) in our security advisories.
+| Stream / Component | Supported | Status |
+|---|---|---|
+| `development` / current release stream | Yes | Active security maintenance |
+| `SCRIPE-Backend` (.NET 10 / AstraFlow 2.4.7) | Yes | Active security maintenance |
+| `SCRIPE-Frontend` (Next.js 16.4.6 / React 19.3.1) | Yes | Active security maintenance |
+| `SCRIPE-Dev-Tools` (`scripe-cli` v5.x / `scripe-studio`) | Yes | Active security maintenance |
+| `SCRIPE-Docs-Portal` (Next.js 16.4.6) | Yes | Active security maintenance |
+| `SCRIPE-Coach-App` (Flutter / Dart `^3.13.0`) | Yes | Active security maintenance |
+| `SCRIPE-Website` (`main` continuous deployment) | Yes | Active security maintenance |
+| Legacy unmaintained branches / pre-0.9 tags | No | End of Life (EOL) |
 
 ---
 
-Thank you for helping keep SCRIPE and its users safe.
+## 2. Reporting a Vulnerability
+
+Report security vulnerabilities privately through one of these channels:
+
+1. **GitHub Private Security Advisories (Preferred):**
+   - Monorepo (`SCRIPE`): <https://github.com/SCRIPE-org/SCRIPE/security/advisories/new>
+   - Backend (`SCRIPE-Backend`): <https://github.com/SCRIPE-org/SCRIPE-Backend/security/advisories/new>
+   - Frontend (`SCRIPE-Frontend`): <https://github.com/SCRIPE-org/SCRIPE-Frontend/security/advisories/new>
+   - Dev Tools (`SCRIPE-Dev-Tools`): <https://github.com/SCRIPE-org/SCRIPE-Dev-Tools/security/advisories/new>
+   - Docs Portal (`SCRIPE-Docs-Portal`): <https://github.com/SCRIPE-org/SCRIPE-Docs-Portal/security/advisories/new>
+   - Coach App (`SCRIPE-Coach-App`): <https://github.com/SCRIPE-org/SCRIPE-Coach-App/security/advisories/new>
+   - Marketing Website (`SCRIPE-Website`): <https://github.com/SCRIPE-org/SCRIPE-Website/security/advisories/new>
+2. **Security Team Direct Email:** `security@scripe.org`
+   - Subject prefix: `[SECURITY] SCRIPE — <Short Description>`
+
+### What to Include
+
+- Affected repository, module, endpoint, route, or component
+- Severity assessment and potential impact (tenant isolation, auth bypass, secret exposure, XSS, etc.)
+- Step-by-step reproduction instructions or minimal proof of concept
+- Relevant logs, HTTP traces, or screenshots (with real credentials/PII redacted)
+- Suggested remediation, if available
+
+---
+
+## 3. Vulnerability Response Timeline & Severity Targets
+
+| Action / Severity | Target SLA |
+|---|---|
+| Initial acknowledgment | Within **24 hours** |
+| Triage & CVSS assessment | Within **72 hours** |
+| Critical (`CVSS >= 9.0`) fix target | Within **7 business days** |
+| High (`CVSS 7.0–8.9`) fix target | Within **14 business days** |
+| Medium / Low fix target | Next scheduled release window |
+
+---
+
+## 4. Platform Security Architecture & Deployment Checklist
+
+Before deploying any SCRIPE environment to staging or production, verify:
+
+- [ ] Provision unique 256-bit cryptographic keys, HMAC secrets, and X.509 certificates (`scripe secrets generate`) — never reuse dev defaults
+- [ ] Enforce Multi-DB Row-Level Security (`scripe db rls apply --all --mode enforce` and `scripe db rls verify --all`) with non-superuser runtime roles
+- [ ] Restrict CORS origins strictly to approved production domains and enforce HTTPS/TLS everywhere
+- [ ] Disable Swagger UI and development seeders in production (`ASPNETCORE_ENVIRONMENT=Production`)
+- [ ] Enable rate limiting, DDoS protection, HttpOnly/Secure/SameSite session cookies, and CSP headers
+- [ ] Run automated security and dependency gates: `scripe arch-check`, `scripe audit`, `scripe doctor --full`
+- [ ] Never commit `.env`, `appsettings.Secrets.json`, `.studio/token`, or private keystores (`gitleaks` / secret-scan CI enforced)
