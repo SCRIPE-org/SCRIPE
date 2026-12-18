@@ -1,0 +1,168 @@
+/**
+ * Authentication Mappers
+ *
+ * Handles conversion between authentication domain models and external data formats.
+ * Follows Single Responsibility Principle by separating serialization concerns
+ * from domain logic.
+ *
+ * Clean Architecture:
+ * - API Response → Model.fromJson() → Model
+ * - Model → Mapper.toEntity() → Entity (used in app)
+ * - Entity → Mapper.toModel() → Model.toJson() → API Request
+ *
+ * @module auth/data
+ */
+
+import { LoginRequest, LoginResponse } from "../../domain/entities/Auth";
+import { User } from "../../domain/entities/User";
+import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
+import {
+  type LoginRequestJson,
+  type LoginResponseJson,
+  type UserProfileJson,
+} from "../models/AuthModel";
+
+interface LoginResponseLike {
+  isSuccessful: boolean;
+  accessToken: string;
+  mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
+  subscriptionStatus?: string | null;
+  gracePhase?: string | null;
+  editionName?: string | null;
+  userProfile?: unknown;
+  defaultRedirectPath?: string | null;
+  lastWorkspaceKey?: string | null;
+}
+
+function isUserProfileJson(value: unknown): value is UserProfileJson {
+  if (!value || typeof value !== "object") return false;
+  const profile = value as Record<string, unknown>;
+  return typeof profile.id === "string" && typeof profile.username === "string";
+}
+
+export class AuthMapper {
+  // ===== Login Request =====
+
+  /**
+   * Convert JSON/API response to LoginRequest domain model
+   */
+  static loginRequestFromJson(json: LoginRequestJson): LoginRequest {
+    return new LoginRequest({
+      identifier: json.identifier || "",
+      password: json.password || "",
+      tenantId: json.tenantId,
+      deviceInfo: json.deviceInfo,
+    });
+  }
+
+  /**
+   * Convert LoginRequest domain model to JSON for API requests
+   */
+  static loginRequestToJson(request: LoginRequest): LoginRequestJson {
+    return {
+      identifier: request.identifier,
+      password: request.password,
+      tenantId: request.tenantId,
+      deviceInfo: request.deviceInfo,
+    };
+  }
+
+  // ===== Login Response =====
+
+  /**
+   * Convert JSON/API response to LoginResponse domain model
+   */
+  static loginResponseFromJson(json: LoginResponseJson): LoginResponse {
+    return new LoginResponse({
+      success: json.success || false,
+      accessToken: json.accessToken || "",
+      mustChangePassword: json.mustChangePassword,
+      requireMfaEnrollment: json.requireMfaEnrollment,
+    });
+  }
+
+  /**
+   * Convert LoginResponseModel to LoginResponse entity
+   */
+  static loginResponseFromModel(model: LoginResponseLike): LoginResponse {
+    return new LoginResponse({
+      success: model.isSuccessful,
+      accessToken: model.accessToken,
+      mustChangePassword: model.mustChangePassword,
+      requireMfaEnrollment: model.requireMfaEnrollment,
+      subscriptionStatus: model.subscriptionStatus,
+      gracePhase: model.gracePhase,
+      editionName: model.editionName,
+      userProfile: AuthMapper.userFromUnknown(model.userProfile),
+      defaultRedirectPath: model.defaultRedirectPath ?? "/",
+      lastWorkspaceKey: model.lastWorkspaceKey ?? null,
+    });
+  }
+
+  /**
+   * Convert LoginResponse domain model to JSON
+   */
+  static loginResponseToJson(response: LoginResponse): LoginResponseJson {
+    return {
+      success: response.success,
+      accessToken: response.accessToken,
+    };
+  }
+
+  // ===== User Mapping (for getCurrentPrincipal response) =====
+
+  /**
+   * Convert JSON/API response to User domain model.
+   * Maps the AdminResponse from backend including permissions.
+   *
+   * Defensive: handles both object (normal) and string (double-serialized
+   * fallback) inputs so the app never crashes on a middleware regression.
+   */
+  static userFromJson(json: UserProfileJson | string): User {
+    // Defensive guard: if middleware double-serializes, parse the string
+    const data: UserProfileJson = typeof json === "string" ? JSON.parse(json) : json;
+
+    const mappedRoles: AdminRole[] = (data.roles || []).map((r: any) => ({
+      roleId: r.roleId || "",
+      roleName: r.roleNameEn || r.roleName || r.roleCode || "",
+      roleCode: r.roleCode || "",
+      tenantId: r.tenantId ?? undefined,
+      tenantName: r.tenantName ?? undefined,
+      expiresAt: r.expiresAt ?? undefined,
+      isTenantSuperAdmin:
+        typeof r.isTenantSuperAdmin === "boolean" ? r.isTenantSuperAdmin : undefined,
+      priority: typeof r.priority === "number" ? r.priority : undefined,
+      inheritedPermissions: (r.inheritedPermissions || []) as PermissionCode[],
+    }));
+
+    return new User({
+      id: data.id || "",
+      username: data.username || "",
+      firstName: data.firstName || "",
+      lastName: data.lastName || "",
+      phoneNumber: data.phoneNumber || "",
+      adminTypeName: (data as any).adminTypeName || "",
+      email: data.email || "",
+      profileImageUrl: data.profileImageUrl ?? null,
+      role: data.roles?.[0]?.roleCode || data.roles?.[0]?.roleNameEn || undefined,
+      roles: mappedRoles,
+      permissions: data.permissions || [],
+      isProtected: data.isProtected ?? false,
+      isSuperAdmin: Boolean(data.isSuperAdmin),
+      isTenantSuperAdmin:
+        typeof (data as any).isTenantSuperAdmin === "boolean"
+          ? (data as any).isTenantSuperAdmin
+          : undefined,
+      tenantId: data.tenantId ?? null,
+      restrictedFields: data.restrictedFields ?? undefined,
+    });
+  }
+
+  static userFromUnknown(value: unknown): User | null {
+    if (value instanceof User) return value;
+    if (typeof value === "string") return AuthMapper.userFromJson(value);
+    if (isUserProfileJson(value)) return AuthMapper.userFromJson(value);
+    return null;
+  }
+}
