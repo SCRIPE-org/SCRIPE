@@ -72,7 +72,7 @@ scripe check                   # Universal Gate: Lint + format + build + test + 
 
 # Capability & Skill Discovery
 scripe skill find "<query>"    # Instant deterministic search of skills, commands, rules
-scripe skill list              # List all 19 SCRIPE skills across 6 architectural domains
+scripe skill list              # List all 27 SCRIPE skills across 7 architectural domains
 ```
 
 ---
@@ -149,7 +149,9 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 | [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |
 | [archify-docs-portal-ssot.md](.agents/rules/archify-docs-portal-ssot.md) | `always_on` | Proactive Archify explainer & native diagram generation integrated into `SCRIPE-Docs-Portal` (`/archify` mode) |
 | [naming-conventions.md](.agents/rules/naming-conventions.md) | `always_on` | Permanent Domain-First Naming Governance prohibiting ephemeral Wave/Phase/Task/Sprint/Ticket/Milestone artifacts |
-| [git-branching-and-pr-workflow.md](.agents/rules/git-branching-and-pr-workflow.md) | `always_on` | Mandatory domain feature branching, atomic sliced Conventional Commits, remote push, and Pull Request creation targeting `development` |
+| [git-branching-and-pr-workflow.md](.agents/rules/git-branching-and-pr-workflow.md) | `always_on` | Hard rule mandating `scripe-git-pr` & `scripe-coderabbit-triage`: domain+issue branches, commit-as-you-go micro-slices, 12-part PRs |
+| [issue-tracker-lifecycle-sync.md](.agents/rules/issue-tracker-lifecycle-sync.md) | `always_on` | Hard rule mandating `scripe-issue-sync`: discovery-first Jira/Linear/GitHub sync, parent+subtask parity, PR linking, hard stop before `Done` |
+| [scripe-superpowers-enforcement.md](.agents/rules/scripe-superpowers-enforcement.md) | `always_on` | Hard rule mandating `scripe-superpowers`: 1% skill-activation threshold, priority order, and zero-rationalization discipline |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |
 | [domain-modeling-and-performance.md](.agents/rules/domain-modeling-and-performance.md) | `model_decision` | AuditableEntity, specifications, events, UTC, queries, zero-alloc |
@@ -173,30 +175,39 @@ Procedural workflows have been fully modernized into Agent Skills with progressi
 ```
 .agents/skills/
 ├── scripe-hub/                # Universal Orchestrator & Intent Router (<150 lines)
+├── scripe-superpowers/        # 1% Skill Activation & Anti-Rationalization Engine
 ├── scripe-swarm/              # Enterprise 11-Department Multi-Agent Swarm Organization
 ├── scripe-orchestrator/       # Focused 4-Phase Full-Stack Feature Pipeline
 ├── scripe-scaffolding/        # Modules, Sub-Modules & Full-Stack Features
 ├── scripe-codegen/            # Tactical DDD: Events, Specs, Validators, State Machines
+├── scripe-egm-contracts/      # Living EGM.md Module Contracts & Drift Guard
 ├── scripe-database/           # Multi-DB Migrations, Seeders & Outbox Engine
 ├── scripe-backend/            # .NET 10 Clean Architecture, AstraFlow & Result<T>
 ├── scripe-frontend/           # Vite + TanStack Router MVVM, Nexus Tokens & @core/ui/* Primitives
 ├── scripe-quality/            # 5-Stage Verification Gate & arch-check
+├── scripe-root-cause/         # Cross-Layer Debugging, Sibling Sweep & Regression Tests
+├── scripe-uat-evidence/       # 11-Point UAT Readiness, Real Browser Captures & Evidence Pack
 ├── scripe-security-crypto/    # PBAC Authorization, AES-GCM & Key Lifecycle
-└── scripe-devops-infra/       # Docker Compose, Environments & Release Lifecycle
+├── scripe-devops-infra/       # Docker Compose, Environments & Release Lifecycle
+├── scripe-git-pr/             # Domain+Issue Branches, Micro-Commits & 12-Part Gold PRs
+├── scripe-issue-sync/         # Discovery-First Jira/Linear/GitHub Sync (Hard Stop @ Code Review)
+└── scripe-coderabbit-triage/  # Multi-Round CodeRabbit, CodeQL & CI Audit Loop
 ```
 
 ---
 
-## 8. Universal 5-Domain Routing Matrix
+## 8. Universal 7-Domain Routing Matrix
 
 Every agent turn must autonomously classify user requests into one or more domains and execute with the corresponding specialized skills:
 
 | Domain | Auto-Activated Skills | Mandatory Protocol |
 |---|---|---|
+| **Superpowers & Governance** | `scripe-superpowers`, `scripe-hub`, `scripe-find-skills` | 1% skill-check rule before edits, strict priority order, CLI-first routing, zero rationalization. |
+| **Delivery, PR & Tracker Sync** | `scripe-git-pr`, `scripe-issue-sync`, `scripe-coderabbit-triage` | Discover Jira/Linear board → `In Progress` → domain+issue branch → commit-as-you-go slices → 12-part PR → CodeRabbit triage → **Hard Stop @ `Code Review`**. |
 | **Enterprise Swarm** | `scripe-swarm`, `scripe-orchestrator`, `scripe-hub`, `egm-review` | Hierarchical 11-dept `/swarm` hive, Gemini-first allocation, Jira WP board, independent review/security/UX/QA gates, fresh-eyes review, 16-point DoD. |
 | **Backend** | `scripe-backend`, `scripe-codegen`, `dotnet-backend-patterns` | 3-project boundary, AstraFlow CQRS, Result pattern (`Result<T>`), UTC timestamps, multi-DB agnosticism. |
 | **Frontend** | `scripe-frontend`, `react-patterns`, `tanstack-query-expert` | Sub-module isolation, MVVM flow, 100% `@core/ui/*` mandate, React 19 compiler safety, bilingual locales. |
-| **Architecture** | `scripe-hub`, `scripe-scaffolding`, `senior-architect`, `archify` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger, Archify `/archify` Docs Portal SSOT. |
-| **Verification** | `scripe-quality`, `scripe-verification-loop`, `senior-qa` | 5-stage gate: `scripe build backend`, `scripe build frontend`, `scripe arch-check`, tests, `scripe check`. |
+| **Architecture & Contracts** | `scripe-hub`, `scripe-scaffolding`, `scripe-egm-contracts`, `archify` | C4 containers, living `EGM.md` contracts with drift checks, multi-tenancy PBAC, Outbox events, Archify `/archify` Docs Portal SSOT. |
+| **Verification, Debug & UAT** | `scripe-quality`, `scripe-verification-loop`, `scripe-root-cause`, `scripe-uat-evidence` | 5-stage gate (`scripe check`), root-cause proof + mandatory sibling sweep, real unmocked browser UAT + Evidence Pack. |
 | **Database & Infra** | `scripe-database`, `scripe-devops-infra`, `scripe-security-crypto` | Idempotent migrations via `scripe db`, schema isolation, cryptographic verification, Docker Compose. |
 
