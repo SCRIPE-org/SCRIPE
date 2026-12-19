@@ -25,7 +25,7 @@ SCRIPE/
 ├── SCRIPE-Coach-App/      <- Flutter Mobile Client (Dart ^3.13.0) · Offline-First + BLoC
 ├── SCRIPE-Docs-Portal/    <- Dedicated Docs Portal (:3002) · 7 Languages · Integrated /archify SSOT
 ├── SCRIPE-Dev-Tools/      <- Developer Toolchain (v5.x)
-│   ├── scripe-cli/        <- CLI v5.1.3 — 202 commands across 11 categories (111 templates)
+│   ├── scripe-cli/        <- CLI v5.2.0 — 202 commands across 11 categories (111 templates)
 │   ├── scripe-codegen/    <- @scripe/codegen v5.0.0 — Pure SSOT codegen & blueprint engine
 │   └── scripe-studio/     <- Visual Developer Dashboard v5.1.0 (Next.js 16 + Express 5)
 ├── SCRIPE-Website/        <- Public Marketing Website (scripe.org)
@@ -110,7 +110,7 @@ The relay and host checks exercise the built application with fixtures. For a li
 | **Database** | SQL Server, PostgreSQL, Oracle | Multi-DB parity migrations (`scripe db diff --all-providers`) + database-enforced RLS |
 | **Mobile** | Flutter (Dart `^3.13.0`), BLoC, Drift | Offline-first pitch-side coaching app with secure token vault & bilingual RTL |
 | **Docs Portal** | Next.js 16.4.6, Vitest, Archify | 260+ modular docs specs, 7 languages (`en/ar/fr/ru/zh/es/de`), integrated `/archify` hub |
-| **Toolchain** | `scripe-cli` v5.1.3, `@scripe/codegen` v5.0.0, `scripe-studio` v5.1.0 | 202 commands, 111 templates, 99 `arch-check` rules, 22 Studio routes / 182 endpoints |
+| **Toolchain** | `scripe-cli` v5.2.0, `@scripe/codegen` v5.0.0, `scripe-studio` v5.1.0 | 202 commands, 111 templates, 99 `arch-check` rules, 22 Studio routes / 182 endpoints |
 
 ---
 
