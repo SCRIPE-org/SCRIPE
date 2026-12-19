@@ -7,7 +7,7 @@ description: "Zustand stores, TanStack Query hooks, useCrudViewModel, and React 
 # SCRIPE Frontend Patterns & State Management Rules
 
 > These rules cover state management, CRUD engine, permissions, providers,
-> and patterns specific to the Next.js frontend.
+> and patterns specific to the Vite + TanStack Router frontend.
 
 ---
 
@@ -170,7 +170,7 @@ export function MyView() {
 
 ### Standalone Documentation Portal Architecture (`SCRIPE-Docs-Portal`)
 
-The documentation is housed in the decoupled monorepo portal **`SCRIPE-Docs-Portal`** (`docs.scripe.org` / `localhost:3002`), running on Next.js 16. `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages.
+The documentation is housed in the decoupled monorepo portal **`SCRIPE-Docs-Portal`** (`docs.scripe.org` / `localhost:3002`), running on Next.js 16. `SCRIPE-Frontend` performs redirects to `VITE_DOCS_URL` and contains zero legacy docs pages.
 
 #### Documentation Toolchain Commands
 ```bash
@@ -210,10 +210,11 @@ src/app/
 ```
 
 ### Adding a New Route
-1. Create `src/app/(modules)/{kebab-name}/page.tsx` (server component)
+1. Create `src/app/(modules)/{kebab-name}/page.tsx` (thin React connector)
 2. Import and render the view from the module
 3. Add permission mapping in `permissions.ts`
-4. Add menu item or navigation entry
+4. Add the navigation entry and classify access in `src/core/config/app-route-manifest.ts`.
+5. Run `pnpm --dir SCRIPE-Frontend routes` and `pnpm --dir SCRIPE-Frontend routes:check`. Review generated wrappers under `src/routes` and the generated route tree. Keep feature code in the module.
 
 ---
 
@@ -233,7 +234,7 @@ src/app/
 
 ## React 19 & React Compiler Memoization Rules
 
-Next.js 15/16 with React 19 uses React Compiler for automatic fine-grained memoization. Manual `useMemo` and `useCallback` must strictly follow these rules to avoid breaking compiler optimization:
+Keep the React 19 codebase compatible with React Compiler. Manual `useMemo` and `useCallback` must strictly follow these rules to avoid breaking compiler optimization:
 
 ### 1. Avoid Unnecessary `useMemo` for Lightweight Derived Values
 Do NOT wrap simple dictionary lookups, array `.find()`, string interpolation, or lightweight conditionals in `useMemo`.

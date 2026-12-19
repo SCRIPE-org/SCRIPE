@@ -6,7 +6,7 @@ Detailed options, wiring behaviors, and generated file structures for SCRIPE sca
 
 ## 1. `scripe new-module`
 
-Scaffolds a complete 3-project backend module and Next.js frontend sub-module.
+Scaffolds a complete 3-project backend module and Vite + TanStack Router frontend sub-module.
 
 ```bash
 scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
@@ -43,7 +43,7 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
 - Configures `AstraFlow.Generators` with `OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"` in `{Name}.Application.csproj`
 - Registers DbContext in `ModuleRegistration.cs`
 - Registers module receipt context `services.AddModuleReceiptContext<TContext>(ModuleName)` in `InfrastructureDI.cs` for ADR-040 durable idempotency
-- Adds route to Next.js navigation and permissions
+- Verify the generated TanStack Router wrapper, menu entry and permission mapping
 - Registers locales in `core/locales/module-registry.ts`
 - Enforces Central Package Management (CPM) without hardcoded `Version` attributes
 - Records touched files in `.scripe/undo/<id>/manifest.json`

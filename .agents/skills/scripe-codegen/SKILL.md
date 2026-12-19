@@ -53,7 +53,7 @@ scripe new-hook <Mod> <useFeatureName>
 # UI Component using @core/ui/* Primitives
 scripe new-component <Mod> <ComponentName> [--type view|comp]
 
-# Next.js Protected Route Page with PBAC Gate
+# Vite + TanStack Router Protected Route Page with PBAC Gate
 scripe new-page <routePath> --permission "<ModuleName>.<Resource>.Read"
 
 # Generate Client API, TypeScript Types & Zod Schemas

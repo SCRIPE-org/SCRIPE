@@ -1227,7 +1227,7 @@
       "name": "frontend",
       "fullName": "scripe build frontend",
       "namespace": "build",
-      "description": "Next.js production build",
+      "description": "Vite + TanStack Router production build",
       "aliases": [],
       "arguments": [],
       "options": [],
@@ -3684,7 +3684,7 @@
       "name": "frontend",
       "fullName": "scripe dev frontend",
       "namespace": "dev",
-      "description": "Next.js dev server",
+      "description": "Vite + TanStack Router dev server",
       "aliases": [],
       "arguments": [],
       "options": [
@@ -7164,7 +7164,7 @@
       "id": "scripe_new-page",
       "name": "new-page",
       "fullName": "scripe new-page",
-      "description": "Generate Next.js route page",
+      "description": "Generate Vite + TanStack Router route page",
       "aliases": [],
       "arguments": [
         {
