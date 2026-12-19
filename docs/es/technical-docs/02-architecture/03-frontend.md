@@ -1,6 +1,6 @@
 # Arquitectura del Frontend
 
-> Define las rutas nuevas con `createFileRoute` en `src/routes/_modules/`. El complemento de Vite genera `src/routeTree.gen.ts` durante el desarrollo y la compilación. Incluye el archivo en el commit y verifica la correspondencia con Vitest. Despliega `dist/` y `build-server/` juntos.
+> Define las rutas nuevas con `createFileRoute` en `src/routes/_modules/`. El complemento de Vite genera `src/routeTree.gen.ts` durante el desarrollo y la compilación. Versiona solo los archivos fuente de las rutas. Git ignora el árbol generado. Ejecuta `pnpm routes:generate` para regenerarlo manualmente. Tanto `pnpm typecheck` como `pnpm test` lo regeneran automáticamente. Despliega `dist/` y `build-server/` juntos.
 
 ```bash
 pnpm --dir SCRIPE-Frontend build

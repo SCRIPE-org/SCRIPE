@@ -1,6 +1,6 @@
 # Архитектура фронтенда
 
-> Определяйте новые маршруты через `createFileRoute` в `src/routes/_modules/`. Плагин Vite создаёт `src/routeTree.gen.ts` при разработке и сборке. Добавьте файл в коммит и проверьте соответствие с помощью Vitest. Разверните `dist/` и `build-server/` вместе.
+> Определяйте новые маршруты через `createFileRoute` в `src/routes/_modules/`. Плагин Vite создаёт `src/routeTree.gen.ts` при разработке и сборке. Добавляйте в Git только исходные файлы маршрутов. Git игнорирует созданное дерево. Чтобы создать его вручную, выполните `pnpm routes:generate`. Команды `pnpm typecheck` и `pnpm test` создают его автоматически. Разверните `dist/` и `build-server/` вместе.
 
 ```bash
 pnpm --dir SCRIPE-Frontend build

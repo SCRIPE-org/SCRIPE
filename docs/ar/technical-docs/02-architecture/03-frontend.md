@@ -1,6 +1,6 @@
 # بنية الواجهة الأمامية
 
-> عرّف المسارات الجديدة باستخدام `createFileRoute` داخل `src/routes/_modules/`. تولّد إضافة Vite ملف `src/routeTree.gen.ts` أثناء التطوير والبناء. احفظ الملف مع المسارات في Git وتحقق من تطابقها باستخدام Vitest. انشر `dist/` و`build-server/` معًا.
+> عرّف المسارات الجديدة باستخدام `createFileRoute` داخل `src/routes/_modules/`. تولّد إضافة Vite ملف `src/routeTree.gen.ts` أثناء التطوير والبناء. أضف ملفات المسارات المصدرية فقط إلى Git، فهو يتجاهل شجرة المسارات المولّدة. لتوليدها يدويًا شغّل `pnpm routes:generate`. يعيد كل من `pnpm typecheck` و`pnpm test` توليدها تلقائيًا. انشر `dist/` و`build-server/` معًا.
 
 ```bash
 pnpm --dir SCRIPE-Frontend build

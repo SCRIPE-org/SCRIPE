@@ -1,6 +1,6 @@
 # Architecture du Frontend
 
-> Définissez les nouvelles routes avec `createFileRoute` dans `src/routes/_modules/`. Le plugin Vite génère `src/routeTree.gen.ts` en développement et lors de la compilation. Versionnez ce fichier et vérifiez sa cohérence avec Vitest. Déployez `dist/` et `build-server/` ensemble.
+> Définissez les nouvelles routes avec `createFileRoute` dans `src/routes/_modules/`. Le plugin Vite génère `src/routeTree.gen.ts` en développement et lors de la compilation. Versionnez uniquement les fichiers sources des routes. Git ignore l’arbre généré. Exécutez `pnpm routes:generate` pour le régénérer manuellement. Les commandes `pnpm typecheck` et `pnpm test` le régénèrent automatiquement. Déployez `dist/` et `build-server/` ensemble.
 
 ```bash
 pnpm --dir SCRIPE-Frontend build
