@@ -27,7 +27,7 @@
 
 ### Step 3: 3. 并发服务启动
 
-使用提供的 Docker Compose 拓扑或原生的 IDE 启动配置文件，并发启动后端 API 和 Next.js 前端。
+使用提供的 Docker Compose 拓扑或原生的 IDE 启动配置文件，并发启动后端 API 和 Vite + TanStack Router 前端。
 
 ### Step 4: 4. 密码学身份验证
 
@@ -63,11 +63,11 @@ SCRIPE/
 │   │   └── Presentation/    # Controllers, middleware
 │   └── appsettings.json     # Configuration
 │
-├── SCRIPE-Frontend/         # Next.js 16 frontend
+├── SCRIPE-Frontend/         # Vite + TanStack Router frontend
 │   ├── src/
 │   │   ├── core/            # Shared UI, providers, stores
 │   │   ├── modules/         # Feature modules
-│   │   └── app/             # Next.js routing
+│   │   └── routes/          # TanStack Router
 │   └── package.json
 │
 └── tools/scripe-cli/        # CLI scaffolding tool

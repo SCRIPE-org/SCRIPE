@@ -22,7 +22,7 @@ $ scripe build backend --release
 Moteur SCRIPE : Exécution réussie pour [BuildBe]. Artefacts générés vérifiés avec 0 avertissement.
 ```
 
-#### Frontend Turbopack
+#### Frontend Vite
 
 ```bash
 $ scripe build frontend
@@ -40,7 +40,7 @@ Moteur SCRIPE : Exécution réussie pour [Start]. Artefacts générés vérifié
 
 ### Commande Build
 
-Compile les cibles du monorepo (backend .NET 10, frontend Next.js 16 ou portail de documentation) avec TreatWarningsAsErrors activé.
+Compile les cibles du monorepo (backend .NET 10, frontend Vite + TanStack Router ou portail de documentation) avec TreatWarningsAsErrors activé.
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### Commande Dev
 
-Lance les serveurs de développement simultanés avec rechargement à chaud (dotnet watch sur :5001, Next.js Turbopack sur :3000, docs sur :3002).
+Lance les serveurs de développement simultanés avec rechargement à chaud (dotnet watch sur :5001, Vite sur :3000, docs sur :3002).
 
 <!-- Syntax & Example -->
 ```bash

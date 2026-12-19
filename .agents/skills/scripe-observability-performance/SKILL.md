@@ -41,7 +41,7 @@ scripe cache clear
 scripe logs backend
 scripe logs frontend
 
-# Run Webpack/Turbopack frontend bundle visualizer
+# Run Vite frontend bundle visualizer
 scripe analyze frontend
 ```
 

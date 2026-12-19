@@ -136,7 +136,7 @@ Localization uses a custom LanguageProvider with localStorage persistence plus a
 | SSR Fallback | Returns key itself during SSR | Graceful degradation |
 
 > [!WARNING]
-> Do NOT use [locale] folders in src/app/! Localization is handled via LanguageProvider context, not file-based routing. No next-intl, no next-i18next, no URL-based language (/en/, /ar/).
+> Do NOT use [locale] folders in src/routes/! Localization is handled via LanguageProvider context, not file-based routing. No next-intl, no next-i18next, no URL-based language (/en/, /ar/).
 
 ---
 

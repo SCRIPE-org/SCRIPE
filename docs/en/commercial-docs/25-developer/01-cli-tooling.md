@@ -17,7 +17,7 @@ SCRIPE isn't merely an application framework; it is an industrial-scale develope
 
 ## The Deterministic Scaffolding Engine
 
-Eliminate architectural decay at the source. The SCRIPE CLI deterministically executes intricate full-stack scaffolding operations—compiling everything from isolated Entity Framework aggregates to meticulously typed Next.js Zustand stores—in absolute physical conformance to strict Clean Architecture design primitives.
+Eliminate architectural decay at the source. The SCRIPE CLI deterministically executes intricate full-stack scaffolding operations—compiling everything from isolated Entity Framework aggregates to meticulously typed Vite + TanStack Router Zustand stores—in absolute physical conformance to strict Clean Architecture design primitives.
 
 ### Step 1: 1. Define The Domain Target
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | Application Pipeline | 4 Pipeline Files | Create command + handler, list query + handler, rigorous Fluent Validation. |
 | Infrastructure Layer | 4 Concrete Files | Repository implementation, EF Core mapping, DI resolution, Permission Seeding. |
 | Presentation Surface | 5 Modular Files | Zod Schema, TanStack Query integration, View, ViewModel orchestrator, DI Registry. |
-| Connective Routing | 1 Entrypoint | Next.js App Router layout and dynamic data connector. |
+| Connective Routing | 1 Entrypoint | TanStack Router layout and dynamic data connector. |
 
 ## Unrestricted Template Extensibility
 

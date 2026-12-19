@@ -31,7 +31,7 @@ $ scripe new-component Billing InvoiceStatusBadge --type view
 Движок SCRIPE: Успешно выполнено для [Comp]. Сгенерированные артефакты проверены без предупреждений.
 ```
 
-#### Next.js Route Page
+#### Vite + TanStack Router Route Page
 
 ```bash
 $ scripe new-page invoices/manage --permission "Billing.Invoices.Manage"
@@ -86,7 +86,7 @@ $ scripe new-component Billing InvoiceTable -t view
 
 ### Команда NewPage
 
-Создает страницу маршрута Next.js с защитой разрешений PBAC, хлебными крошками и адаптивным макетом панели.
+Создает страницу маршрута Vite + TanStack Router с защитой разрешений PBAC, хлебными крошками и адаптивным макетом панели.
 
 <!-- Syntax & Example -->
 ```bash
@@ -98,9 +98,9 @@ $ scripe new-page billing/invoices/[id] --permission "Invoicing.View"
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| <route> | string (required) | - | Next.js App Router path (e.g. billing/invoices/[id]) |
-| --permission <perm> | string | - | PBAC permission constant to bind in PAGE_PERMISSIONS |
-| --dry-run | boolean | false | Preview page.tsx file |
+| <route> | string (required) | - | TanStack Router path (e.g. billing/invoices/[id]) |
+| --permission <perm> | string | - | PBAC permission to register manually in PAGE_PERMISSIONS |
+| --dry-run | boolean | false | Preview the route file |
 
 ### Команда NewZod
 

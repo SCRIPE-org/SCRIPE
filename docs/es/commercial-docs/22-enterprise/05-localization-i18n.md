@@ -60,7 +60,7 @@ Los desarrolladores pueden visualizar instantáneamente los diseños LTR y RTL u
 
 ## Traducciones de UI de Latencia Cero
 
-El frontend de Next.js aprovecha un proveedor de traducción altamente optimizado y guiado por el contexto. Carga dinámicamente diccionarios JSON altamente compartimentados, asegurando el cambio de idioma con latencia cero sin incurrir en penalizaciones masivas en el tamaño del paquete.
+El frontend de Vite + TanStack Router aprovecha un proveedor de traducción altamente optimizado y guiado por el contexto. Carga dinámicamente diccionarios JSON altamente compartimentados, asegurando el cambio de idioma con latencia cero sin incurrir en penalizaciones masivas en el tamaño del paquete.
 
 <!-- Frontend Language Context Usage -->
 ```typescript

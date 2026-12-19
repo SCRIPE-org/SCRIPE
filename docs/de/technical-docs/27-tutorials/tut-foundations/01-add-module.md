@@ -36,9 +36,9 @@ Erstellen Sie Views mit @core/ui-Designsystemkomponenten und vermeiden Sie strik
 
 Verdrahten Sie den neuen Dienst und das Repository im di.ts-Container des Moduls mit Lazy Gettern.
 
-### Step 7: Schritt 7: Next.js Route-Seitenintegration
+### Step 7: Schritt 7: Vite + TanStack Router Route-Seitenintegration
 
-Stellen Sie das Feature über den Next.js App Router unter src/app/(modules)/{route}/page.tsx mit Metadaten bereit.
+Stellen Sie das Feature über den TanStack Router unter src/routes/_modules/{route}.tsx mit Metadaten bereit.
 
 ## Schritt 1: Verzeichnisstruktur & Dateihierarchie
 
@@ -277,21 +277,17 @@ export function ProductListView() {
 }
 ```
 
-## Schritt 7: App Router-Seitenbindung
+## Schritt 7: TanStack Router-Seitenbindung
 
-<!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx
-import { Metadata } from 'next';
+// src/routes/_modules/inventory.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { ProductListView } from '@modules/inventory';
 
-export const metadata: Metadata = {
-  title: 'Inventory | SCRIPE',
-  description: 'Manage products and inventory',
-};
-
-export default function InventoryPage() {
-  return <ProductListView />;
-}
+export const Route = createFileRoute('/_modules/inventory')({
+  component: ProductListView,
+  head: () => ({ meta: [{ title: 'Inventory | SCRIPE' }] }),
+});
 ```
 
 > [!TIP]

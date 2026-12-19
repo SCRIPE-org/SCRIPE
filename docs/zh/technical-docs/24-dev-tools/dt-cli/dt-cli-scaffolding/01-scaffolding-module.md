@@ -52,7 +52,7 @@ SCRIPE 引擎：[Remove] 执行成功。生成的文件与架构契约已通过�
 
 ### NewModule 指令
 
-生成完整整洁架构模块：包含 Domain、Application、Infrastructure、WebAPI 工程及 Next.js 前端子模块。
+生成完整整洁架构模块：包含 Domain、Application、Infrastructure、WebAPI 工程及 Vite + TanStack Router 前端子模块。
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 | <Name> | string (required) | - | PascalCase name of the module (e.g., Invoicing, Inventory) |
 | --from-blueprint <file> | string (filepath) | - | Generate complete module and all entities from a .scripe-blueprint.json file |
 | --backend-only | boolean | false | Generate only backend Clean Architecture class libraries (Domain, Application, Infrastructure) |
-| --frontend-only | boolean | false | Generate only Next.js frontend sub-module directory structure and DI registration |
+| --frontend-only | boolean | false | Generate only Vite + TanStack Router frontend sub-module directory structure and DI registration |
 | --entity <name> | string | <Name> | Custom name for the initial root entity (default: singularized module name) |
 | --with-no-entity | boolean | false | Create empty module skeleton without domain entities or initial CRUD slices |
 | --no-cache | boolean | false | Skip Redis cache decorator and invalidation setup on generated queries |
@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### NewFeature 指令
 
-生成完整垂直 CRUD 切片：包含 Entity 实体、Repository 仓储、AstraFlow CQRS 处理程序、Controller 控制器及 Next.js 视图。
+生成完整垂直 CRUD 切片：包含 Entity 实体、Repository 仓储、AstraFlow CQRS 处理程序、Controller 控制器及 Vite + TanStack Router 视图。
 
 <!-- Syntax & Example -->
 ```bash

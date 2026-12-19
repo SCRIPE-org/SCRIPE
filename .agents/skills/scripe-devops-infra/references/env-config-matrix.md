@@ -46,10 +46,10 @@ Standard structure for `appsettings.json`, `.env`, and Docker Compose multi-serv
 ## 2. Frontend `.env.local` Matrix
 
 ```bash
-NEXT_PUBLIC_API_URL=https://localhost:5001
-NEXT_PUBLIC_DOCS_URL=http://localhost:3002
-NEXT_PUBLIC_DEFAULT_LOCALE=en
-NEXT_PUBLIC_SUPPORTED_LOCALES=en,ar
+VITE_API_URL=http://localhost:5035/api
+VITE_DOCS_URL=http://localhost:3002
+VITE_DEFAULT_LOCALE=en
+VITE_SUPPORTED_LOCALES=en,ar
 ```
 
 ---
@@ -59,5 +59,5 @@ NEXT_PUBLIC_SUPPORTED_LOCALES=en,ar
 - `db-sqlserver` / `db-postgres`: Primary database engine
 - `redis`: Shared distributed cache and locking provider
 - `backend-gateway`: Central YARP / ASP.NET Core reverse proxy
-- `frontend-app`: Next.js web application
+- `frontend-app`: Vite + TanStack Router web application
 - `docs-portal`: Next.js documentation portal (:3002)

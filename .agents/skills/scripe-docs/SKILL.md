@@ -13,7 +13,7 @@ description: Documentation Portal synchronization, API contract docs generation,
 ## 1. Documentation Portal Architecture
 
 - **Stack:** Standalone Next.js 16, React 19, Tailwind CSS application residing in `SCRIPE-Docs-Portal/`.
-- **Decoupled Architecture:** `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
+- **Decoupled Architecture:** `SCRIPE-Frontend` performs redirects to `VITE_DOCS_URL` and contains zero legacy docs pages or content models.
 - **Single Source of Truth:** API models and contracts in backend/frontend are automatically synchronized into documentation stubs via CLI codegen.
 
 ---

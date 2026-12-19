@@ -11,7 +11,7 @@
   - [自定义字段与插件旅程](./05-user-journey-custom-fields-plugins.md) -- 关于使用动态加密自定义字段扩展平台实体并在沙箱中注册插件的完整教程。
   - [合规与治理旅程](./06-user-journey-compliance-governance.md) -- 面向数据保护官的实操大师班，涵盖 GDPR 被遗忘权、审计溯源取证和 SOC2 证据日志。
 - **开发者工具专家大师课**
-  - [大师进阶：端到端模块生成全流程](./01-master-module-generation.md) -- 分步进阶大师课：在 15 分钟内构建具备 CQRS 处理程序、多数据库迁移及 Next.js MVVM 前端的生产就绪 Invoicing 模块。
+  - [大师进阶：端到端模块生成全流程](./01-master-module-generation.md) -- 分步进阶大师课：在 15 分钟内构建具备 CQRS 处理程序、多数据库迁移及 Vite + TanStack Router MVVM 前端的生产就绪 Invoicing 模块。
   - [大师进阶：多数据库迁移与信封加密实战](./02-database-crypto-migrations.md) -- 架构指南：跨 PostgreSQL、SQL Server 及 Oracle 的多数据库迁移管理与字段级信封加密最佳实践。
   - [大师进阶：Studio 画布上的可视化关系建模](./03-studio-schema-canvas.md) -- 掌握复杂架构设计：可视化 1:1、1:N 及 N:N 关系、四向端口布线、乌鸦脚记法与软删除索引构建。
   - [大师进阶：全能 5 阶质量验证铁门](./04-quality-prepush-gate.md) -- 零缺陷工程实践：执行贯穿代码静态分析、格式化、后端编译、前端构建及 7 国语言严格对齐的铁血验证防线。

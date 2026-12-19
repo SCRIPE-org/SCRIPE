@@ -8,7 +8,7 @@ Réponses aux questions les plus fréquemment posées sur l'architecture, les li
 
 ### Qu'est-ce que SCRIPE ?
 
-SCRIPE est une plateforme ERP modulaire de niveau entreprise, construite sur .NET 10 et Next.js 15. Elle fournit une fondation prête pour la production intégrant la Clean Architecture, le multi-tenant, le contrôle d'accès basé sur les rôles (RBAC), des capacités en temps réel et un catalogue croissant de modules métier — tout cela à partir d'une base de code unique qui prend en charge les déploiements de types monolithe, passerelle (gateway) et microservices.
+SCRIPE est une plateforme ERP modulaire de niveau entreprise, construite sur .NET 10 et Vite + TanStack Router. Elle fournit une fondation prête pour la production intégrant la Clean Architecture, le multi-tenant, le contrôle d'accès basé sur les rôles (RBAC), des capacités en temps réel et un catalogue croissant de modules métier — tout cela à partir d'une base de code unique qui prend en charge les déploiements de types monolithe, passerelle (gateway) et microservices.
 
 ### À qui s'adresse SCRIPE ?
 
@@ -30,7 +30,7 @@ Vous pouvez faire fonctionner SCRIPE localement en moins de 15 minutes. Clonez l
 
 ### Quelle pile technologique (stack) SCRIPE utilise-t-il ?
 
-Le backend est construit sur ASP.NET Core (.NET 10) avec Entity Framework Core, SCRIPE mediator (CQRS) et FluentValidation. Le frontend utilise Next.js 15 avec TypeScript, TanStack Query, Zustand et un système de conception personnalisé construit sur Radix UI. Les fonctionnalités en temps réel sont propulsées par SignalR WebSockets, et la plateforme prend en charge la conteneurisation Docker pour le déploiement.
+Le backend est construit sur ASP.NET Core (.NET 10) avec Entity Framework Core, SCRIPE mediator (CQRS) et FluentValidation. Le frontend utilise Vite + TanStack Router avec TypeScript, TanStack Query, Zustand et un système de conception personnalisé construit sur Radix UI. Les fonctionnalités en temps réel sont propulsées par SignalR WebSockets, et la plateforme prend en charge la conteneurisation Docker pour le déploiement.
 
 ### SCRIPE peut-il évoluer d'un monolithe vers des microservices ?
 
@@ -96,7 +96,7 @@ SCRIPE comprend un système d'authentification intégré basé sur JWT, avec pri
 
 ### À quelle fréquence SCRIPE est-il mis à jour ?
 
-SCRIPE suit un rythme de publication régulier avec des mises à jour mineures toutes les 2 à 4 semaines, et des versions majeures alignées sur les cycles de publication de .NET et Next.js. Chaque publication inclut des journaux des modifications détaillés (changelogs), des guides de migration et des notes de rétrocompatibilité. Les correctifs de sécurité sont publiés selon les besoins, généralement dans les 48 heures suivant la divulgation de la vulnérabilité. Les clients Enterprise reçoivent un accès anticipé aux versions candidates (release candidates).
+SCRIPE suit un rythme de publication régulier avec des mises à jour mineures toutes les 2 à 4 semaines, et des versions majeures alignées sur les cycles de publication de .NET et Vite + TanStack Router. Chaque publication inclut des journaux des modifications détaillés (changelogs), des guides de migration et des notes de rétrocompatibilité. Les correctifs de sécurité sont publiés selon les besoins, généralement dans les 48 heures suivant la divulgation de la vulnérabilité. Les clients Enterprise reçoivent un accès anticipé aux versions candidates (release candidates).
 
 ### Comment SCRIPE gère-t-il les changements majeurs (breaking changes) ?
 

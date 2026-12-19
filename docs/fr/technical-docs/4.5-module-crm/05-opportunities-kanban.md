@@ -42,7 +42,7 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
 
 ## Architecture du Tableau Kanban Interactif
 
-Développé avec Next.js 16 et @core/ui/* avec accessibilité clavier intégrale selon WCAG 2.1 AA et totaux consolidés.
+Développé avec Vite + TanStack Router et @core/ui/* avec accessibilité clavier intégrale selon WCAG 2.1 AA et totaux consolidés.
 
 | Kanban Capability | Implementation Pattern | User Experience Impact |
 | --- | --- | --- |

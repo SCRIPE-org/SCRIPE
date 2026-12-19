@@ -17,7 +17,7 @@ SCRIPE ist nicht nur ein Anwendungs-Framework, es ist ein Entwickler-Multiplikat
 
 ## Die deterministische Scaffolding-Engine
 
-Beseitigen Sie architektonischen Verfall an der Quelle. Die SCRIPE-CLI führt deterministisch komplexe Full-Stack-Scaffolding-Operationen durch – vom Kompilieren isolierter Entity Framework-Aggregate bis hin zu akribisch typisierten Next.js Zustand-Stores – in absoluter physischer Übereinstimmung mit strengen Clean-Architecture-Designprinzipien.
+Beseitigen Sie architektonischen Verfall an der Quelle. Die SCRIPE-CLI führt deterministisch komplexe Full-Stack-Scaffolding-Operationen durch – vom Kompilieren isolierter Entity Framework-Aggregate bis hin zu akribisch typisierten Vite + TanStack Router Zustand-Stores – in absoluter physischer Übereinstimmung mit strengen Clean-Architecture-Designprinzipien.
 
 ### Step 1: 1. Definition des Domain-Ziels
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | Anwendungs-Pipeline (Application) | 4 Pipeline-Dateien | Create-Befehl + Handler, Listen-Abfrage + Handler, strenge Fluent Validation. |
 | Infrastrukturschicht (Infrastructure) | 4 konkrete Dateien | Repository-Implementierung, EF Core-Mapping, DI-Auflösung, Berechtigungs-Seeding. |
 | Präsentationsschicht (Presentation) | 5 modulare Dateien | Zod-Schema, TanStack Query-Integration, View, ViewModel-Orchestrator, DI-Registry. |
-| Verbindendes Routing | 1 Einstiegspunkt | Next.js App Router-Layout und dynamischer Datenkonnektor. |
+| Verbindendes Routing | 1 Einstiegspunkt | TanStack Router-Layout und dynamischer Datenkonnektor. |
 
 ## Uneingeschränkte Vorlagenerweiterbarkeit
 

@@ -187,7 +187,7 @@ builder.Host.UseSerilog((context, loggerConfig) =>
 
 ## مكدس المراقبة عبر Docker
 
-ملف Docker Compose مُسبق البناء (infrastructure/monitoring/docker-compose.monitoring.yml) يُشغل مكدس المراقبة الكامل: Prometheus v3.2.1 وGrafana v11.5.2 وLoki v3.4.2 وJaeger v2.4.0. جميع مصادر البيانات ولوحات المعلومات وقواعد التنبيه مُوزعة تلقائيًا. Grafana يعمل على المنفذ 3001 لتجنب التعارض مع خادم Next.js.
+ملف Docker Compose مُسبق البناء (infrastructure/monitoring/docker-compose.monitoring.yml) يُشغل مكدس المراقبة الكامل: Prometheus v3.2.1 وGrafana v11.5.2 وLoki v3.4.2 وJaeger v2.4.0. جميع مصادر البيانات ولوحات المعلومات وقواعد التنبيه مُوزعة تلقائيًا. Grafana يعمل على المنفذ 3001 لتجنب التعارض مع خادم Vite + TanStack Router.
 
 <!-- Start Monitoring Stack -->
 ```bash

@@ -17,7 +17,7 @@ SCRIPE no es simplemente un framework de aplicaciones; es un multiplicador de de
 
 ## El Motor de Scaffolding Determinista
 
-Elimine la degradación arquitectónica desde su origen. La CLI de SCRIPE ejecuta de forma determinista operaciones complejas de generación de estructura (scaffolding) full-stack, compilando todo, desde agregados aislados de Entity Framework hasta tiendas Zustand de Next.js meticulosamente tipadas, en absoluta conformidad física con las primitivas de diseño de la Arquitectura Limpia.
+Elimine la degradación arquitectónica desde su origen. La CLI de SCRIPE ejecuta de forma determinista operaciones complejas de generación de estructura (scaffolding) full-stack, compilando todo, desde agregados aislados de Entity Framework hasta tiendas Zustand de Vite + TanStack Router meticulosamente tipadas, en absoluta conformidad física con las primitivas de diseño de la Arquitectura Limpia.
 
 ### Step 1: 1. Definir el Objetivo del Dominio
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | Canalización de Aplicación | 4 Archivos de Canalización | Comando Crear + manejador, consulta de lista + manejador, Fluent Validation rigurosa. |
 | Capa de Infraestructura | 4 Archivos Concretos | Implementación del repositorio, mapeo de EF Core, resolución DI, siembra de permisos. |
 | Superficie de Presentación | 5 Archivos Modulares | Esquema Zod, integración con TanStack Query, Vista, orquestador ViewModel, registro DI. |
-| Enrutamiento Conectivo | 1 Punto de Entrada | Diseño (Layout) del App Router de Next.js y conector dinámico de datos. |
+| Enrutamiento Conectivo | 1 Punto de Entrada | Diseño (Layout) del TanStack Router y conector dinámico de datos. |
 
 ## Extensibilidad de Plantillas Sin Restricciones
 

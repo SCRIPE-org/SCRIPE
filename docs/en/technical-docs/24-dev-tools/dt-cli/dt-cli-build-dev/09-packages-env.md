@@ -1,6 +1,6 @@
 # Packages Env
 
-Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Next.js / CLI) packages.
+Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Vite + TanStack Router / CLI) packages.
 
 Deep architectural dive and developer guide for packagesEnv, detailing operational workflows, parameters, and verification gates.
 
@@ -124,7 +124,7 @@ $ scripe deps backend -m Billing --tree
 > [!NOTE]
 > **Packages Env**
 > 
-> Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Next.js / CLI) packages.
+> Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Vite + TanStack Router / CLI) packages.
 
 ---
 

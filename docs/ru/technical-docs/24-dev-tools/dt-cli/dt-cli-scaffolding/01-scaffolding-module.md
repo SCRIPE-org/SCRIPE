@@ -52,7 +52,7 @@ $ scripe remove-module Billing --confirm
 
 ### Команда NewModule
 
-Генерирует полный модуль Чистой Архитектуры: Domain, Application, Infrastructure, WebAPI и субмодуль Next.js.
+Генерирует полный модуль Чистой Архитектуры: Domain, Application, Infrastructure, WebAPI и субмодуль Vite + TanStack Router.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 | <Name> | string (required) | - | PascalCase name of the module (e.g., Invoicing, Inventory) |
 | --from-blueprint <file> | string (filepath) | - | Generate complete module and all entities from a .scripe-blueprint.json file |
 | --backend-only | boolean | false | Generate only backend Clean Architecture class libraries (Domain, Application, Infrastructure) |
-| --frontend-only | boolean | false | Generate only Next.js frontend sub-module directory structure and DI registration |
+| --frontend-only | boolean | false | Generate only Vite + TanStack Router frontend sub-module directory structure and DI registration |
 | --entity <name> | string | <Name> | Custom name for the initial root entity (default: singularized module name) |
 | --with-no-entity | boolean | false | Create empty module skeleton without domain entities or initial CRUD slices |
 | --no-cache | boolean | false | Skip Redis cache decorator and invalidation setup on generated queries |
@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### Команда NewFeature
 
-Создает полный вертикальный срез CRUD: сущность, репозиторий, обработчики AstraFlow CQRS, контроллер и представление Next.js.
+Создает полный вертикальный срез CRUD: сущность, репозиторий, обработчики AstraFlow CQRS, контроллер и представление Vite + TanStack Router.
 
 <!-- Syntax & Example -->
 ```bash

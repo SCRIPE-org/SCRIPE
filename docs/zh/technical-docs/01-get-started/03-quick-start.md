@@ -55,13 +55,13 @@ pnpm install
 <!-- .env.local -->
 ```bash
 # .env.local
-NEXT_PUBLIC_API_URL=https://localhost:5035
-NEXT_PUBLIC_APP_NAME=SCRIPE
+VITE_API_URL=http://localhost:5035/api
+VITE_APP_NAME=SCRIPE
 ```
 
 ### Step 3: 启动开发服务器
 
-在 http://localhost:3000 启动 Next.js 开发服务器。
+在 http://localhost:3000 启动 Vite + TanStack Router 开发服务器。
 
 ```bash
 pnpm dev

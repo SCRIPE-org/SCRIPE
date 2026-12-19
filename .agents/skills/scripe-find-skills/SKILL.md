@@ -67,7 +67,7 @@ All platform capabilities are partitioned into 6 distinct domains with progressi
    - scripe-security-crypto           PBAC authorization, tenant isolation, AES-GCM encryption
 
 4. Frontend & Mobile Clients
-   - scripe-frontend                  Next.js 16 MVVM, Nexus tokens, 100% @core/ui/* mandate
+   - scripe-frontend                  Vite + TanStack Router MVVM, Nexus tokens, 100% @core/ui/* mandate
    - scripe-mobile-flutter            Flutter Coach App, pitch-side offline sync, tactical board
    - scripe-docs                      Documentation portal synchronization (:3002)
 
@@ -110,7 +110,7 @@ For deep language or framework mechanics, `scripe-find-skills` bridges SCRIPE ta
 | Framework / Pattern | Recommended Global Skill |
 |---|---|
 | Deep Flutter / Dart 3 mechanics | `flutter-expert` |
-| Advanced Next.js App Router / Turbopack | `nextjs-best-practices` |
+| Vite and TanStack Router routes | `scripe-frontend` |
 | Complex TanStack Query cache patterns | `tanstack-query-expert` |
 | EF Core performance & zero-allocation | `efcore-patterns` |
 | Docker Compose multi-stage builds | `docker-expert` |

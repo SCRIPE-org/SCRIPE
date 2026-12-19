@@ -40,7 +40,7 @@ SCRIPE работает в трех режимах развертывания, �
 
 ```mermaid
 graph TD
-    client(["Client (Next.js 16)"])
+    client(["Client (Vite + TanStack Router)"])
     gateway(["API Gateway (YARP)"])
     host["Host Layer — Program.cs"]
     middleware{{"10 Middleware Pipeline"}}
@@ -93,7 +93,7 @@ var isGateway = moduleName.Equals("Gateway", StringComparison.OrdinalIgnoreCase)
 | Caching | IMemoryCache + Redis | — | L1/L2 cache layers |
 | Real-time | SignalR | 10 | WebSocket hubs for live data |
 | Background Jobs | Hangfire | 1.8+ | Recurring and fire-and-forget jobs |
-| Frontend Framework | Next.js | 16 (App Router) | Server/Client hybrid rendering |
+| Frontend Framework | Vite | 8 + TanStack Router | React 19 + Node.js |
 | UI Library | Shadcn/ui + Radix | — | Accessible component primitives |
 | State Management | TanStack Query + Zustand | v5 / v5 | Server state + client state |
 | Styling | Tailwind CSS + CSS Modules | 4 | Utility-first with scoped styles |

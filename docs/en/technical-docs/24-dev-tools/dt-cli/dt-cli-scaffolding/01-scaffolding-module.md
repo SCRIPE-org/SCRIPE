@@ -1,6 +1,6 @@
 # Scaff Module
 
-Scaffold complete 3-project Clean Architecture backend modules and 5-layer Next.js MVVM sub-modules with deterministic DI and Undo Journal tracking.
+Scaffold complete 3-project Clean Architecture backend modules and 5-layer Vite + TanStack Router MVVM sub-modules with deterministic DI and Undo Journal tracking.
 
 Deep architectural dive and developer guide for scaffModule, detailing operational workflows, parameters, and verification gates.
 
@@ -52,7 +52,7 @@ SCRIPE Engine: Executed successfully for [Remove]. Generated artifacts verified 
 
 ### NewModule Command
 
-Generates a full Clean Architecture module: Domain, Application, Infrastructure, WebAPI, and Next.js submodule.
+Generates a full Clean Architecture module: Domain, Application, Infrastructure, WebAPI, and Vite + TanStack Router submodule.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 | <Name> | string (required) | - | PascalCase name of the module (e.g., Invoicing, Inventory) |
 | --from-blueprint <file> | string (filepath) | - | Generate complete module and all entities from a .scripe-blueprint.json file |
 | --backend-only | boolean | false | Generate only backend Clean Architecture class libraries (Domain, Application, Infrastructure) |
-| --frontend-only | boolean | false | Generate only Next.js frontend sub-module directory structure and DI registration |
+| --frontend-only | boolean | false | Generate only Vite + TanStack Router frontend sub-module directory structure and DI registration |
 | --entity <name> | string | <Name> | Custom name for the initial root entity (default: singularized module name) |
 | --with-no-entity | boolean | false | Create empty module skeleton without domain entities or initial CRUD slices |
 | --no-cache | boolean | false | Skip Redis cache decorator and invalidation setup on generated queries |
@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### NewFeature Command
 
-Scaffolds a complete vertical CRUD slice: Entity, Repository, AstraFlow CQRS handlers, Controller, and Next.js View.
+Scaffolds a complete vertical CRUD slice: Entity, Repository, AstraFlow CQRS handlers, Controller, and Vite + TanStack Router View.
 
 <!-- Syntax & Example -->
 ```bash
@@ -222,7 +222,7 @@ $ scripe remove-bg-service Billing --confirm
 > [!NOTE]
 > **Scaff Module**
 > 
-> Scaffold complete 3-project Clean Architecture backend modules and 5-layer Next.js MVVM sub-modules with deterministic DI and Undo Journal tracking.
+> Scaffold complete 3-project Clean Architecture backend modules and 5-layer Vite + TanStack Router MVVM sub-modules with deterministic DI and Undo Journal tracking.
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## Architecture
 - **Backend**: .NET 10 Modular Monolith, Clean Architecture 3-project setup (`Identity.Domain`, `Identity.Application`, `Identity.Infrastructure`), AstraFlow CQRS with `Result<T>`, ADR-040 Idempotency policy with ambient keys (`BE-035`), schema isolation (`identity.*`), WebAuthn Level 3 FIDO2 challenge-response engine with dual-index cache (`stdBase64` and `b64Url`), automated EF Core tenant isolation query filters via `BaseDbContext`.
-- **Frontend**: Next.js 16 (App Router with Turbopack), React 19, Tailwind CSS 3.4.17, Nexus Design Token System (`--nx-*`), mandatory `@core/ui/*` primitives, strict MVVM data flow (`View -> ViewModel -> Repository -> Service -> IApiService`), bilingual localization with 100% key parity and zero static inline ternaries.
+- **Frontend**: Vite 8 with TanStack Router, React 19, Tailwind CSS 4, Nexus Design Token System (`--nx-*`), mandatory `@core/ui/*` primitives, strict MVVM data flow (`View -> ViewModel -> Repository -> Service -> IApiService`), bilingual localization with 100% key parity and zero static inline ternaries.
 - **Dual Track Architecture**:
   * **Implementation Track**: Toolchain Blocker Resolution (M1) -> Backend Identity & Security Engine Parity (M2) -> Frontend Sovereign Profile & Security Suite Transcendence (M3).
   * **E2E Testing & Review Track**: Opaque-box requirement-driven test suite (Tiers 1-4) + Real Browser Playwright automation with full-resolution PNG screenshots + Multi-Disciplinary Review Sign-Offs (Backend, Frontend, UI/UX, Security, QA) (M4).
@@ -21,7 +21,7 @@
 | 7 | Executive Profile Dossier & Avatar Lifecycle | Profile retrieval (`GET /me`), update details (`PUT /me`), avatar image upload (`POST /me/avatar`), avatar deletion (`DELETE /me/avatar`) with audit logging | M2 | BLUEPRINT §2 |
 | 8 | Identity Account Parity (Admin & User) | Ensure self-service account, security, and session endpoints operate seamlessly across both Admin and Client User identities without 403 Forbidden | M2 | Backend Survey |
 | 9 | ADR-040 Idempotency & Tenant Query Filters | Ensure all mutating CQRS commands implement `IIdempotentCommand` with ambient key resolution (`Rule BE-035`) and automated global tenant query filters | M2 | Monorepo Law |
-| 10 | Sovereign Profile Console Shell & Rail Layout | App Router layout at `src/app/(account)/profile/layout.tsx` hosting `ProfileTelemetryHud` and `ProfileRailLayout` with reactive active tab navigation | M3 | BLUEPRINT §2 |
+| 10 | Sovereign Profile Console Shell & Rail Layout | Account profile layout component at `src/app/(account)/profile/layout.tsx` hosting `ProfileTelemetryHud` and `ProfileRailLayout` with reactive active tab navigation | M3 | BLUEPRINT §2 |
 | 11 | View 1: `ProfileDossierView` | Executive personal info form, drag-and-drop avatar uploader with instant preview, club affiliation badge, operational availability toggle | M3 | BLUEPRINT §2 |
 | 12 | View 2: `ProfileSecurityView` | Passkey vault card list, 3-card enrollment modal, 2FA wizard modal, password change form with live rule validation, biometric sudo modal, emergency lockdown dialog | M3 | BLUEPRINT §2 |
 | 13 | View 3: `ProfileSessionsView` | Dedicated Current Workstation telemetry slab with pulse badge, Other Active Sessions list, single session kill, cluster revocation button | M3 | BLUEPRINT §3 |

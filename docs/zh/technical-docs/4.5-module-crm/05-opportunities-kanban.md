@@ -42,7 +42,7 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
 
 ## 高性能交互式看板架构
 
-采用 Next.js 16 与 @core/ui/* 原语构建，符合 WCAG 2.1 AA 键盘无障碍规范，支持多币种列头汇总。
+采用 Vite + TanStack Router 与 @core/ui/* 原语构建，符合 WCAG 2.1 AA 键盘无障碍规范，支持多币种列头汇总。
 
 | Kanban Capability | Implementation Pattern | User Experience Impact |
 | --- | --- | --- |

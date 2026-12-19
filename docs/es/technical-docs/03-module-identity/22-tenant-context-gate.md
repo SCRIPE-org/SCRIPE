@@ -17,7 +17,7 @@ We introduced the RequiresTenantContext boolean flag in the DocNavigationItem sc
 ```mermaid
 graph TD
     request["User Requests Route (e.g., /tenant-plans)"]
-    navGate(["Next.js Sidebar / Navigation checks RequiresTenantContext flag"])
+    navGate(["Vite + TanStack Router Sidebar / Navigation checks RequiresTenantContext flag"])
     clientVerify(["Client verification: useAppStore checks if tenantId !== null"])
     headerInject(["Axios Request: injects X-Tenant-Context header into API call"])
     middleware{{"TenantContextMiddleware: checks X-Tenant-Context header presence"}}
@@ -59,7 +59,7 @@ if (currentUser.IsSystemProtectedAdmin)
 
 ### Capa 2: Guardas de Enrutamiento en Cliente
 
-El middleware de Next.js y los contenedores de página verifican el contexto de inquilino activo. Los intentos no autorizados redirigen al panel general.
+El middleware de Vite + TanStack Router y los contenedores de página verifican el contexto de inquilino activo. Los intentos no autorizados redirigen al panel general.
 
 ### Capa 3: Firewall de Controladores y Middleware Backend
 

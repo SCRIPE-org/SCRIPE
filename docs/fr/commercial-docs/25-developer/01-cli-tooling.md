@@ -17,7 +17,7 @@ SCRIPE n'est pas seulement un framework d'application ; c'est un multiplicateur 
 
 ## Le Moteur de Scaffolding Déterministe
 
-Éliminez la dégradation architecturale à la source. La CLI SCRIPE exécute de manière déterministe des opérations de scaffolding full-stack complexes—compilant tout, des agrégats Entity Framework isolés aux magasins Next.js Zustand méticuleusement typés—en conformité physique absolue avec les primitives de conception strictes de la Clean Architecture.
+Éliminez la dégradation architecturale à la source. La CLI SCRIPE exécute de manière déterministe des opérations de scaffolding full-stack complexes—compilant tout, des agrégats Entity Framework isolés aux magasins Vite + TanStack Router Zustand méticuleusement typés—en conformité physique absolue avec les primitives de conception strictes de la Clean Architecture.
 
 ### Step 1: 1. Définir la Cible du Domaine
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | Pipeline d'Application | 4 Fichiers de Pipeline | Commande de création + gestionnaire, requête de liste + gestionnaire, Fluent Validation rigoureuse. |
 | Couche d'Infrastructure | 4 Fichiers Concrets | Implémentation du dépôt, mappage EF Core, résolution d'injection de dépendances, initialisation des permissions. |
 | Surface de Présentation | 5 Fichiers Modulaires | Schéma Zod, intégration TanStack Query, Vue, orchestrateur ViewModel, registre DI. |
-| Routage Connectif | 1 Point d'Entrée | Layout App Router Next.js et connecteur de données dynamique. |
+| Routage Connectif | 1 Point d'Entrée | Layout TanStack Router et connecteur de données dynamique. |
 
 ## Extensibilité Sans Restriction des Modèles
 

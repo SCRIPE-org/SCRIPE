@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### Команда Graph
 
-Создает интерактивный визуальный граф зависимостей всех сборок C# и субмодулей Next.js в формате Mermaid, текста или JSON.
+Создает интерактивный визуальный граф зависимостей всех сборок C# и субмодулей Vite + TanStack Router в формате Mermaid, текста или JSON.
 
 <!-- Syntax & Example -->
 ```bash

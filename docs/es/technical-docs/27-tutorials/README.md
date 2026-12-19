@@ -11,7 +11,7 @@
   - [Viaje de Campos Personalizados y Plugins](./05-user-journey-custom-fields-plugins.md) -- Tutorial completo sobre cómo extender entidades de la plataforma con campos personalizados cifrados y registrar plugins en sandbox.
   - [Viaje de Cumplimiento y Gobernanza](./06-user-journey-compliance-governance.md) -- Clase magistral para delegados de protección de datos sobre derecho al olvido GDPR, análisis forense y auditorías SOC2.
 - **Clase Magistral de Herramientas de Desarrollo**
-  - [Clase Maestra: Generación de Módulos de Extremo a Extremo](./01-master-module-generation.md) -- Clase maestra paso a paso: Creación de un módulo de facturación listo para producción con manejadores CQRS, migraciones multi-BD y frontend Next.js MVVM.
+  - [Clase Maestra: Generación de Módulos de Extremo a Extremo](./01-master-module-generation.md) -- Clase maestra paso a paso: Creación de un módulo de facturación listo para producción con manejadores CQRS, migraciones multi-BD y frontend Vite + TanStack Router MVVM.
   - [Clase Maestra: Migraciones Multi-BD y Cifrado de Sobre](./02-database-crypto-migrations.md) -- Guía arquitectónica: Gestión de migraciones multi-base de datos en PostgreSQL, SQL Server y Oracle con cifrado de sobre a nivel de campo.
   - [Clase Maestra: Modelado Relacional Visual en el Lienzo de Studio](./03-studio-schema-canvas.md) -- Dominio del diseño de esquemas complejos: Visualización de relaciones 1:1, 1:N y N:N, notación pata de gallo e índices de borrado suave.
   - [Clase Maestra: Puerta de Verificación Universal de 5 Etapas](./04-quality-prepush-gate.md) -- Ingeniería de cero defectos: Aplicación de la estricta batería de verificación que abarca lint, formato, compilación backend, frontend y paridad en 7 idiomas.

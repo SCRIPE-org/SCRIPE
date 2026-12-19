@@ -17,7 +17,7 @@ SCRIPE 不仅仅是一个应用程序框架；它是一个工业级的开发者�
 
 ## 确定性脚手架引擎
 
-从源头消除架构衰退。SCRIPE CLI 确定性地执行复杂的全栈脚手架操作——从隔离的 Entity Framework 聚合到类型极其严格的 Next.js Zustand 状态库，所有内容的编译都在物理上绝对符合严格的整洁架构设计原语。
+从源头消除架构衰退。SCRIPE CLI 确定性地执行复杂的全栈脚手架操作——从隔离的 Entity Framework 聚合到类型极其严格的 Vite + TanStack Router Zustand 状态库，所有内容的编译都在物理上绝对符合严格的整洁架构设计原语。
 
 ### Step 1: 1. 定义领域目标
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | 应用管道 (Application) | 4 个管道文件 | 创建命令 + 处理程序，列表查询 + 处理程序，严格的 Fluent Validation。 |
 | 基础设施层 (Infrastructure) | 4 个具体文件 | 仓储实现，EF Core 映射，DI 解析，权限数据播种。 |
 | 表现层 (Presentation) | 5 个模块化文件 | Zod Schema，TanStack Query 集成，视图 (View)，ViewModel 编排器，DI 注册表。 |
-| 连接路由 | 1 个入口点 | Next.js App Router 布局和动态数据连接器。 |
+| 连接路由 | 1 个入口点 | TanStack Router 布局和动态数据连接器。 |
 
 ## 不受限制的模板扩展性
 

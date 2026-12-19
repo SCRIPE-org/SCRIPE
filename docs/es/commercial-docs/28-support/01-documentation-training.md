@@ -26,7 +26,7 @@ Certifique a los miembros de su equipo como Arquitectos SCRIPE a través de nues
 
 ### users Clases con Instructor en Vivo
 
-Participe en talleres arquitectónicos prácticos y en vivo dirigidos por ingenieros senior de .NET y Next.js.
+Participe en talleres arquitectónicos prácticos y en vivo dirigidos por ingenieros senior de .NET y Vite + TanStack Router.
 
 ### building Incubación Presencial (On-Site)
 

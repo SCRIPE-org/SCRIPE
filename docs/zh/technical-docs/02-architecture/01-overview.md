@@ -10,7 +10,7 @@ SCRIPE 遵循严格的 Clean Architecture，包含 Presentation、Application、
 
 ```mermaid
 graph TD
-    presentation(["Presentation Layer — Next.js Views + ViewModels"])
+    presentation(["Presentation Layer — Vite + TanStack Router Views + ViewModels"])
     application(["Application Layer — CQRS Commands/Queries + Behaviors"])
     domain{{"Domain Layer — Entities + Interfaces + Specifications"}}
     infrastructure["Infrastructure Layer — EF Core + Repos + External Services"]
@@ -21,7 +21,7 @@ graph TD
 
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
-| Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
+| Presentation | UI rendering, user interaction, routing | Vite + TanStack Router, React, Shadcn/ui | → Application only |
 | Application | Use cases, orchestration, validation | AstraFlow, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
@@ -53,13 +53,13 @@ graph LR
 
 ## 前端架构
 
-前端使用 SOLID View/ViewModel 模式，其中视图 (View) 是纯 UI（无状态、无逻辑），而视图模型 (ViewModel) 包含所有业务逻辑。连接器模式将 Next.js 路由（服务端组件）与应用逻辑（客户端组件）分离。
+前端使用 SOLID View/ViewModel 模式，其中视图 (View) 是纯 UI（无状态、无逻辑），而视图模型 (ViewModel) 包含所有业务逻辑。连接器模式将 Vite + TanStack Router 路由（React 组件）与应用逻辑（客户端组件）分离。
 
 **Frontend SOLID Architecture**
 
 ```mermaid
 graph LR
-    page["page.tsx (Connector)"]
+    page["createFileRoute"]
     view(["View (Pure UI)"])
     vm(["ViewModel (Logic)"])
     repo{{"Repository"}}

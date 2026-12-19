@@ -96,7 +96,7 @@ public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAnd
 
 ### Step 4: 4. 自动化的跨浏览器测试
 
-触发海量的 Playwright 浏览器集群。无头 (Headless) Chromium 工作进程无情地蹂躏编译好的 Next.js UI，积极地与每个 React 组件进行交互，以最终验证端到端的用户旅程。
+触发海量的 Playwright 浏览器集群。无头 (Headless) Chromium 工作进程无情地蹂躏编译好的 Vite + TanStack Router UI，积极地与每个 React 组件进行交互，以最终验证端到端的用户旅程。
 
 > [!TIP]
 > 架构指令：不要追求虚荣的指标。对核心领域实体和 CQRS 处理程序强制执行绝对 100% 的覆盖率基准，并利用 Playwright UI 集群来覆盖表现层。

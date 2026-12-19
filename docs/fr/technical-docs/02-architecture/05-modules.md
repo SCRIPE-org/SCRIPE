@@ -96,7 +96,7 @@ Accédez à la page d'un autre module via des liens URL standards. Aucune import
 
 ```typescript
 // In HR module — link to Vendor details via URL
-import Link from 'next/link';
+import Link from '@core/routing/link';
 
 <Link href={`/vendor/${employee.assignedVendorId}`}>
   View Assigned Vendor

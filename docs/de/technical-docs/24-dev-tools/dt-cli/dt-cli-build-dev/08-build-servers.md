@@ -22,7 +22,7 @@ $ scripe build backend --release
 SCRIPE Engine: Erfolgreich ausgeführt für [BuildBe]. Generierte Artefakte ohne Warnungen verifiziert.
 ```
 
-#### Frontend Turbopack
+#### Frontend Vite
 
 ```bash
 $ scripe build frontend
@@ -40,7 +40,7 @@ SCRIPE Engine: Erfolgreich ausgeführt für [Start]. Generierte Artefakte ohne W
 
 ### Build-Befehl
 
-Kompiliert Monorepo-Ziele (Backend .NET 10, Frontend Next.js 16 oder Docs-Portal) mit aktivierter 'TreatWarningsAsErrors'-Option.
+Kompiliert Monorepo-Ziele (Backend .NET 10, Frontend Vite + TanStack Router oder Docs-Portal) mit aktivierter 'TreatWarningsAsErrors'-Option.
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### Dev-Befehl
 
-Startet gleichzeitige Entwicklungsserver mit Hot-Reload (dotnet watch für API auf :5001, Next.js Turbopack auf :3000, Docs auf :3002).
+Startet gleichzeitige Entwicklungsserver mit Hot-Reload (dotnet watch für API auf :5001, Vite auf :3000, Docs auf :3002).
 
 <!-- Syntax & Example -->
 ```bash

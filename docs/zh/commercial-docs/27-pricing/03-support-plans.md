@@ -72,7 +72,7 @@
 
 ## 主版本迁移协助
 
-向 .NET 或 Next.js 的新主版本过渡可能存在风险。Professional 和 Enterprise 层级包括专属的技术审查时间，以确保您的主版本升级得到完美执行，且不会造成停机 (Downtime)。
+向 .NET 或 Vite + TanStack Router 的新主版本过渡可能存在风险。Professional 和 Enterprise 层级包括专属的技术审查时间，以确保您的主版本升级得到完美执行，且不会造成停机 (Downtime)。
 
 > [!TIP]
 > 请确保您的组织选择了与其部署的操作关键性 (Operational criticality) 匹配的层级。

@@ -52,7 +52,7 @@ SCRIPE Engine: Erfolgreich ausgeführt für [Remove]. Generierte Artefakte ohne 
 
 ### NewModule-Befehl
 
-Generiert ein vollständiges Clean Architecture-Modul: Domain, Application, Infrastructure, WebAPI und Next.js-Submodul.
+Generiert ein vollständiges Clean Architecture-Modul: Domain, Application, Infrastructure, WebAPI und Vite + TanStack Router-Submodul.
 
 <!-- Syntax & Example -->
 ```bash
@@ -67,7 +67,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 | <Name> | string (required) | - | PascalCase name of the module (e.g., Invoicing, Inventory) |
 | --from-blueprint <file> | string (filepath) | - | Generate complete module and all entities from a .scripe-blueprint.json file |
 | --backend-only | boolean | false | Generate only backend Clean Architecture class libraries (Domain, Application, Infrastructure) |
-| --frontend-only | boolean | false | Generate only Next.js frontend sub-module directory structure and DI registration |
+| --frontend-only | boolean | false | Generate only Vite + TanStack Router frontend sub-module directory structure and DI registration |
 | --entity <name> | string | <Name> | Custom name for the initial root entity (default: singularized module name) |
 | --with-no-entity | boolean | false | Create empty module skeleton without domain entities or initial CRUD slices |
 | --no-cache | boolean | false | Skip Redis cache decorator and invalidation setup on generated queries |
@@ -88,7 +88,7 @@ $ scripe new-module Invoicing --workspace billing --entity Invoice --with-webhoo
 
 ### NewFeature-Befehl
 
-Erstellt einen vollständigen vertikalen CRUD-Slice: Entity, Repository, AstraFlow CQRS-Handler, Controller und Next.js-View.
+Erstellt einen vollständigen vertikalen CRUD-Slice: Entity, Repository, AstraFlow CQRS-Handler, Controller und Vite + TanStack Router-View.
 
 <!-- Syntax & Example -->
 ```bash
