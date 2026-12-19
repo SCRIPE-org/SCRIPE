@@ -11,6 +11,7 @@ allowBuilds:
   unrs-resolver: true
 
 overrides:
+  '@types/react': '19.3.4'
   dompurify: '>=3.4.17'
   handlebars: '>=4.7.10'
 
