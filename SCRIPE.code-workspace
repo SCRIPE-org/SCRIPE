@@ -5,7 +5,7 @@
       "path": "."
     },
     {
-      "name": "Frontend - Next.js",
+      "name": "Frontend - Vite + TanStack Router",
       "path": "SCRIPE-Frontend"
     },
     {
@@ -51,7 +51,13 @@
       "**/.dart_tool/**": true,
       "**/build/**": true
     },
+    "files.exclude": {
+      "src/routeTree.gen.ts": true,
+      "SCRIPE-Frontend/src/routeTree.gen.ts": true
+    },
     "search.exclude": {
+      "src/routeTree.gen.ts": true,
+      "SCRIPE-Frontend/src/routeTree.gen.ts": true,
       "**/node_modules": true,
       "**/.next": true,
       "**/bin": true,
