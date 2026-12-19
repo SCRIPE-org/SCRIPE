@@ -1,3 +1,5 @@
 # Gitleaks ignore list for verified non-secret false positives in PR commits
 411ad3b94952fe39ae6f501fbc0a88f3e28f56eb:.agents/skills/007/references/api-security-patterns.md:generic-api-key:19
 3e67c7ed5886213e59f36a46ce7a4dc121a45180:reports/academy-execution/academy-rc-20261121/END_TO_END_ACADEMY_REPORT.md:generic-api-key:24
+# Historical docs sample was a truncated JWT header with no payload or signature.
+ea4aa4d7b155e07f9033e820a336b938fd6fc1aa:docs/en/technical-docs/26-api-reference/02-authentication-api.md:generic-api-key:246

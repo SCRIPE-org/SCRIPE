@@ -243,7 +243,7 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 <!-- POST /impersonate/{id} — Response (8h hard ceiling) -->
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // Impersonated JWT (contains imp + scripe_iat_ms)
+  "accessToken": "<access-token>", // Impersonated JWT (contains imp + scripe_iat_ms)
   "refreshToken": "", // Stored in {CookiePrefix}_refresh_token (non-extendable 8h ceiling)
   "expiresAt": "2026-11-23T12:30:00Z",
   "requires2FA": false,
