@@ -101,3 +101,6 @@ pnpm --dir SCRIPE-Frontend lint
 scripe test frontend
 ```
 
+## 8. Check module loading
+
+Review the [frontend boundaries](../../../docs/adr/frontend-module-boundaries.md) and follow a new route from its file to its feature. Keep editor, graph and workspace dependencies off public authentication paths. Reuse registered services when the shell already installs them. Test isolated mounting and registration order. Verify the host and relay with `pnpm --dir SCRIPE-Frontend test:host` and `pnpm --dir SCRIPE-Frontend test:relay` after building.

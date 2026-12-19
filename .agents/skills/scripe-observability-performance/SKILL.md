@@ -55,3 +55,7 @@ When writing or reviewing database queries:
 - [ ] No Cartesian explosions: avoid multiple `.Include()` calls without projection or `.AsSplitQuery()`.
 - [ ] Indexed columns are utilized in `.Where()` predicates.
 - [ ] Sensitive fields (PII) are not pulled into unencrypted cache partitions.
+
+## Browser delivery
+
+Compare the same production mode, profile, browser and cache state. Measure initial requests, encoded bytes and time until the login input appears in EN and AR. Separate worker downloads and lazy route traffic from startup. Record compression time and compare decoded Brotli and gzip responses with the original bytes. A lower largest-chunk size can still increase the number of requests. Check for regressions before accepting a split. Keep warning thresholds intact.

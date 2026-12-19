@@ -65,3 +65,7 @@ Before approving any architectural change, verify:
 - [ ] Schema isolation is preserved (`venue.*`, `academy.*`, etc.).
 - [ ] Outbox pattern is utilized for cross-module notifications.
 - [ ] Frontend sub-module follows `View → ViewModel → Repository → Service → IApiService → HTTP`.
+
+## Extraction review
+
+Evaluate [frontend ownership](../../../docs/adr/frontend-module-boundaries.md) separately from [backend deployment](../../../docs/adr/module-extraction-readiness.md). Distinguish source isolation from verified runtime independence. Exercise a disabled module, a missing provider, a tenant switch, a repeated event and a consumer restart. Identify which checks used real infrastructure. Keep the modular monolith until separate operation has evidence.
