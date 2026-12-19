@@ -10,7 +10,7 @@ SCRIPE 的真正价值不仅在于代码，而在于研发速度 (Velocity)。�
 | --- | --- | --- |
 | API 端点总数 | ~400 | 分布在 18 个 REST 控制器中 |
 | 后端代码规模 | ~45,000 行 | C# .NET 10, 整洁架构 (Clean Architecture) |
-| 前端代码规模 | ~35,000 行 | Next.js 16, TypeScript |
+| 前端代码规模 | ~35,000 行 | Vite + TanStack Router, TypeScript |
 | 模块总数 | 15+ | 身份认证、HR、库存、财务... |
 | 数据库实体 (Entities) | 30+ | 领域驱动设计，支持全面审计 |
 | 安全防护层级 | 8 | 从传输层直至审计追踪 |
@@ -30,7 +30,7 @@ SCRIPE 的真正价值不仅在于代码，而在于研发速度 (Velocity)。�
 | SignalR 消息交付 | < 100 毫秒 | 实时推送延迟 |
 | 冷启动时间 | < 3 秒 | 应用程序启动 |
 | 构建时间 (后端) | < 30 秒 | 增量构建 (Incremental build) |
-| 构建时间 (前端) | < 15 秒 | Next.js turbopack |
+| 构建时间 (前端) | < 15 秒 | Vite |
 
 ## 爆炸性的工程开发速度
 
@@ -66,7 +66,7 @@ SCRIPE 的真正价值不仅在于代码，而在于研发速度 (Velocity)。�
 | 组件 | 技术栈 | 成熟度 |
 | --- | --- | --- |
 | 后端框架 | .NET 10 (LTS) | 生产就绪 |
-| 前端框架 | Next.js 16 (App Router) | 生产就绪 |
+| 前端框架 | Vite + TanStack Router | 生产就绪 |
 | ORM (对象关系映射) | EF Core 10 | 生产就绪 |
 | 状态管理 | TanStack Query v5 + Zustand | 生产就绪 |
 | 实时通信 | SignalR | 生产就绪 |

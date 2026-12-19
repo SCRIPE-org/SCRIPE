@@ -26,7 +26,7 @@ Zertifizieren Sie Ihre Teammitglieder als SCRIPE-Architekten über unser umfasse
 
 ### users Live-Instructor-Pfade
 
-Nehmen Sie an praktischen Live-Architekturworkshops teil, die von Senior .NET- und Next.js-Ingenieuren geleitet werden.
+Nehmen Sie an praktischen Live-Architekturworkshops teil, die von Senior .NET- und Vite + TanStack Router-Ingenieuren geleitet werden.
 
 ### building Vor-Ort-Inkubation
 

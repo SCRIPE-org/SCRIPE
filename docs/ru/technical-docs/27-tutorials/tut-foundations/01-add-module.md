@@ -36,9 +36,9 @@
 
 Подключите новый сервис и репозиторий в di.ts контейнере модуля с отложенными геттерами.
 
-### Step 7: Шаг 7: Интеграция страницы маршрута Next.js
+### Step 7: Шаг 7: Интеграция страницы маршрута Vite + TanStack Router
 
-Предоставьте доступ к функциональности через Next.js App Router в src/app/(modules)/{route}/page.tsx с метаданными.
+Предоставьте доступ к функциональности через TanStack Router в src/app/(modules)/{route}/page.tsx с метаданными.
 
 ## Шаг 1: Структура каталогов и иерархия файлов
 
@@ -277,7 +277,7 @@ export function ProductListView() {
 }
 ```
 
-## Шаг 7: Привязка страницы в App Router
+## Шаг 7: Привязка страницы в TanStack Router
 
 <!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx

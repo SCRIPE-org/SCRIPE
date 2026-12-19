@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### Graph-Befehl
 
-Generiert einen interaktiven visuellen Abhängigkeitsgraphen aller C#-Assemblys und Next.js-Frontend-Submodule im Mermaid-, Text- oder JSON-Format.
+Generiert einen interaktiven visuellen Abhängigkeitsgraphen aller C#-Assemblys und Vite + TanStack Router-Frontend-Submodule im Mermaid-, Text- oder JSON-Format.
 
 <!-- Syntax & Example -->
 ```bash

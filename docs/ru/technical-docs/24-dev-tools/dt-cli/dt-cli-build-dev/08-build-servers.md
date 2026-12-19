@@ -22,7 +22,7 @@ $ scripe build backend --release
 Движок SCRIPE: Успешно выполнено для [BuildBe]. Сгенерированные артефакты проверены без предупреждений.
 ```
 
-#### Frontend Turbopack
+#### Frontend Vite
 
 ```bash
 $ scripe build frontend
@@ -40,7 +40,7 @@ $ scripe start all --published
 
 ### Команда Build
 
-Компилирует цели монорепозитория (бэкенд .NET 10, фронтенд Next.js 16 или портал документации) с TreatWarningsAsErrors.
+Компилирует цели монорепозитория (бэкенд .NET 10, фронтенд Vite + TanStack Router или портал документации) с TreatWarningsAsErrors.
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### Команда Dev
 
-Запускает параллельные серверы разработки с горячей перезагрузкой (dotnet watch для API на :5001, Next.js Turbopack на :3000, docs на :3002).
+Запускает параллельные серверы разработки с горячей перезагрузкой (dotnet watch для API на :5001, Vite на :3000, docs на :3002).
 
 <!-- Syntax & Example -->
 ```bash

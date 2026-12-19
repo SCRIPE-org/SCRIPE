@@ -219,7 +219,7 @@ colors: {
 | src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
 
 > [!WARNING]
-> Строго запрещено размещать переиспользуемые UI-компоненты внутри маршрутов Next.js (src/app/).
+> Строго запрещено размещать переиспользуемые UI-компоненты внутри маршрутов Vite + TanStack Router (src/app/).
 
 ---
 

@@ -2,7 +2,7 @@
 
 - [Vue d'ensemble de l'Architecture](./01-overview.md) -- Couches Clean Architecture, pipeline backend, flux SOLID frontend et règles de limites de modules.
 - [Architecture du Backend](./02-backend.md) -- Anatomie de Program.cs, pipeline des middlewares, carte de l'injection de dépendances (DI), modèle d'enregistrement des modules et catalogue des contrôleurs.
-- [Architecture du Frontend](./03-frontend.md) -- Modèle Vue/ViewModel SOLID, structure des modules et modèle connecteur pour l'intégration de Next.js.
+- [Architecture du Frontend](./03-frontend.md) -- Modèle Vue/ViewModel SOLID, structure des modules et modèle connecteur pour l'intégration de Vite + TanStack Router.
 - [Modèle CQRS](./04-cqrs.md) -- Séparation des Responsabilités de Commande et de Requête avec pipeline SCRIPE mediator, comportements, validation et mise en cache.
 - [Système de Modules](./05-modules.md) -- Règles d'isolation des modules, modèles backend/frontend, registre de modules et communication inter-modules.
 - [SOLID View/ViewModel](./06-solid-pattern.md) -- Scénarios de types de pages : Listes CRUD, tableaux de bord, profils, paramètres, assistants (wizards) et créateurs de rapports.

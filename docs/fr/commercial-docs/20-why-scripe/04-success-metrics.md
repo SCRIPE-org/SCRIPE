@@ -10,7 +10,7 @@ La véritable valeur de SCRIPE n'est pas seulement le code ; c'est la vitesse. N
 | --- | --- | --- |
 | Total des Points de Terminaison API | ~400 | À travers 18 contrôleurs REST |
 | Taille du code Backend | ~45 000 lignes | C# .NET 10, Clean Architecture |
-| Taille du code Frontend | ~35 000 lignes | Next.js 16, TypeScript |
+| Taille du code Frontend | ~35 000 lignes | Vite + TanStack Router, TypeScript |
 | Modules | 15+ | Identité, RH, Inventaire, Finance... |
 | Entités de Base de Données | 30+ | Axées sur le domaine, entièrement auditables |
 | Couches de Sécurité | 8 | Du transport à la piste d'audit |
@@ -30,7 +30,7 @@ Avec la mise en cache distribuée, les projections de requêtes EF Core hautemen
 | Livraison des messages SignalR | < 100 ms | Latence push en temps réel |
 | Temps de démarrage à froid | < 3s | Démarrage de l'application |
 | Temps de Build (Backend) | < 30s | Build incrémental |
-| Temps de Build (Frontend) | < 15s | Next.js turbopack |
+| Temps de Build (Frontend) | < 15s | Vite |
 
 ## Vélocité d'Ingénierie Explosive
 
@@ -66,7 +66,7 @@ La séparation des lectures et des écritures empêche les blocages (deadlocks) 
 | Composant | Technologie | Maturité |
 | --- | --- | --- |
 | Framework Backend | .NET 10 (LTS) | Prêt pour la production |
-| Framework Frontend | Next.js 16 (App Router) | Prêt pour la production |
+| Framework Frontend | Vite + TanStack Router | Prêt pour la production |
 | ORM | EF Core 10 | Prêt pour la production |
 | Gestion de l'État (State) | TanStack Query v5 + Zustand | Prêt pour la production |
 | Temps Réel | SignalR | Prêt pour la production |

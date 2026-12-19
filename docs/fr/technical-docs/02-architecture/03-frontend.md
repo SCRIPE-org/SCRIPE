@@ -1,8 +1,10 @@
 # Architecture du Frontend
 
-Modèle Vue/ViewModel SOLID, structure des modules et modèle connecteur pour l'intégration de Next.js.
+> Modifiez les connecteurs de pages dans `src/app/`, puis exécutez `pnpm --dir SCRIPE-Frontend routes` pour régénérer `src/routes/`. Déployez `dist/` et `build-server/` ensemble.
 
-Le frontend de SCRIPE est construit avec Next.js 16 (App Router) en suivant un modèle strict Vue/ViewModel SOLID. Chaque page est composée d'une Vue (UI pure) qui délègue toute la logique aux hooks du ViewModel. Cette séparation garantit la testabilité, la réutilisation et la maintenabilité.
+Modèle Vue/ViewModel SOLID, structure des modules et modèle connecteur pour l'intégration de Vite + TanStack Router.
+
+Le frontend de SCRIPE est construit avec Vite + TanStack Router en suivant un modèle strict Vue/ViewModel SOLID. Chaque page est composée d'une Vue (UI pure) qui délègue toute la logique aux hooks du ViewModel. Cette séparation garantit la testabilité, la réutilisation et la maintenabilité.
 
 ## Modèle Vue/ViewModel SOLID
 
@@ -112,7 +114,7 @@ module/
 
 ## Modèle Connecteur
 
-Le modèle connecteur sépare les pages du routeur d'application Next.js (Server Components) des Vues du module (Client Components). Les pages dans src/app/ sont de simples connecteurs qui importent et affichent les Vues du module. Elles ne gèrent que le routage, les métadonnées et les paramètres d'URL.
+Le modèle connecteur sépare les pages du routeur d'application Vite + TanStack Router (React components) des Vues du module (Client Components). Les pages dans src/app/ sont de simples connecteurs qui importent et affichent les Vues du module. Elles ne gèrent que le routage, les métadonnées et les paramètres d'URL.
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)
@@ -148,7 +150,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> Ne placez JAMAIS de logique métier, de requêtes de données, de formulaires ou de gestion d'état dans les fichiers src/app/. Ce sont des Server Components qui connectent uniquement les routes aux Vues du module.
+> Ne placez JAMAIS de logique métier, de requêtes de données, de formulaires ou de gestion d'état dans les fichiers src/app/. Ce sont des React components qui connectent uniquement les routes aux Vues du module.
 
 ---
 

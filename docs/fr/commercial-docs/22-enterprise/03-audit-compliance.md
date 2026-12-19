@@ -59,7 +59,7 @@ Observez les événements administratifs et de sécurité circuler en temps rée
 
 ### bar-chart Tableau de Bord Visuel
 
-Explorez instantanément des gigaoctets de données d'audit à l'aide de nos tableaux de bord de reporting Vue/Next.js hautes performances.
+Explorez instantanément des gigaoctets de données d'audit à l'aide de nos tableaux de bord de reporting React hautes performances.
 
 ### shield Alertes en Temps Réel
 

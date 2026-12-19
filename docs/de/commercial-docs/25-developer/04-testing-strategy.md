@@ -96,7 +96,7 @@ Injizieren Sie temporäre (ephemere) Docker-Datenbanken mithilfe von Testcontain
 
 ### Step 4: 4. Automatisierte Cross-Browser-Automatisierung
 
-Lösen Sie massive Playwright-Browser-Cluster aus. Headless-Chromium-Worker missbrauchen unerbittlich die kompilierte Next.js-Benutzeroberfläche und interagieren aggressiv mit jeder React-Komponente, um die End-to-End-Benutzerreise (User Journey) definitiv zu zertifizieren.
+Lösen Sie massive Playwright-Browser-Cluster aus. Headless-Chromium-Worker missbrauchen unerbittlich die kompilierte Vite + TanStack Router-Benutzeroberfläche und interagieren aggressiv mit jeder React-Komponente, um die End-to-End-Benutzerreise (User Journey) definitiv zu zertifizieren.
 
 > [!TIP]
 > Architektonische Direktive: Streben Sie nicht nach Vanity-Metriken. Erzwingen Sie eine Baseline von 100 % Abdeckung für Kern-Domain-Entitäten und CQRS-Handler und nutzen Sie Playwright UI-Cluster, um die Presentation-Oberfläche abzudecken.

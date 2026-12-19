@@ -17,7 +17,7 @@ SCRIPE ليست مجرد إطار عمل للتطبيقات؛ بل هي مُضا
 
 ## محرك البناء الهيكلي الحتمي
 
-القضاء على التدهور المعماري من المصدر. تنفذ أداة SCRIPE CLI بشكل حتمي عمليات بناء هيكلي معقدة ومتكاملة — بدايةً من تجميع كيانات Entity Framework المعزولة وصولاً إلى متاجر Next.js Zustand المكتوبة بدقة — في توافق مادي مطلق مع المبادئ الأولية الصارمة للتصميم المعماري النظيف.
+القضاء على التدهور المعماري من المصدر. تنفذ أداة SCRIPE CLI بشكل حتمي عمليات بناء هيكلي معقدة ومتكاملة — بدايةً من تجميع كيانات Entity Framework المعزولة وصولاً إلى متاجر Vite + TanStack Router Zustand المكتوبة بدقة — في توافق مادي مطلق مع المبادئ الأولية الصارمة للتصميم المعماري النظيف.
 
 ### Step 1: 1. تحديد هدف النطاق
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | مسار التطبيق (Application) | 4 ملفات للمسار | أمر الإنشاء + المعالج، استعلام القائمة + المعالج، تحقق صارم من الصحة (Fluent Validation). |
 | طبقة البنية التحتية (Infrastructure) | 4 ملفات ملموسة | تنفيذ المستودع، تعيينات EF Core، حلول حقن التبعية (DI)، وبذر الصلاحيات. |
 | واجهة العرض (Presentation) | 5 ملفات معيارية | مخطط Zod، تكامل TanStack Query، العرض (View)، منسق ViewModel، وسجل حقن التبعية. |
-| توجيه الاتصال | نقطة إدخال واحدة | تخطيط Next.js App Router وموصل البيانات الديناميكي. |
+| توجيه الاتصال | نقطة إدخال واحدة | تخطيط TanStack Router وموصل البيانات الديناميكي. |
 
 ## قابلية توسيع القوالب غير المقيدة
 

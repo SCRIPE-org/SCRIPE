@@ -42,7 +42,7 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
 
 ## Архитектура интерактивной канбан-доски
 
-Создана на Next.js 16 и @core/ui/* с навигацией по клавиатуре по WCAG 2.1 AA и суммами в валютах.
+Создана на Vite + TanStack Router и @core/ui/* с навигацией по клавиатуре по WCAG 2.1 AA и суммами в валютах.
 
 | Kanban Capability | Implementation Pattern | User Experience Impact |
 | --- | --- | --- |

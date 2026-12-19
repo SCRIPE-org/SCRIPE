@@ -59,7 +59,7 @@ Beobachten Sie administrative und sicherheitsrelevante Ereignisse in Echtzeit ü
 
 ### bar-chart Visuelles Dashboard
 
-Analysieren Sie Gigabytes an Audit-Daten in Echtzeit mit unseren hochleistungsfähigen Vue/Next.js-Reporting-Dashboards.
+Analysieren Sie Gigabytes an Audit-Daten in Echtzeit mit unseren hochleistungsfähigen React-Reporting-Dashboards.
 
 ### shield Echtzeit-Warnungen
 

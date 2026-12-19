@@ -27,7 +27,7 @@ Execute the proprietary SCRIPE initialization script. This automatically provisi
 
 ### Step 3: 3. Concurrent Service Launch
 
-Launch the backend API and Next.js frontend concurrently using the provided Docker Compose topology or native IDE launch profiles.
+Launch the backend API and Vite + TanStack Router frontend concurrently using the provided Docker Compose topology or native IDE launch profiles.
 
 ### Step 4: 4. Cryptographic Authentication
 
@@ -63,11 +63,11 @@ SCRIPE/
 │   │   └── Presentation/    # Controllers, middleware
 │   └── appsettings.json     # Configuration
 │
-├── SCRIPE-Frontend/         # Next.js 16 frontend
+├── SCRIPE-Frontend/         # Vite + TanStack Router frontend
 │   ├── src/
 │   │   ├── core/            # Shared UI, providers, stores
 │   │   ├── modules/         # Feature modules
-│   │   └── app/             # Next.js routing
+│   │   └── app/             # TanStack Router
 │   └── package.json
 │
 └── tools/scripe-cli/        # CLI scaffolding tool

@@ -1,8 +1,10 @@
 # Frontend Architecture
 
-SOLID View/ViewModel pattern, module structure, and the connector pattern for Next.js integration.
+> Edit page connectors in `src/app/`, then run `pnpm --dir SCRIPE-Frontend routes` to regenerate `src/routes/`. Deploy `dist/` and `build-server/` together.
 
-The SCRIPE frontend is built with Next.js 16 (App Router) following a strict SOLID View/ViewModel pattern. Every page is composed of a pure UI View that delegates all logic to ViewModel hooks. This separation ensures testability, reusability, and maintainability.
+SOLID View/ViewModel pattern, module structure, and the connector pattern for Vite + TanStack Router integration.
+
+The SCRIPE frontend is built with Vite + TanStack Router following a strict SOLID View/ViewModel pattern. Every page is composed of a pure UI View that delegates all logic to ViewModel hooks. This separation ensures testability, reusability, and maintainability.
 
 ## SOLID View/ViewModel Pattern
 
@@ -112,7 +114,7 @@ module/
 
 ## Connector Pattern
 
-The connector pattern separates Next.js App Router pages (Server Components) from module Views (Client Components). Pages in src/app/ are thin connectors that import and render module Views. They handle routing, metadata, and URL params only.
+The connector pattern separates TanStack Router pages (React components) from module Views (Client Components). Pages in src/app/ are thin connectors that import and render module Views. They handle routing, metadata, and URL params only.
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)
@@ -148,7 +150,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> NEVER put business logic, data fetching, forms, or state management in src/app/ files. These are Server Components that only connect routes to module Views.
+> NEVER put business logic, data fetching, forms, or state management in src/app/ files. These are React components that only connect routes to module Views.
 
 ---
 

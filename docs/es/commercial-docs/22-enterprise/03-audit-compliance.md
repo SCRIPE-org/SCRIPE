@@ -59,7 +59,7 @@ Observe el flujo de eventos administrativos y de seguridad en tiempo real en tod
 
 ### bar-chart Panel Visual (Dashboard)
 
-Profundice instantáneamente en gigabytes de datos de auditoría utilizando nuestros paneles de informes de alto rendimiento creados con Vue/Next.js.
+Profundice instantáneamente en gigabytes de datos de auditoría utilizando nuestros paneles de informes de alto rendimiento creados con React.
 
 ### shield Alertas en Tiempo Real
 

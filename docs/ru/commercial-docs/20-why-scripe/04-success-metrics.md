@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Всего API Эндпоинтов | ~400 | Распределено по 18 REST контроллерам |
 | Размер кода Backend | ~45,000 строк | C# .NET 10, Clean Architecture |
-| Размер кода Frontend | ~35,000 строк | Next.js 16, TypeScript |
+| Размер кода Frontend | ~35,000 строк | Vite + TanStack Router, TypeScript |
 | Модули | 15+ | Identity, HR, Inventory, Finance... |
 | Сущности БД (Entities) | 30+ | Domain-driven, полностью аудируемые |
 | Слои безопасности | 8 | От транспорта до Audit Trail |
@@ -30,7 +30,7 @@
 | Доставка сообщений SignalR | < 100 мс | Real-time push latency (задержка) |
 | Время холодного старта (Cold Start) | < 3 сек | Старт приложения |
 | Время сборки (Backend) | < 30 сек | Инкрементальный билд |
-| Время сборки (Frontend) | < 15 сек | Next.js turbopack |
+| Время сборки (Frontend) | < 15 сек | Vite |
 
 ## Взрывная инженерная скорость (Velocity)
 
@@ -66,7 +66,7 @@
 | Компонент | Технология | Зрелость (Maturity) |
 | --- | --- | --- |
 | Backend Фреймворк | .NET 10 (LTS) | Production-ready |
-| Frontend Фреймворк | Next.js 16 (App Router) | Production-ready |
+| Frontend Фреймворк | Vite + TanStack Router | Production-ready |
 | ORM | EF Core 10 | Production-ready |
 | Управление состоянием (State) | TanStack Query v5 + Zustand | Production-ready |
 | Real-Time (Реальное время) | SignalR | Production-ready |

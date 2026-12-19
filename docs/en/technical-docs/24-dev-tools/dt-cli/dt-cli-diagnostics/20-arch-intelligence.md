@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### Graph Command
 
-Generates an interactive visual dependency graph of all C# assemblies and Next.js frontend submodules in Mermaid, text, or JSON format.
+Generates an interactive visual dependency graph of all C# assemblies and Vite + TanStack Router frontend submodules in Mermaid, text, or JSON format.
 
 <!-- Syntax & Example -->
 ```bash

@@ -22,7 +22,7 @@ $ scripe build backend --release
 محرك SCRIPE: تم التنفيذ بنجاح لـ [BuildBe]. تم التحقق من المصنوعات المولدة دون أي تحذيرات.
 ```
 
-#### Frontend Turbopack
+#### Frontend Vite
 
 ```bash
 $ scripe build frontend
@@ -40,7 +40,7 @@ $ scripe start all --published
 
 ### أمر Build
 
-يبني أهداف المشروع الشامل (الواجهة الخلفية .NET 10، الواجهة الأمامية Next.js 16، أو بوابة التوثيق) مع تفعيل معالجة التحذيرات كأخطاء.
+يبني أهداف المشروع الشامل (الواجهة الخلفية .NET 10، الواجهة الأمامية Vite + TanStack Router، أو بوابة التوثيق) مع تفعيل معالجة التحذيرات كأخطاء.
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### أمر Dev
 
-يشغل خوادم التطوير المتزامنة مع التحديث الساخن (dotnet watch للواجهة الخلفية على 5001، وTurbopack لـ Next.js على 3000، والتوثيق على 3002).
+يشغل خوادم التطوير المتزامنة مع التحديث الساخن (dotnet watch للواجهة الخلفية على 5001، وVite لـ Vite + TanStack Router على 3000، والتوثيق على 3002).
 
 <!-- Syntax & Example -->
 ```bash

@@ -26,7 +26,7 @@ Certifiez les membres de votre équipe en tant qu'Architectes SCRIPE via notre s
 
 ### users Parcours avec Instructeur en Direct
 
-Participez à des ateliers architecturaux pratiques et en direct animés par des ingénieurs seniors .NET et Next.js.
+Participez à des ateliers architecturaux pratiques et en direct animés par des ingénieurs seniors .NET et Vite + TanStack Router.
 
 ### building Incubation sur Site
 

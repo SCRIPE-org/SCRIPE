@@ -60,7 +60,7 @@ Entwickler können sowohl LTR- als auch RTL-Layouts während der lokalen Entwick
 
 ## Latenzfreie UI-Übersetzungen
 
-Das Next.js-Frontend nutzt einen hochoptimierten, kontextgesteuerten Übersetzungs-Provider. Er lädt hochgradig partitionierte JSON-Wörterbücher dynamisch und gewährleistet so latenzfreie Sprachwechsel ohne massive Einbußen bei der Bundle-Größe.
+Das Vite + TanStack Router-Frontend nutzt einen hochoptimierten, kontextgesteuerten Übersetzungs-Provider. Er lädt hochgradig partitionierte JSON-Wörterbücher dynamisch und gewährleistet so latenzfreie Sprachwechsel ohne massive Einbußen bei der Bundle-Größe.
 
 <!-- Frontend Language Context Usage -->
 ```typescript

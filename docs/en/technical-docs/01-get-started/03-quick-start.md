@@ -55,13 +55,13 @@ Create a .env.local file with the API URL and app name.
 <!-- .env.local -->
 ```bash
 # .env.local
-NEXT_PUBLIC_API_URL=https://localhost:5035
-NEXT_PUBLIC_APP_NAME=SCRIPE
+VITE_API_URL=http://localhost:5035/api
+VITE_APP_NAME=SCRIPE
 ```
 
 ### Step 3: Start Dev Server
 
-Start the Next.js development server on http://localhost:3000.
+Start the Vite + TanStack Router development server on http://localhost:3000.
 
 ```bash
 pnpm dev

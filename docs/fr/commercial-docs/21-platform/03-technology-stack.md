@@ -2,7 +2,7 @@
 
 Une ventilation totalement transparente des frameworks exacts, des bibliothèques et des packages open-source qui font fonctionner le moteur principal de SCRIPE.
 
-Nous ne réinventons pas la roue. SCRIPE agit comme le ciment architectural ultime, intégrant de manière transparente les meilleurs frameworks modernes éprouvés sur le terrain (.NET 10, Next.js 15, React 19) dans une vision d'entreprise singulière et cohérente.
+Nous ne réinventons pas la roue. SCRIPE agit comme le ciment architectural ultime, intégrant de manière transparente les meilleurs frameworks modernes éprouvés sur le terrain (.NET 10, Vite + TanStack Router, React 19) dans une vision d'entreprise singulière et cohérente.
 
 ## La Matrice Architecturale du Backend
 
@@ -23,7 +23,7 @@ Nous ne réinventons pas la roue. SCRIPE agit comme le ciment architectural ulti
 
 | Technologie | Version | Objectif | Pourquoi ce Choix |
 | --- | --- | --- | --- |
-| Next.js | 16 (App Router) | Framework React | SSR, routage par fichiers, middleware, streaming |
+| Vite | 8 | TanStack Router | React 19 + Node.js |
 | React | 19 | Bibliothèque UI | Composants serveur, fonctionnalités concurrentes, hooks |
 | TypeScript | 5.8+ | Sécurité des types (Type safety) | Détection des erreurs à la compilation, meilleure DX |
 | TanStack Query | v5 | Gestion de l'état du serveur | Cache auto, récupération en arrière-plan, mises à jour optimistes |

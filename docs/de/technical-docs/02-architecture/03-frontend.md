@@ -1,8 +1,10 @@
 # Frontend-Architektur
 
-SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Next.js-Integration.
+> Bearbeite die Seitenkonnektoren in `src/app/` und erzeuge `src/routes/` mit `pnpm --dir SCRIPE-Frontend routes` neu. Stelle `dist/` und `build-server/` zusammen bereit.
 
-Das SCRIPE-Frontend basiert auf Next.js 16 (App Router) und folgt einem strengen SOLID View/ViewModel-Muster. Jede Seite besteht aus einer reinen UI-View, die die gesamte Logik an ViewModel-Hooks delegiert. Diese Trennung gewährleistet Testbarkeit, Wiederverwendbarkeit und Wartbarkeit.
+SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Vite + TanStack Router-Integration.
+
+Das SCRIPE-Frontend basiert auf Vite + TanStack Router und folgt einem strengen SOLID View/ViewModel-Muster. Jede Seite besteht aus einer reinen UI-View, die die gesamte Logik an ViewModel-Hooks delegiert. Diese Trennung gewährleistet Testbarkeit, Wiederverwendbarkeit und Wartbarkeit.
 
 ## SOLID View/ViewModel-Muster
 
@@ -112,7 +114,7 @@ module/
 
 ## Connector-Muster
 
-Das Connector-Muster trennt Next.js App Router-Seiten (Server Components) von Modul-Views (Client Components). Seiten in src/app/ sind dünne Konnektoren, die Modul-Views importieren und rendern. Sie verarbeiten nur Routing, Metadaten und URL-Parameter.
+Das Connector-Muster trennt TanStack Router-Seiten (React components) von Modul-Views (Client Components). Seiten in src/app/ sind dünne Konnektoren, die Modul-Views importieren und rendern. Sie verarbeiten nur Routing, Metadaten und URL-Parameter.
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)
@@ -148,7 +150,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> Legen Sie NIEMALS Geschäftslogik, Datenabrufe, Formulare oder State-Management in Dateien unter src/app/ ab. Dies sind Server Components, die nur Routen mit Modul-Views verbinden.
+> Legen Sie NIEMALS Geschäftslogik, Datenabrufe, Formulare oder State-Management in Dateien unter src/app/ ab. Dies sind React components, die nur Routen mit Modul-Views verbinden.
 
 ---
 

@@ -98,7 +98,7 @@ $ scripe format --check --changed --base origin/development
 
 ### Comando Analyze
 
-Ejecuta analizadores de paquetes de Webpack y Turbopack para visualizar tamaños de fragmentos de JavaScript.
+Ejecuta analizadores de paquetes de Webpack y Vite para visualizar tamaños de fragmentos de JavaScript.
 
 <!-- Syntax & Example -->
 ```bash
@@ -111,7 +111,7 @@ $ scripe analyze frontend --size
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | [target] | frontend | backend | frontend | Target subsystem |
-| --size | boolean | true | Show bundle size table and Next.js route chunks |
+| --size | boolean | true | Show bundle size table and Vite + TanStack Router route chunks |
 | --deps | boolean | false | Show dependency count breakdown per module |
 
 > [!NOTE]

@@ -96,7 +96,7 @@ Inyecte bases de datos Docker efímeras utilizando Testcontainers. Esto garantiz
 
 ### Step 4: 4. Automatización Cruzada entre Navegadores
 
-Active clústeres masivos de navegadores Playwright. Los trabajadores de Chromium (headless - sin interfaz gráfica) abusan implacablemente de la interfaz compilada de Next.js, interactuando agresivamente con cada componente de React para certificar de forma definitiva el viaje (journey) del usuario de extremo a extremo.
+Active clústeres masivos de navegadores Playwright. Los trabajadores de Chromium (headless - sin interfaz gráfica) abusan implacablemente de la interfaz compilada de Vite + TanStack Router, interactuando agresivamente con cada componente de React para certificar de forma definitiva el viaje (journey) del usuario de extremo a extremo.
 
 > [!TIP]
 > Directiva Arquitectónica: No apunte a métricas de vanidad. Aplique una línea base absoluta de cobertura del 100% para las Entidades de Dominio principales y los Manejadores CQRS, utilizando clústeres de UI Playwright para cubrir la superficie de Presentación.

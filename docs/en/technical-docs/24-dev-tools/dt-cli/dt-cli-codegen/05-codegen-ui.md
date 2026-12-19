@@ -1,6 +1,6 @@
 # Code Ui
 
-Generate Next.js 16 MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
+Generate Vite + TanStack Router MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
 
 Deep architectural dive and developer guide for codeUi, detailing operational workflows, parameters, and verification gates.
 
@@ -31,7 +31,7 @@ $ scripe new-component Billing InvoiceStatusBadge --type view
 SCRIPE Engine: Executed successfully for [Comp]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Next.js Route Page
+#### Vite + TanStack Router Route Page
 
 ```bash
 $ scripe new-page invoices/manage --permission "Billing.Invoices.Manage"
@@ -86,7 +86,7 @@ $ scripe new-component Billing InvoiceTable -t view
 
 ### NewPage Command
 
-Creates Next.js route page with PBAC permission guards, breadcrumbs, and responsive dashboard container layout.
+Creates Vite + TanStack Router route page with PBAC permission guards, breadcrumbs, and responsive dashboard container layout.
 
 <!-- Syntax & Example -->
 ```bash
@@ -98,7 +98,7 @@ $ scripe new-page billing/invoices/[id] --permission "Invoicing.View"
 
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
-| <route> | string (required) | - | Next.js App Router path (e.g. billing/invoices/[id]) |
+| <route> | string (required) | - | TanStack Router path (e.g. billing/invoices/[id]) |
 | --permission <perm> | string | - | PBAC permission constant to bind in PAGE_PERMISSIONS |
 | --dry-run | boolean | false | Preview page.tsx file |
 
@@ -214,7 +214,7 @@ $ scripe new-screen training SessionPlanner --with-bloc --with-repository
 > [!NOTE]
 > **Code Ui**
 > 
-> Generate Next.js 16 MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
+> Generate Vite + TanStack Router MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
 
 ---
 

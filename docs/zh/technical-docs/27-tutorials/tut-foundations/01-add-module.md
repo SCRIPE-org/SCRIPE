@@ -36,9 +36,9 @@
 
 在模块的 di.ts 容器中使用惰性 getter 注册新服务和仓储。
 
-### Step 7: 步骤 7：Next.js 路由页面集成
+### Step 7: 步骤 7：Vite + TanStack Router 路由页面集成
 
-通过 Next.js App Router 在 src/app/(modules)/{route}/page.tsx 下公开功能并配置适当的元数据。
+通过 TanStack Router 在 src/app/(modules)/{route}/page.tsx 下公开功能并配置适当的元数据。
 
 ## 步骤 1：目录结构与文件层级
 
@@ -277,7 +277,7 @@ export function ProductListView() {
 }
 ```
 
-## 步骤 7：App Router 页面绑定
+## 步骤 7：TanStack Router 页面绑定
 
 <!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx

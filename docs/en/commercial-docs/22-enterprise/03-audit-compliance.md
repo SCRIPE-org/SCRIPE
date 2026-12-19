@@ -59,7 +59,7 @@ Watch administrative and security events flow in real-time across the platform v
 
 ### bar-chart Visual Dashboard
 
-Instantly drill down into gigabytes of audit data using our high-performance Vue/Next.js reporting dashboards.
+Instantly drill down into gigabytes of audit data using our high-performance React reporting dashboards.
 
 ### shield Real-Time Alerting
 

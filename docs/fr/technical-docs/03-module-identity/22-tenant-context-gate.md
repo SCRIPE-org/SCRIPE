@@ -17,7 +17,7 @@ We introduced the RequiresTenantContext boolean flag in the DocNavigationItem sc
 ```mermaid
 graph TD
     request["User Requests Route (e.g., /tenant-plans)"]
-    navGate(["Next.js Sidebar / Navigation checks RequiresTenantContext flag"])
+    navGate(["Vite + TanStack Router Sidebar / Navigation checks RequiresTenantContext flag"])
     clientVerify(["Client verification: useAppStore checks if tenantId !== null"])
     headerInject(["Axios Request: injects X-Tenant-Context header into API call"])
     middleware{{"TenantContextMiddleware: checks X-Tenant-Context header presence"}}
@@ -59,7 +59,7 @@ if (currentUser.IsSystemProtectedAdmin)
 
 ### Niveau 2: Gardiens de Routage Côté Client
 
-Le middleware Next.js et les wrappers de pages vérifient l'existence d'un contexte actif. Tout accès non autorisé redirige vers le tableau de bord.
+Le middleware Vite + TanStack Router et les wrappers de pages vérifient l'existence d'un contexte actif. Tout accès non autorisé redirige vers le tableau de bord.
 
 ### Niveau 3: Pare-feu Contrôleurs et Middleware Backend
 

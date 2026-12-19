@@ -26,7 +26,7 @@ Certify your team members as SCRIPE Architects via our comprehensive online lear
 
 ### users Live Instructor Tracks
 
-Engage in live, hands-on architectural workshops led by senior .NET and Next.js engineers.
+Engage in live, hands-on architectural workshops led by senior .NET and Vite + TanStack Router engineers.
 
 ### building On-Site Incubation
 

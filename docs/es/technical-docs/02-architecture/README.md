@@ -2,7 +2,7 @@
 
 - [Visión General de la Arquitectura](./01-overview.md) -- Capas de Clean Architecture, pipeline backend, flujo SOLID frontend y reglas de límites de módulos.
 - [Arquitectura del Backend](./02-backend.md) -- Anatomía de Program.cs, pipeline de middlewares, mapa de inyección de dependencias (DI), patrón de registro de módulos y catálogo de controladores.
-- [Arquitectura del Frontend](./03-frontend.md) -- Patrón SOLID View/ViewModel, estructura de módulos y el patrón conector para la integración con Next.js.
+- [Arquitectura del Frontend](./03-frontend.md) -- Patrón SOLID View/ViewModel, estructura de módulos y el patrón conector para la integración con Vite + TanStack Router.
 - [Patrón CQRS](./04-cqrs.md) -- Separación de Responsabilidad de Comandos y Consultas con pipeline de SCRIPE mediator, comportamientos (behaviors), validación y caché.
 - [Sistema de Módulos](./05-modules.md) -- Reglas de aislamiento de módulos, plantillas backend/frontend, registro de módulos y comunicación entre módulos.
 - [SOLID View/ViewModel](./06-solid-pattern.md) -- Escenarios de tipos de página: Listas CRUD, paneles (dashboards), perfiles, ajustes, asistentes (wizards) y constructores de reportes.

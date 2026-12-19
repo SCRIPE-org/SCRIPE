@@ -26,7 +26,7 @@
 
 ### users 讲师指导的实时培训
 
-参加由高级 .NET 和 Next.js 工程师带领的现场、实践性质的架构研讨会。
+参加由高级 .NET 和 Vite + TanStack Router 工程师带领的现场、实践性质的架构研讨会。
 
 ### building 现场孵化 (On-Site)
 

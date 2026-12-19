@@ -1,8 +1,10 @@
 # Arquitectura del Frontend
 
-Patrón SOLID View/ViewModel, estructura de módulos y el patrón conector para la integración con Next.js.
+> Edita los conectores de página en `src/app/` y ejecuta `pnpm --dir SCRIPE-Frontend routes` para regenerar `src/routes/`. Despliega `dist/` y `build-server/` juntos.
 
-El frontend de SCRIPE está construido con Next.js 16 (App Router) siguiendo un estricto patrón SOLID View/ViewModel. Cada página está compuesta por una Vista (View) de UI pura que delega toda la lógica a los hooks del ViewModel. Esta separación garantiza la testeabilidad, reutilización y mantenibilidad.
+Patrón SOLID View/ViewModel, estructura de módulos y el patrón conector para la integración con Vite + TanStack Router.
+
+El frontend de SCRIPE está construido con Vite + TanStack Router siguiendo un estricto patrón SOLID View/ViewModel. Cada página está compuesta por una Vista (View) de UI pura que delega toda la lógica a los hooks del ViewModel. Esta separación garantiza la testeabilidad, reutilización y mantenibilidad.
 
 ## Patrón SOLID View/ViewModel
 
@@ -112,7 +114,7 @@ module/
 
 ## Patrón Conector
 
-El patrón conector separa las páginas del App Router de Next.js (Server Components) de las Vistas del módulo (Client Components). Las páginas en src/app/ son conectores delgados que importan y renderizan las Vistas del módulo. Solo manejan enrutamiento, metadatos y parámetros de URL.
+El patrón conector separa las páginas del TanStack Router (React components) de las Vistas del módulo (Client Components). Las páginas en src/app/ son conectores delgados que importan y renderizan las Vistas del módulo. Solo manejan enrutamiento, metadatos y parámetros de URL.
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)
@@ -148,7 +150,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> NUNCA pongas lógica de negocio, peticiones de datos, formularios o gestión de estado en los archivos de src/app/. Estos son Server Components que solo conectan las rutas a las Vistas del módulo.
+> NUNCA pongas lógica de negocio, peticiones de datos, formularios o gestión de estado en los archivos de src/app/. Estos son React components que solo conectan las rutas a las Vistas del módulo.
 
 ---
 

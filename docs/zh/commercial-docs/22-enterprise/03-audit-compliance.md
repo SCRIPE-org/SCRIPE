@@ -59,7 +59,7 @@ SCRIPE 提供了实现 ISO 27001、SOC 2、HIPAA 和 GDPR 合规性的统包方�
 
 ### bar-chart 可视化仪表板
 
-使用我们基于 Vue/Next.js 的高性能报告仪表板，立即深入分析数 GB 的审计数据。
+使用我们基于 React 的高性能报告仪表板，立即深入分析数 GB 的审计数据。
 
 ### shield 实时警报
 

@@ -1,8 +1,10 @@
 # بنية الواجهة الأمامية
 
-نمط View/ViewModel متوافق مع مبادئ SOLID، هيكل الوحدة، ونمط الموصل لتكامل Next.js.
+> عدّل موصلات الصفحات في `src/app/` ثم شغّل `pnpm --dir SCRIPE-Frontend routes` لإعادة توليد `src/routes/`. انشر `dist/` و`build-server/` معًا.
 
-تم بناء واجهة SCRIPE الأمامية باستخدام Next.js 16 باتباع نمط View/ViewModel الصارم والمتوافق مع مبادئ SOLID. تتكون كل صفحة من واجهة مستخدم نقية (View) تفوض جميع المنطق إلى خطافات (Hooks) الـ ViewModel. يضمن هذا الفصل قابلية الاختبار، وإعادة الاستخدام، وقابلية الصيانة.
+نمط View/ViewModel متوافق مع مبادئ SOLID، هيكل الوحدة، ونمط الموصل لتكامل Vite + TanStack Router.
+
+تم بناء واجهة SCRIPE الأمامية باستخدام Vite + TanStack Router باتباع نمط View/ViewModel الصارم والمتوافق مع مبادئ SOLID. تتكون كل صفحة من واجهة مستخدم نقية (View) تفوض جميع المنطق إلى خطافات (Hooks) الـ ViewModel. يضمن هذا الفصل قابلية الاختبار، وإعادة الاستخدام، وقابلية الصيانة.
 
 ## نمط View/ViewModel المتوافق مع مبادئ SOLID
 
@@ -112,7 +114,7 @@ module/
 
 ## نمط الموصل (Connector)
 
-يفصل نمط الموصل صفحات موجه تطبيق Next.js (مكونات الخادم) عن Views الوحدة (مكونات العميل). الصفحات في src/app/ عبارة عن موصلات نحيفة تقوم باستيراد وتصيير الـ Views الخاصة بالوحدة. وهي تتعامل فقط مع التوجيه، والبيانات الوصفية، ومعلمات URL.
+يفصل نمط الموصل صفحات موجه تطبيق Vite + TanStack Router (مكونات React) عن Views الوحدة (مكونات العميل). الصفحات في src/app/ عبارة عن موصلات نحيفة تقوم باستيراد وتصيير الـ Views الخاصة بالوحدة. وهي تتعامل فقط مع التوجيه، والبيانات الوصفية، ومعلمات URL.
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)

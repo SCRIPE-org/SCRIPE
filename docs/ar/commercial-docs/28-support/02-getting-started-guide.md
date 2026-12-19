@@ -27,7 +27,7 @@
 
 ### Step 3: 3. إطلاق الخدمات المتزامن
 
-قم بتشغيل واجهة برمجة تطبيقات الواجهة الخلفية (Backend) وواجهة Next.js الأمامية بشكل متزامن باستخدام طبولوجيا Docker Compose المتوفرة أو ملفات الإطلاق الخاصة ببيئة التطوير (IDE).
+قم بتشغيل واجهة برمجة تطبيقات الواجهة الخلفية (Backend) وواجهة Vite + TanStack Router الأمامية بشكل متزامن باستخدام طبولوجيا Docker Compose المتوفرة أو ملفات الإطلاق الخاصة ببيئة التطوير (IDE).
 
 ### Step 4: 4. مصادقة التشفير (Cryptographic Authentication)
 
@@ -63,11 +63,11 @@ SCRIPE/
 │   │   └── Presentation/    # Controllers, middleware
 │   └── appsettings.json     # Configuration
 │
-├── SCRIPE-Frontend/         # Next.js 16 frontend
+├── SCRIPE-Frontend/         # Vite + TanStack Router frontend
 │   ├── src/
 │   │   ├── core/            # Shared UI, providers, stores
 │   │   ├── modules/         # Feature modules
-│   │   └── app/             # Next.js routing
+│   │   └── app/             # TanStack Router
 │   └── package.json
 │
 └── tools/scripe-cli/        # CLI scaffolding tool

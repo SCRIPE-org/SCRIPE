@@ -96,7 +96,7 @@ public async Task Authenticate_WithValidCredentials_ReturnsCryptographicTokenAnd
 
 ### Step 4: 4. أتمتة عبر المتصفحات (Cross-Browser Automation)
 
-تشغيل مجموعات (Clusters) متصفح Playwright الضخمة. يعبث عمال Chromium (بدون واجهة - Headless) بواجهة Next.js المجمعة بلا هوادة، ويتفاعلون بقوة مع كل مكون من مكونات React للمصادقة بشكل قاطع على رحلة المستخدم من البداية إلى النهاية.
+تشغيل مجموعات (Clusters) متصفح Playwright الضخمة. يعبث عمال Chromium (بدون واجهة - Headless) بواجهة Vite + TanStack Router المجمعة بلا هوادة، ويتفاعلون بقوة مع كل مكون من مكونات React للمصادقة بشكل قاطع على رحلة المستخدم من البداية إلى النهاية.
 
 > [!TIP]
 > توجيه معماري: لا تستهدف المقاييس التفاخرية. افرض خط أساس لتغطية الكود بنسبة 100% مطلقاً لكيانات المجال الأساسية (Domain Entities) ومعالجات (CQRS Handlers)، واستخدم مجموعات Playwright لتغطية سطح واجهة العرض (Presentation).

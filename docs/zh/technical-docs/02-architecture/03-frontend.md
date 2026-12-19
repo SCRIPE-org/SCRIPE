@@ -1,8 +1,10 @@
 # 前端架构
 
-SOLID View/ViewModel 模式、模块结构以及用于 Next.js 集成的连接器模式。
+> 在 `src/app/` 中修改页面连接器，然后运行 `pnpm --dir SCRIPE-Frontend routes` 重新生成 `src/routes/`。请将 `dist/` 和 `build-server/` 一起部署。
 
-SCRIPE 前端使用 Next.js 16 (App Router) 构建，遵循严格的 SOLID View/ViewModel 模式。每个页面均由一个纯 UI 视图组成，该视图将所有逻辑委派给 ViewModel Hooks。这种分离确保了可测试性、可重用性和可维护性。
+SOLID View/ViewModel 模式、模块结构以及用于 Vite + TanStack Router 集成的连接器模式。
+
+SCRIPE 前端使用 Vite + TanStack Router 构建，遵循严格的 SOLID View/ViewModel 模式。每个页面均由一个纯 UI 视图组成，该视图将所有逻辑委派给 ViewModel Hooks。这种分离确保了可测试性、可重用性和可维护性。
 
 ## SOLID View/ViewModel 模式
 
@@ -112,7 +114,7 @@ module/
 
 ## 连接器模式 (Connector Pattern)
 
-连接器模式将 Next.js App Router 页面（服务端组件）与模块视图（客户端组件）分离。src/app/ 中的页面是轻量级连接器，用于导入和渲染模块视图。它们仅处理路由、元数据和 URL 参数。
+连接器模式将 TanStack Router 页面（React 组件）与模块视图（客户端组件）分离。src/app/ 中的页面是轻量级连接器，用于导入和渲染模块视图。它们仅处理路由、元数据和 URL 参数。
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)
@@ -148,7 +150,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> 永远不要在 src/app/ 文件中放入业务逻辑、数据获取、表单或状态管理。这些是服务端组件，仅负责将路由连接到模块视图。
+> 永远不要在 src/app/ 文件中放入业务逻辑、数据获取、表单或状态管理。这些是React 组件，仅负责将路由连接到模块视图。
 
 ---
 

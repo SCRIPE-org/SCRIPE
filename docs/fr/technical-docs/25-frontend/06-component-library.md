@@ -219,7 +219,7 @@ Conformité stricte aux exigences WCAG 2.1 AA : navigation au clavier, attributs
 | src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
 
 > [!WARNING]
-> Règle stricte de Next.js App Router : NE PLACEZ JAMAIS de composants purement visuels ou de logique à l'intérieur de l'arborescence des dossiers src/app/.
+> Règle stricte de TanStack Router : NE PLACEZ JAMAIS de composants purement visuels ou de logique à l'intérieur de l'arborescence des dossiers src/app/.
 
 ---
 

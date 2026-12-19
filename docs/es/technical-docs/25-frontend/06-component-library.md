@@ -219,7 +219,7 @@ Conformidad estricta con WCAG 2.1 AA con navegación por teclado, atributos ARIA
 | src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
 
 > [!WARNING]
-> Evitar estrictamente situar componentes compartidos o lógica en el subdirectorio de enrutamiento Next.js (app).
+> Evitar estrictamente situar componentes compartidos o lógica en el subdirectorio de enrutamiento Vite + TanStack Router (app).
 
 ---
 

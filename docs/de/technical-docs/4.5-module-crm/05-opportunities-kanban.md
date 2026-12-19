@@ -42,7 +42,7 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
 
 ## Interaktive Kanban-Board-Architektur
 
-Entwickelt mit Next.js 16 und @core/ui/* mit Tastaturnavigation nach WCAG 2.1 AA und Währungssummen.
+Entwickelt mit Vite + TanStack Router und @core/ui/* mit Tastaturnavigation nach WCAG 2.1 AA und Währungssummen.
 
 | Kanban Capability | Implementation Pattern | User Experience Impact |
 | --- | --- | --- |

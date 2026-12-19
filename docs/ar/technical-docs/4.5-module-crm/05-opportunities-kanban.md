@@ -42,7 +42,7 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
 
 ## معمارية لوحة كانبان التفاعلية فائقة السرعة
 
-صُممت باستخدام Next.js 16 وعناصر نظام التصميم @core/ui/*. تدعم التنقل الكامل بلوحة المفاتيح وفق WCAG 2.1 AA، وحركة متفائلة للصفقات، وتجميع قيم العملات في ترويسة الأعمدة، وتراجعاً فورياً عند الفشل.
+صُممت باستخدام Vite + TanStack Router وعناصر نظام التصميم @core/ui/*. تدعم التنقل الكامل بلوحة المفاتيح وفق WCAG 2.1 AA، وحركة متفائلة للصفقات، وتجميع قيم العملات في ترويسة الأعمدة، وتراجعاً فورياً عند الفشل.
 
 | Kanban Capability | Implementation Pattern | User Experience Impact |
 | --- | --- | --- |

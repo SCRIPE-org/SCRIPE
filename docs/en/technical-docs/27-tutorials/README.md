@@ -11,7 +11,7 @@
   - [Custom Fields & Plugins Journey](./05-user-journey-custom-fields-plugins.md) -- Comprehensive tutorial on extending platform entities with dynamic encrypted custom fields and registering sandbox plugins.
   - [Compliance & Governance Journey](./06-user-journey-compliance-governance.md) -- Operational master class for data protection officers covering GDPR right-to-erasure, audit forensics, and SOC2 evidence logging.
 - **Developer Tools Master Class**
-  - [Master Class: End-to-End Module Generation](./01-master-module-generation.md) -- Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Next.js MVVM frontend in 15 minutes.
+  - [Master Class: End-to-End Module Generation](./01-master-module-generation.md) -- Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Vite + TanStack Router MVVM frontend in 15 minutes.
   - [Master Class: Multi-DB Migrations & Envelope Encryption](./02-database-crypto-migrations.md) -- Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
   - [Master Class: Visual Relational Modeling on Studio Canvas](./03-studio-schema-canvas.md) -- Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
   - [Master Class: Universal 5-Stage Verification Gate](./04-quality-prepush-gate.md) -- Zero-defect engineering: Enforcing the ironclad verification battery spanning lint, format, backend compilation, frontend build, and 7-language parity.

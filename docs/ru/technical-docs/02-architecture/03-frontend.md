@@ -1,8 +1,10 @@
 # Архитектура фронтенда
 
-Паттерн SOLID View/ViewModel, структура модулей и паттерн коннектора для интеграции с Next.js.
+> Измените коннекторы страниц в `src/app/` и выполните `pnpm --dir SCRIPE-Frontend routes` для повторной генерации `src/routes/`. Разверните `dist/` и `build-server/` вместе.
 
-Фронтенд SCRIPE построен на Next.js 16 (App Router) с соблюдением строгого паттерна SOLID View/ViewModel. Каждая страница состоит из чистой UI-компоненты View, которая делегирует всю логику хукам ViewModel. Такое разделение обеспечивает тестируемость, переиспользуемость и поддерживаемость.
+Паттерн SOLID View/ViewModel, структура модулей и паттерн коннектора для интеграции с Vite + TanStack Router.
+
+Фронтенд SCRIPE построен на Vite + TanStack Router с соблюдением строгого паттерна SOLID View/ViewModel. Каждая страница состоит из чистой UI-компоненты View, которая делегирует всю логику хукам ViewModel. Такое разделение обеспечивает тестируемость, переиспользуемость и поддерживаемость.
 
 ## Паттерн SOLID View/ViewModel
 
@@ -112,7 +114,7 @@ module/
 
 ## Паттерн коннектора (Connector)
 
-Паттерн коннектора отделяет страницы Next.js App Router (Server Components) от Views модулей (Client Components). Страницы в src/app/ — это тонкие коннекторы, которые импортируют и рендерят Views. Они обрабатывают только маршрутизацию, метаданные и параметры URL.
+Паттерн коннектора отделяет страницы TanStack Router (React components) от Views модулей (Client Components). Страницы в src/app/ — это тонкие коннекторы, которые импортируют и рендерят Views. Они обрабатывают только маршрутизацию, метаданные и параметры URL.
 
 #### page.tsx (Server Connector)
 
@@ -128,7 +130,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return <UserManagementView />;
 }
-// That's it. Server component. No logic. Just connects.
+// That's it. Route connector. No logic. Just connects.
 ```
 
 #### View.tsx (Client Component)
@@ -148,7 +150,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> НИКОГДА не помещайте бизнес-логику, запросы данных, формы или управление состоянием в файлы src/app/. Это Server Components, которые только связывают маршруты с Views модуля.
+> НИКОГДА не помещайте бизнес-логику, запросы данных, формы или управление состоянием в файлы src/app/. Это React components, которые только связывают маршруты с Views модуля.
 
 ---
 

@@ -10,7 +10,7 @@ SCRIPE suit une Clean Architecture stricte avec quatre couches : Présentation, 
 
 ```mermaid
 graph TD
-    presentation(["Presentation Layer — Next.js Views + ViewModels"])
+    presentation(["Presentation Layer — Vite + TanStack Router Views + ViewModels"])
     application(["Application Layer — CQRS Commands/Queries + Behaviors"])
     domain{{"Domain Layer — Entities + Interfaces + Specifications"}}
     infrastructure["Infrastructure Layer — EF Core + Repos + External Services"]
@@ -21,7 +21,7 @@ graph TD
 
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
-| Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
+| Presentation | UI rendering, user interaction, routing | Vite + TanStack Router, React, Shadcn/ui | → Application only |
 | Application | Use cases, orchestration, validation | AstraFlow, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
@@ -53,7 +53,7 @@ graph LR
 
 ## Architecture du Frontend
 
-Le frontend utilise un modèle Vue/ViewModel SOLID où les Vues sont de la pure UI (sans état, sans logique) et les ViewModels contiennent toute la logique métier. Le modèle connecteur sépare le routage Next.js (Server Components) de la logique applicative (Client Components).
+Le frontend utilise un modèle Vue/ViewModel SOLID où les Vues sont de la pure UI (sans état, sans logique) et les ViewModels contiennent toute la logique métier. Le modèle connecteur sépare le routage Vite + TanStack Router (React components) de la logique applicative (Client Components).
 
 **Frontend SOLID Architecture**
 

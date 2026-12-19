@@ -36,9 +36,9 @@ Construya vistas utilizando componentes del sistema de diseño @core/ui, evitand
 
 Conecte el nuevo servicio y repositorio en el contenedor di.ts del módulo con getters diferidos.
 
-### Step 7: Paso 7: Integración de página de ruta en Next.js
+### Step 7: Paso 7: Integración de página de ruta en Vite + TanStack Router
 
-Exponga la funcionalidad a través de Next.js App Router bajo src/app/(modules)/{route}/page.tsx con los metadatos adecuados.
+Exponga la funcionalidad a través de TanStack Router bajo src/app/(modules)/{route}/page.tsx con los metadatos adecuados.
 
 ## Paso 1: Estructura de directorios y jerarquía de archivos
 
@@ -277,7 +277,7 @@ export function ProductListView() {
 }
 ```
 
-## Paso 7: Vinculación de página en App Router
+## Paso 7: Vinculación de página en TanStack Router
 
 <!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx

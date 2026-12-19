@@ -10,7 +10,7 @@ Der wahre Wert von SCRIPE ist nicht nur Code; es ist Geschwindigkeit. Wir liefer
 | --- | --- | --- |
 | Total API-Endpunkte | ~400 | Über 18 REST-Controller |
 | Backend Code-Größe | ~45.000 Zeilen | C# .NET 10, Clean Architecture |
-| Frontend Code-Größe | ~35.000 Zeilen | Next.js 16, TypeScript |
+| Frontend Code-Größe | ~35.000 Zeilen | Vite + TanStack Router, TypeScript |
 | Module | 15+ | Identity, HR, Inventory, Finance... |
 | Datenbank-Entitäten | 30+ | Domain-driven, voll auditierbar |
 | Sicherheitsschichten | 8 | Transport bis Audit-Trail |
@@ -30,7 +30,7 @@ Mit verteiltem Caching, stark optimierten EF Core-Abfrageprojektionen und gleich
 | SignalR Nachrichten-Zustellung | < 100ms | Echtzeit Push-Latenz |
 | Cold Start Time | < 3s | Anwendungsstart |
 | Build-Zeit (Backend) | < 30s | Inkrementeller Build |
-| Build-Zeit (Frontend) | < 15s | Next.js Turbopack |
+| Build-Zeit (Frontend) | < 15s | Vite |
 
 ## Explosive Engineering-Geschwindigkeit
 
@@ -66,7 +66,7 @@ Die Trennung von Reads und Writes verhindert katastrophale Deadlocks.
 | Komponente | Technologie | Reife |
 | --- | --- | --- |
 | Backend Framework | .NET 10 (LTS) | Produktionsreif |
-| Frontend Framework | Next.js 16 (App Router) | Produktionsreif |
+| Frontend Framework | Vite + TanStack Router | Produktionsreif |
 | ORM | EF Core 10 | Produktionsreif |
 | State Management | TanStack Query v5 + Zustand | Produktionsreif |
 | Real-Time | SignalR | Produktionsreif |

@@ -55,7 +55,7 @@ SCRIPE está diseñado para ser extraordinariamente eficiente en el uso de los r
 - Puerto 443 (HTTPS) — Requerido para todos los despliegues de producción
 - Puerto 80 (HTTP) — Redirigir a HTTPS únicamente
 - Puerto 5000/5001 — Backend Kestrel (detrás del proxy inverso)
-- Puerto 3000 — Frontend Next.js (detrás del proxy inverso)
+- Puerto 3000 — Frontend Vite + TanStack Router (detrás del proxy inverso)
 - Puerto 6379 — Redis (solo red interna)
 - Puerto 1433/5432/1521 — Base de datos (solo red interna)
 - Soporte WebSocket — Requerido para las funciones en tiempo real de SignalR

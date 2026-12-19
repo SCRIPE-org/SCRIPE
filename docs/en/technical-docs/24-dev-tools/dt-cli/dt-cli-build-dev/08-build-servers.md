@@ -1,6 +1,6 @@
 # Build Servers
 
-Compile .NET 10 backend, Next.js 16 frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
+Compile .NET 10 backend, Vite + TanStack Router frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
 
 Deep architectural dive and developer guide for buildServers, detailing operational workflows, parameters, and verification gates.
 
@@ -22,7 +22,7 @@ $ scripe build backend --release
 SCRIPE Engine: Executed successfully for [BuildBe]. Generated artifacts verified with 0 warnings.
 ```
 
-#### Frontend Turbopack
+#### Frontend Vite
 
 ```bash
 $ scripe build frontend
@@ -40,7 +40,7 @@ SCRIPE Engine: Executed successfully for [Start]. Generated artifacts verified w
 
 ### Build Command
 
-Compiles monorepo targets (backend .NET 10, frontend Next.js 16, or docs portal) with TreatWarningsAsErrors enabled.
+Compiles monorepo targets (backend .NET 10, frontend Vite + TanStack Router, or docs portal) with TreatWarningsAsErrors enabled.
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### Dev Command
 
-Launches concurrent development servers with hot-reload (dotnet watch for API on :5001, Next.js Turbopack on :3000, docs on :3002).
+Launches concurrent development servers with hot-reload (dotnet watch for API on :5001, Vite on :3000, docs on :3002).
 
 <!-- Syntax & Example -->
 ```bash
@@ -96,7 +96,7 @@ $ scripe start all --published
 > [!NOTE]
 > **Build Servers**
 > 
-> Compile .NET 10 backend, Next.js 16 frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
+> Compile .NET 10 backend, Vite + TanStack Router frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
 
 ---
 

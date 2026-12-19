@@ -6,7 +6,7 @@ Das SCRIPE CRM-Modul ist die zentrale kommerzielle Betriebsengine für Sportorga
 
 ## Architekturfundamente & Systemgrenzen
 
-Basiert auf Clean Architecture .NET 10, AstraFlow CQRS und Next.js 16 MVVM mit Multi-DB-Isolation (PostgreSQL 18, SQL Server, Oracle). Gemäß Invariante D5/B existieren keine physischen Fremdschlüssel zwischen Modulen; die Kopplung erfolgt über logische GUIDs mit PartyKernel, Identity und WorkManagement.
+Basiert auf Clean Architecture .NET 10, AstraFlow CQRS und Vite + TanStack Router MVVM mit Multi-DB-Isolation (PostgreSQL 18, SQL Server, Oracle). Gemäß Invariante D5/B existieren keine physischen Fremdschlüssel zwischen Modulen; die Kopplung erfolgt über logische GUIDs mit PartyKernel, Identity und WorkManagement.
 
 ### Building Kommerzielle Accounts 360
 

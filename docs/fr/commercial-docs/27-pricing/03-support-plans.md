@@ -72,7 +72,7 @@ Incubation sur site et développement de modules sur mesure très spécialisés.
 
 ## Assistance à la Migration vers les Versions Majeures
 
-La transition vers de nouvelles versions majeures de .NET ou Next.js peut être risquée. Les niveaux Professional et Enterprise incluent des heures de révision technique dédiées pour garantir que les mises à niveau de vos versions majeures s'exécutent de manière impeccable et sans temps d'arrêt.
+La transition vers de nouvelles versions majeures de .NET ou Vite + TanStack Router peut être risquée. Les niveaux Professional et Enterprise incluent des heures de révision technique dédiées pour garantir que les mises à niveau de vos versions majeures s'exécutent de manière impeccable et sans temps d'arrêt.
 
 > [!TIP]
 > Assurez-vous que votre organisation sélectionne un niveau correspondant à la criticité opérationnelle de votre déploiement.

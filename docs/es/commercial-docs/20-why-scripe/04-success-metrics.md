@@ -10,7 +10,7 @@ El verdadero valor de SCRIPE no es solo el código; es la velocidad. Proporciona
 | --- | --- | --- |
 | Endpoints API Totales | ~400 | Repartidos en 18 controladores REST |
 | Tamaño de código Backend | ~45,000 líneas | C# .NET 10, Arquitectura Limpia |
-| Tamaño de código Frontend | ~35,000 líneas | Next.js 16, TypeScript |
+| Tamaño de código Frontend | ~35,000 líneas | Vite + TanStack Router, TypeScript |
 | Módulos | 15+ | Identidad, RRHH, Inventario, Finanzas... |
 | Entidades de Base de Datos | 30+ | Guiado por dominio, totalmente auditable |
 | Capas de Seguridad | 8 | Desde transporte hasta pista de auditoría |
@@ -30,7 +30,7 @@ Con el almacenamiento en caché distribuido, las proyecciones de consultas de EF
 | Entrega de mensajes SignalR | < 100ms | Latencia de envío (push) en tiempo real |
 | Tiempo de Inicio en Frío (Cold Start) | < 3s | Arranque de la aplicación |
 | Tiempo de Compilación (Backend) | < 30s | Compilación incremental |
-| Tiempo de Compilación (Frontend) | < 15s | Next.js turbopack |
+| Tiempo de Compilación (Frontend) | < 15s | Vite |
 
 ## Velocidad Explosiva de Ingeniería
 
@@ -66,7 +66,7 @@ La separación entre lecturas y escrituras previene bloqueos catastróficos (dea
 | Componente | Tecnología | Madurez |
 | --- | --- | --- |
 | Framework de Backend | .NET 10 (LTS) | Listo para producción |
-| Framework de Frontend | Next.js 16 (App Router) | Listo para producción |
+| Framework de Frontend | Vite + TanStack Router | Listo para producción |
 | ORM | EF Core 10 | Listo para producción |
 | Gestión de Estado (State) | TanStack Query v5 + Zustand | Listo para producción |
 | Tiempo Real | SignalR | Listo para producción |

@@ -27,7 +27,7 @@ Time-to-value (время до получения ценности) — это �
 
 ### Step 3: 3. Конкурентный запуск сервисов
 
-Запустите backend API и Next.js frontend одновременно, используя предоставленную топологию Docker Compose или нативные профили запуска в вашей IDE.
+Запустите backend API и Vite + TanStack Router frontend одновременно, используя предоставленную топологию Docker Compose или нативные профили запуска в вашей IDE.
 
 ### Step 4: 4. Криптографическая аутентификация
 
@@ -63,11 +63,11 @@ SCRIPE/
 │   │   └── Presentation/    # Controllers, middleware
 │   └── appsettings.json     # Configuration
 │
-├── SCRIPE-Frontend/         # Next.js 16 frontend
+├── SCRIPE-Frontend/         # Vite + TanStack Router frontend
 │   ├── src/
 │   │   ├── core/            # Shared UI, providers, stores
 │   │   ├── modules/         # Feature modules
-│   │   └── app/             # Next.js routing
+│   │   └── app/             # TanStack Router
 │   └── package.json
 │
 └── tools/scripe-cli/        # CLI scaffolding tool

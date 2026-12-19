@@ -219,7 +219,7 @@ colors: {
 | src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
 
 > [!WARNING]
-> 永远不得在 src/app/ (Next.js 路由核心) 内存放独立的业务逻辑或提取的组件代码。
+> 永远不得在 src/app/ (Vite + TanStack Router 路由核心) 内存放独立的业务逻辑或提取的组件代码。
 
 ---
 

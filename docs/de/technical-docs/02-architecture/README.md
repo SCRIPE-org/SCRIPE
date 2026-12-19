@@ -2,7 +2,7 @@
 
 - [Architektur-Übersicht](./01-overview.md) -- Clean-Architecture-Schichten, Backend-Pipeline, Frontend-SOLID-Fluss und Modulgrenzen.
 - [Backend-Architektur](./02-backend.md) -- Anatomie der Program.cs, Middleware-Pipeline, DI-Service-Map, Modulregistrierungsmuster und Controller-Katalog.
-- [Frontend-Architektur](./03-frontend.md) -- SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Next.js-Integration.
+- [Frontend-Architektur](./03-frontend.md) -- SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Vite + TanStack Router-Integration.
 - [CQRS-Muster](./04-cqrs.md) -- Trennung von Befehlen und Abfragen (CQRS) mit SCRIPE mediator-Pipeline, Behaviors, Validierung und Caching.
 - [Modul-System](./05-modules.md) -- Regeln zur Modulisolierung, Backend-/Frontend-Templates, Modul-Registry und modulübergreifende Kommunikation.
 - [SOLID View/ViewModel](./06-solid-pattern.md) -- Seitentyp-Szenarien: CRUD-Listen, Dashboards, Profile, Einstellungen, Wizards und Berichts-Generatoren.

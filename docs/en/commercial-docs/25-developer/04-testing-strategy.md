@@ -96,7 +96,7 @@ Inject ephemeral Docker databases using Testcontainers. This guarantees that EF 
 
 ### Step 4: 4. Automated Cross-Browser Automation
 
-Trigger massive Playwright browser clusters. Headless Chromium workers relentlessly abuse the compiled Next.js UI, aggressively interacting with every React component to definitively certify the end-to-end user journey.
+Trigger massive Playwright browser clusters. Headless Chromium workers relentlessly abuse the compiled Vite + TanStack Router UI, aggressively interacting with every React component to definitively certify the end-to-end user journey.
 
 > [!TIP]
 > Architectural Directive: Do not aim for vanity metrics. Enforce an absolute 100% coverage baseline for core Domain Entities and CQRS Handlers, utilizing Playwright UI clusters to cover the Presentation surface.
