@@ -1,6 +1,6 @@
 # Client 360 et Annuaire
 
-- [Module Party Kernel](./01-party-kernel-overview.md) -- L'annuaire commercial central gérant les personnes, les organisations, les points de contact, les relations et les candidats à la fusion de données.
+- [Module Party Kernel](./2.9-party-kernel-overview.md) -- L'annuaire commercial central gérant les personnes, les organisations, les points de contact, les relations et les candidats à la fusion de données.
 - [Modèle de partie polymorphe & gestion des contacts](./02-polymorphic-model.md) -- Identité unifiée pour personnes, structures morales et prestataires avec gestion multicanale des coordonnées.
 - [Graphe relationnel & comptes d entreprise B2B](./03-relationship-graph.md) -- Liens hiérarchiques, comptes B2B mère-fille et autorisations de tutelle parentale.
 - [Moteur de déduplication & fusion sécurisée](./04-deduplication-merge.md) -- Rapprochement phonétique flou, calcul d indice de confiance et fusion sans altération.

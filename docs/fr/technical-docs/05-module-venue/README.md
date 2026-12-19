@@ -1,6 +1,6 @@
 # Exploitation des Sites
 
-- [Gestion des Installations et Complexes Sportifs](./01-venue-overview.md) -- Planification de ressources en temps réel, verrous atomiques sans conflits, horaires et fenêtres d'indisponibilité.
+- [Gestion des Installations et Complexes Sportifs](./2.1-venue-overview.md) -- Planification de ressources en temps réel, verrous atomiques sans conflits, horaires et fenêtres d'indisponibilité.
 - [Ressources Réservables & Arbres Composites](./02-schedulable-resources.md) -- Modélisation hiérarchique, règles de réservation composite parent-enfant et gestion des capacités.
 - [Moteur de Disponibilité & Arbres d'Intervalles](./03-availability-engine.md) -- Calcul rapide des créneaux, périodes d'entretien, fermetures et contraintes horaires.
 - [Espace de Réservation & Verrous 2-Phases](./04-booking-workspace.md) -- Verrous mutex distribués, concurrence optimiste et options temporaires de 15 minutes au paiement.

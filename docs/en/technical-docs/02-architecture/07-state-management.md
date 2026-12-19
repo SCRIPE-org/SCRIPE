@@ -11,7 +11,7 @@ SCRIPE uses three state management tools, each for a specific category: TanStack
 | Does it come from an API? | TanStack Query v5 | Employee list, audit logs, dashboard stats |
 | Does the whole app need it? | Zustand | Auth state, sidebar, theme, toasts |
 | Is it for this component only? | useState | Form inputs, modal open/close, toggles |
-| Does it need persistence? | Zustand with persist middleware | Auth token, language preference |
+| Does it need persistence? | Zustand partialize (non-secret hints only) | User profile hints, UI prefs, language (tokens stay memory/cookie-only) |
 | Does it need caching/refetch? | TanStack Query | Any server data with stale-while-revalidate |
 
 ## TanStack Query (Server State)
@@ -79,33 +79,36 @@ Use Zustand for global UI state that needs to be shared across components but do
 
 | Store | Purpose | Persistence | Location |
 | --- | --- | --- | --- |
-| useAuthStore | User session, tokens, permissions | localStorage (persist) | @core/store/useAuthStore |
-| useAppStore | Sidebar, theme, mobile menu | None | @core/store/useAppStore |
+| useAppStore + SecureTokenService | Non-secret session hints, permissions & flags (tokens kept strictly in memory) | Partialized UI/user hints only (never secrets) | @core/store/useAppStore |
+| useAppStore (UI) / useSudoStore | Sidebar, density, theme, in-memory Sudo elevation | None / Memory | @core/store/useSudoStore |
 | useToastStore | Toast notification queue | None | @core/store/useToastStore |
 
-<!-- Auth Store — Zustand with persist -->
-<!-- highlight lines: 2, 17, 18, 19, 20 -->
+<!-- useAppStore.ts + SecureTokenService — Zero Token Persistence -->
+<!-- highlight lines: 1, 2, 17, 18, 19, 20, 21 -->
 ```typescript
-export const useAuthStore = create<AuthState>()(
+// Access JWTs live strictly in SecureTokenService module memory (never localStorage);
+// Refresh tokens stay in HttpOnly cookies managed by CookieAuthMiddleware.
+export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       user: null,
-      token: null,
       isAuthenticated: false,
+      mustChangePassword: false,
+      requireMfaEnrollment: false,
 
-      login: (user, token) => set({
-        user, token, isAuthenticated: true,
-      }),
-
-      logout: () => set({
-        user: null, token: null, isAuthenticated: false,
-      }),
+      setAuth: (user, permissions, roles) => set({ user, permissions, roles, isAuthenticated: true }),
+      logout: () => {
+        secureTokenService.clearTokens();
+        set({ user: null, permissions: [], roles: [], isAuthenticated: false, requireMfaEnrollment: false });
+      },
     }),
     {
-      name: "auth-storage",
+      name: "app-storage",
       partialize: (state) => ({
-        token: state.token,
         user: state.user,
+        isAuthenticated: state.isAuthenticated,
+        mustChangePassword: state.mustChangePassword,
+        requireMfaEnrollment: state.requireMfaEnrollment,
       }),
     }
   )

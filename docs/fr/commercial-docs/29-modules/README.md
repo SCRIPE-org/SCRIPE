@@ -1,45 +1,47 @@
 # Modules
 
 - **Droits**
-  - [Aperçu des Droits (Entitlements)](./01-entitlements-overview.md) -- Un moteur de droits complet, de niveau entreprise, qui transforme votre plateforme en un produit SaaS différencié avec des éditions, des abonnements et un contrôle des fonctionnalités par locataire.
-  - [Éditions & Plans](./02-entitlements-editions.md) -- Définissez, gérez et versionnez les plans de vos produits SaaS à l'aide du puissant moteur d'Éditions de SCRIPE.
-  - [Gestion des Abonnements](./03-entitlements-subscriptions.md) -- Gestion complète du cycle de vie des abonnements des locataires avec tarification multi-devises, remises promotionnelles, analyse d'impact des mises à niveau/rétrogradations, essais, gestion des expirations et export analytique complet.
-  - [Gestion des Fonctionnalités (Features)](./04-entitlements-features.md) -- Définissez, catégorisez et appliquez des fonctionnalités Booléennes, Numériques et Textuelles avec un suivi automatique des quotas et un cache haute performance.
-  - [Surcharges par Locataire](./05-entitlements-overrides.md) -- Personnalisez les valeurs des fonctionnalités pour des locataires individuels, indépendamment de leur plan souscrit, avec des pistes d'audit complètes et une expiration facultative.
-  - [Facturation & Paiements](./06-billing-payments.md) -- Facturation propulsée par Stripe avec paiement en libre-service, facturation automatisée, relance en 4 étapes, support multidevise et analytique des revenus.
-  - [Plans Locataires](./07-entitlements-tenant-plans.md) -- Générateur de forfaits B2B2C permettant aux locataires de créer des forfaits d'abonnement pour leurs utilisateurs finaux avec regroupement de fonctionnalités, tarification et gestion du cycle de vie.
-  - [Abonnements Utilisateurs](./08-entitlements-user-subscriptions.md) -- Gestion des abonnements utilisateur-forfait de niveau 2 avec cycle de vie complet, rapprochement automatique, contrôle d'accès aux fonctionnalités et libre-service.
+  - [Aperçu des Droits (Entitlements)](./entitlements/01-entitlements-overview.md) -- Un moteur de droits complet, de niveau entreprise, qui transforme votre plateforme en un produit SaaS différencié avec des éditions, des abonnements et un contrôle des fonctionnalités par locataire.
+  - [Éditions & Plans](./entitlements/02-entitlements-editions.md) -- Définissez, gérez et versionnez les plans de vos produits SaaS à l'aide du puissant moteur d'Éditions de SCRIPE.
+  - [Gestion des Abonnements](./entitlements/03-entitlements-subscriptions.md) -- Gestion complète du cycle de vie des abonnements des locataires avec tarification multi-devises, remises promotionnelles, analyse d'impact des mises à niveau/rétrogradations, essais, gestion des expirations et export analytique complet.
+  - [Gestion des Fonctionnalités (Features)](./entitlements/04-entitlements-features.md) -- Définissez, catégorisez et appliquez des fonctionnalités Booléennes, Numériques et Textuelles avec un suivi automatique des quotas et un cache haute performance.
+  - [Surcharges par Locataire](./entitlements/05-entitlements-overrides.md) -- Personnalisez les valeurs des fonctionnalités pour des locataires individuels, indépendamment de leur plan souscrit, avec des pistes d'audit complètes et une expiration facultative.
+  - [Facturation & Paiements](./entitlements/20-billing-payments.md) -- Facturation propulsée par Stripe avec paiement en libre-service, facturation automatisée, relance en 4 étapes, support multidevise et analytique des revenus.
+  - [Plans Locataires](./entitlements/21-entitlements-tenant-plans.md) -- Générateur de forfaits B2B2C permettant aux locataires de créer des forfaits d'abonnement pour leurs utilisateurs finaux avec regroupement de fonctionnalités, tarification et gestion du cycle de vie.
+  - [Abonnements Utilisateurs](./entitlements/22-entitlements-user-subscriptions.md) -- Gestion des abonnements utilisateur-forfait de niveau 2 avec cycle de vie complet, rapprochement automatique, contrôle d'accès aux fonctionnalités et libre-service.
 - **Système de Plugins**
-  - [Plateforme d'Extensions et Écosystème](./01-plugins-overview.md) -- Extensibilité de niveau entreprise : plugins en processus pour une vitesse optimale ou plugins en sandbox pour la place de marché.
+  - [Plateforme d'Extensions et Écosystème](./plugins/03-plugins-overview.md) -- Extensibilité de niveau entreprise : plugins en processus pour une vitesse optimale ou plugins en sandbox pour la place de marché.
 - **Conformité**
-  - [Conformité et Protection des Données](./01-compliance-overview.md) -- Automatisation native pour RGPD, CCPA et PDPA — Protégez les droits de données de vos clients sans recruter une équipe d'ingénieurs juridiques.
-  - [Conformité au RGPD](./02-compliance-gdpr.md) -- Comment SCRIPE aide votre plateforme et vos locataires à honorer les exigences du RGPD à travers six domaines clés.
-  - [Droits des Personnes Concernées (DSR)](./03-compliance-dsr.md) -- Orchestration complète des demandes d'accès, d'effacement et de rectification conformément aux articles 15–22 du RGPD.
-  - [Rentabilité et ROI de la Conformité](./04-compliance-roi.md) -- Économies directes, atténuation des risques juridiques et atout commercial grâce à l'automatisation de la conformité.
+  - [Conformité et Protection des Données](./compliance/01-compliance-overview.md) -- Automatisation native pour RGPD, CCPA et PDPA — Protégez les droits de données de vos clients sans recruter une équipe d'ingénieurs juridiques.
+  - [Conformité au RGPD](./compliance/02-compliance-gdpr.md) -- Comment SCRIPE aide votre plateforme et vos locataires à honorer les exigences du RGPD à travers six domaines clés.
+  - [Droits des Personnes Concernées (DSR)](./compliance/03-compliance-dsr.md) -- Orchestration complète des demandes d'accès, d'effacement et de rectification conformément aux articles 15–22 du RGPD.
+  - [Rentabilité et ROI de la Conformité](./compliance/04-compliance-roi.md) -- Économies directes, atténuation des risques juridiques et atout commercial grâce à l'automatisation de la conformité.
 - **Installations et Sites**
-  - [Gestion des Installations et Complexes Sportifs](./01-venue-operations.md) -- Optimisation de l'occupation des terrains et salles, garantie zéro double réservation via des verrous atomiques et gestion des plannings.
+  - [Gestion des Installations et Complexes Sportifs](./venue/10-venue-operations.md) -- Optimisation de l'occupation des terrains et salles, garantie zéro double réservation via des verrous atomiques et gestion des plannings.
 - **Catalogue et Tarification Intelligente**
-  - [Catalogue et Moteur de Tarification Dynamique](./01-catalog-smart-pricing.md) -- Protection des marges, contrats d'entreprise automatisés et tarifs d'heures de pointe pour tous vos services et abonnements.
+  - [Catalogue et Moteur de Tarification Dynamique](./catalog-pricing/11-catalog-smart-pricing.md) -- Protection des marges, contrats d'entreprise automatisés et tarifs d'heures de pointe pour tous vos services et abonnements.
 - **Finances et Règlements**
-  - [Finances et Rapprochement Multi-Canaux](./01-finance-settlement.md) -- Accélérez votre trésorerie, éliminez les écarts manuels et profitez d'une comptabilité en partie double certifiable pour commissaires aux comptes.
+  - [Finances et Rapprochement Multi-Canaux](./finance/12-finance-settlement.md) -- Accélérez votre trésorerie, éliminez les écarts manuels et profitez d'une comptabilité en partie double certifiable pour commissaires aux comptes.
 - **Ressources Humaines et HRMS**
-  - [Gestion du Personnel et Conformité des Entraîneurs](./01-workforce-hrms.md) -- Vérification automatisée des diplômes d'État, suppression des risques juridiques et gestion fluide des plannings sur tous vos sites.
+  - [Gestion du Personnel et Conformité des Entraîneurs](./hrms/13-workforce-hrms.md) -- Vérification automatisée des diplômes d'État, suppression des risques juridiques et gestion fluide des plannings sur tous vos sites.
 - **Client 360 et CRM**
-  - [Vision Client 360° et Party-Kernel](./01-customer-360-party-kernel.md) -- Fiches uniques pour adhérents, liens de parenté dynamiques et déduplication intelligente des coordonnées.
+  - [Vision Client 360° et Party-Kernel](./party-kernel/14-customer-360-party-kernel.md) -- Fiches uniques pour adhérents, liens de parenté dynamiques et déduplication intelligente des coordonnées.
 - **Organisation Multi-Sites**
-  - [Hiérarchie d'Organisation et Multi-Sites](./01-multi-branch-organization.md) -- Modélisez holdings, filiales régionales, complexes sportifs et départements avec étanchéité stricte des accès.
+  - [Hiérarchie d'Organisation et Multi-Sites](./organization-core/15-multi-branch-organization.md) -- Modélisez holdings, filiales régionales, complexes sportifs et départements avec étanchéité stricte des accès.
 - **Gestion des Actifs Numériques**
-  - [Gestion des Actifs Numériques (DAM)](./01-digital-asset-management.md) -- Téléversement par fragments avec reprise, stockage dans le cloud, analyse antivirus ClamAV et URLs temporaires sécurisées.
+  - [Gestion des Actifs Numériques (DAM)](./media/16-digital-asset-management.md) -- Téléversement par fragments avec reprise, stockage dans le cloud, analyse antivirus ClamAV et URLs temporaires sécurisées.
 - **Communication Omnicanale**
-  - [Communication Omnicanale et Notifications](./01-omnichannel-communication.md) -- Distribution garantie par SMS, e-mail, WhatsApp et push avec basculement automatique de routeur et modèles dynamiques bilingues.
+  - [Communication Omnicanale et Notifications](./communication/17-omnichannel-communication.md) -- Distribution garantie par SMS, e-mail, WhatsApp et push avec basculement automatique de routeur et modèles dynamiques bilingues.
 - **Développeurs et Intégrations**
-  - [Passerelle API et Intégrations Développeurs](./01-developer-integrations-ecosystem.md) -- Attribution sécurisée de clés API, contrôle cryptographique SHA-256 en temps constant, limitation de débit distribuée sur Redis et webhooks.
+  - [Passerelle API et Intégrations Développeurs](./integrations/18-developer-integrations-ecosystem.md) -- Attribution sécurisée de clés API, contrôle cryptographique SHA-256 en temps constant, limitation de débit distribuée sur Redis et webhooks.
 - **Champs Personnalisés**
-  - [Champs Personnalisés et Données Métier](./01-custom-fields.md) -- Définition de métadonnées propres à chaque locataire pour toute entité du système — sans toucher au schéma de base de données ni au code.
+  - [Champs Personnalisés et Données Métier](./custom-fields/19-custom-fields.md) -- Définition de métadonnées propres à chaque locataire pour toute entité du système — sans toucher au schéma de base de données ni au code.
 - **Gestion du Travail**
-  - [Gestion des Tâches et Projets](./01-work-management.md) -- Tableaux Kanban intégrés, planification de cycles de travail, pointage des heures et suivi des jalons d'exploitation.
+  - [Gestion des Tâches et Projets](./work-management/20-work-management.md) -- Tableaux Kanban intégrés, planification de cycles de travail, pointage des heures et suivi des jalons d'exploitation.
 - **Analytique et Flux d'Événements**
-  - [Analytique des Revenus et Décisionnel](./01-analytics.md) -- Suivi des revenus récurrents MRR/ARR, analyses de cohortes, prévisions d'attrition et indices de santé des comptes clients.
+  - [Analytique des Revenus et Décisionnel](./analytics/21-analytics.md) -- Suivi des revenus récurrents MRR/ARR, analyses de cohortes, prévisions d'attrition et indices de santé des comptes clients.
+- **Studio d'Échange de Données**
+  - [SCRIPE Data Exchange Studio](./data-exchange/22-data-exchange-studio.md) -- Intégrez organisations, contacts, pipelines CRM et effectifs en quelques minutes grâce à la normalisation MENA, au Dry-Run sans risque et à la sécurité entreprise.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

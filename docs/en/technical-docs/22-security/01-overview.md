@@ -25,7 +25,7 @@ graph TD
 
 ### lock JWT Authentication
 
-Short-lived access tokens (15 min) with automatic refresh. HMAC-SHA256 signing with configurable secret.
+Access tokens (30 min default via Jwt:ExpiryMinutes) with automatic refresh. HMAC-SHA256 signing and millisecond revocation cutoff.
 
 ### shield Two-Factor Auth
 
@@ -79,22 +79,24 @@ policy.WithOrigins(allowedOrigins)
 
 | Policy | Limit | Window | Response | Applied To |
 | --- | --- | --- | --- | --- |
-| DDoS Protection | 1000 req/min | 1 minute | 429 Too Many | Global |
-| Per-IP Throttle | 100 req/min | 1 minute | 429 Too Many | Per client IP |
-| Login Brute Force | 5 attempts | 15 minutes | 429 + Lockout | /auth/login |
-| Password Reset | 3 requests | 1 hour | 429 Too Many | /auth/forgot-password |
-| API Write Operations | 30 req/min | 1 minute | 429 Too Many | POST/PUT/DELETE |
+| Global | 1000 req/min | 1 minute | 429 Too Many | Server-wide DDoS ceiling |
+| PerIp | 200 req/min | 1 minute | 429 Too Many | Per client IP |
+| Login | 10 req/5 min (Prod) + 5/15m lockout | 5 minutes | 429 / 423 Locked | /api/v1/auth/{admin,user}/login & /2fa/verify |
+| password-reset | 5 req / 15 min | 15 minutes | 202 Accepted (cooldown) / 429 IP | /api/v1/auth/{admin,user}/request-password-reset, verify-reset-otp, reset-password |
+| mutation-api | 30 req/min | 1 minute | 429 Too Many | POST/PUT/DELETE endpoints |
 
 ## Password Policies
 
-| Requirement | Minimum | Details |
+| Requirement | Minimum / Default | Details |
 | --- | --- | --- |
-| Length | 8 characters | Configurable via settings |
-| Uppercase | 1 character | A-Z required |
-| Lowercase | 1 character | a-z required |
-| Digit | 1 digit | 0-9 required |
-| Special Character | 1 character | !@#$%^&* required |
-| Hashing | BCrypt | Cost factor 12 (default) |
+| Length | 8–128 characters | Configurable via TenantSettings.PasswordMinLength (bounded by Identity.PasswordPolicy.MinLength) |
+| Uppercase | 1 character (default: true) | A-Z configurable via PasswordRequireUppercase |
+| Lowercase | Configurable (default: false) | a-z configurable via PasswordRequireLowercase |
+| Digit | 1 digit (default: true) | 0-9 configurable via PasswordRequireNumber |
+| Special Character | Configurable (default: false) | Special symbols configurable via PasswordRequireSpecial |
+| Password History | 5 previous (0–24) | PasswordHistory table blocks password reuse per account |
+| Breached Denylist | 8,616 entries (default: true) | CheckBreachedPasswords checks NFKC normalized denylist + context tokens |
+| Hashing | $s2$ SHA-256 + BCrypt (wf 12) | Versioned SHA-256 Base64 pre-hash prevents >72-byte / NUL truncation with legacy $2a$/$2b$/$2y$ compatibility |
 
 > [!WARNING]
 > Always review security settings before deploying to production. Change default secrets, configure CORS origins, and set appropriate rate limits. Enable 2FA for all admin accounts.

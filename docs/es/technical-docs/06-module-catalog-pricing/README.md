@@ -1,6 +1,6 @@
 # Catálogo y Precios
 
-- [Catálogo y Motor de Precios Dinámico](./01-catalog-pricing-overview.md) -- Libros de precios multitarifa, cálculo instantáneo de cotizaciones, descuentos acumulables y cumplimiento fiscal.
+- [Catálogo y Motor de Precios Dinámico](./2.2-catalog-pricing-overview.md) -- Libros de precios multitarifa, cálculo instantáneo de cotizaciones, descuentos acumulables y cumplimiento fiscal.
 - [Listas de Tarifas y Matrices Multidivisa](./02-rate-cards.md) -- Tarificación base por hora, libros de divisas, factores estacionales y tramos de volumen.
 - [Reglas Dinámicas y Recargos](./03-dynamic-rules.md) -- Motor de evaluación de reglas, multiplicadores en horas punta, descuentos anticipados y clima.
 - [Cotizaciones Criptográficas y Checkout](./04-price-quotes.md) -- Sellos de precio HMAC-SHA256, validación segura en pasarela y caducidad a los 15 minutos.

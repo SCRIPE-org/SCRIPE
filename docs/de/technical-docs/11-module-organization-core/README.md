@@ -1,6 +1,6 @@
 # Organisationskern
 
-- [Organization-Core-Modul](./01-organization-core-overview.md) -- Definiert die physische und rechtliche Hierarchie der Mandanten, einschließlich Geschäftseinheiten, Niederlassungen, Standorten und Abteilungen.
+- [Organization-Core-Modul](./2.95-organization-core-overview.md) -- Definiert die physische und rechtliche Hierarchie der Mandanten, einschließlich Geschäftseinheiten, Niederlassungen, Standorten und Abteilungen.
 - [Mehrstufiger Organisationsbaum](./02-hierarchy-tree.md) -- Juristische Personen, strategische Geschäftseinheiten, regionale Niederlassungen und Betriebsstätten.
 - [Standortübergreifende Governance & Delegation](./03-cross-branch-governance.md) -- Zentrale Unternehmensrichtlinien, lokale Standortautonomie und Vererbung betrieblicher Vorgaben.
 

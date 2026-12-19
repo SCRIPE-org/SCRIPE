@@ -21,7 +21,7 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 | `POST` | `/api/v1/auth/admin/login` | Authenticate admin with email/password. Returns JWT access + refresh tokens. | None | -- |
 | `POST` | `/api/v1/auth/admin/refresh` | Exchange a valid refresh token for a new access + refresh token pair. Single-use rotation. | None (uses refresh token) | -- |
 | `POST` | `/api/v1/auth/admin/discover-workspaces` | Discover all accessible workspaces and organizations associated with user credentials. | None | -- |
-| `POST` | `/api/v1/auth/admin/logout` | Revoke all refresh tokens for the authenticated user. Access token remains valid until expiry. | None (revokes refresh token) | -- |
+| `POST` | `/api/v1/auth/admin/logout` | [AllowAnonymous] Revoke the current refresh token and evict BrandingSettings session cookies; accepts logoutScope ('app' default preserves scr.oidc.session, 'central' clears it) returning 204 No Content. | None (revokes refresh token) | -- |
 
 #### POST /login Request
 
@@ -38,23 +38,25 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 
 #### Success Response (200)
 
-<!-- Login Success — Response -->
+<!-- Login Success — Response (TokenResponse) -->
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4...",
-  "expiresIn": 3600,
-  "tokenType": "Bearer",
-  "requiresTwoFactor": false,
-  "user": {
-    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "refreshToken": "", // Stripped to HttpOnly cookie by CookieAuthMiddleware for web clients
+  "expiresAt": "2026-11-23T12:30:00Z", // Jwt:ExpiryMinutes (default 30 min)
+  "requires2FA": false,
+  "staySignedIn": true,
+  "mustChangePassword": false,
+  "requireMfaEnrollment": false,
+  "defaultRedirectPath": "/",
+  "userProfile": {
+    "id": "encrypted-admin-id",
     "email": "admin@example.com",
     "username": "admin",
     "firstName": "John",
     "lastName": "Doe",
-    "role": "SuperAdmin",
-    "tenantId": "f8e7d6c5-b4a3-2190-fedc-ba0987654321",
-    "tenantCode": "ACME",
+    "isSuperAdmin": true,
+    "tenantId": "encrypted-tenant-id",
     "permissions": ["admins.view", "tenants.view", "roles.manage"]
   }
 }
@@ -62,12 +64,15 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 
 #### 2FA Required (200)
 
-<!-- Login — 2FA Challenge -->
+<!-- Login — 2FA Challenge (TokenResponse) -->
 ```json
 {
-  "requiresTwoFactor": true,
-  "twoFactorSessionToken": "temp_session_abc123...",
-  "message": "Two-factor authentication is required for this account."
+  "accessToken": "",
+  "refreshToken": "",
+  "expiresAt": "0001-01-01T00:00:00Z",
+  "requires2FA": true,
+  "staySignedIn": false,
+  "twoFactorPendingToken": "single-use-5m-pending-ticket"
 }
 ```
 
@@ -94,7 +99,7 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 |--------|----------|-------------|------|------------|
 | `GET` | `/api/v1/auth/admin/sessions` | List all active sessions with device info, IP address, and last activity. | Bearer Token | -- |
 | `DELETE` | `/api/v1/auth/admin/sessions/{tokenId}` | Revoke a specific session by ID, forcing re-authentication on that device. | Bearer Token | -- |
-| `POST` | `/api/v1/auth/admin/sessions/revoke-all` | Revoke all active sessions and refresh tokens across all devices simultaneously. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/admin/sessions/revoke-all` | Revoke all other active sessions by blacklisting sibling session JTIs (BlacklistSessionJtisAsync) while preserving the caller's active refresh session. | Bearer Token | -- |
 
 #### GET /sessions Response
 
@@ -120,31 +125,42 @@ The Authentication API handles admin-panel authentication for dashboard users. U
 ]
 ```
 
+#### POST /logout (Split Scope)
+
+<!-- POST /api/v1/auth/admin/logout — Request & Response (204 No Content) -->
+```json
+// Request Body — 'app' preserves scr.oidc.session; 'central' revokes central SSO session too
+{
+  "refreshToken": "optional-when-sent-via-httponly-cookie",
+  "logoutScope": "app" // "app" (default) | "central"
+}
+```
+
 #### POST /sessions/revoke-all
 
 <!-- POST /api/v1/auth/admin/sessions/revoke-all — Request & Response -->
 ```json
-// Request Body
+// Request Body (current caller session is preserved; sibling session JTIs are blacklisted)
 {
-  "refreshToken": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4..."
+  "refreshToken": "optional-when-sent-via-httponly-cookie"
 }
 
-// Response (200 OK)
+// Response (200 OK — sibling revoked count)
 {
-  "revokedCount": 1
+  "revokedCount": 2
 }
 ```
 
 ## Two-Factor Authentication
 
-SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, Authy, Microsoft Authenticator). Once enabled, login returns a session token instead of access tokens — the client must verify the TOTP code to complete authentication.
+SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, Authy, Microsoft Authenticator). When enabled, login returns a single-use twoFactorPendingToken instead of JWT tokens until verified.
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
 | `POST` | `/api/v1/auth/admin/2fa/enable` | Generate a TOTP secret and QR code URI for setup in an authenticator app. | Bearer Token | -- |
 | `POST` | `/api/v1/auth/admin/2fa/confirm` | Confirm 2FA setup by verifying the first TOTP code. Returns backup codes. | Bearer Token | -- |
-| `POST` | `/api/v1/auth/admin/2fa/verify` | Complete login by verifying the TOTP code with the 2FA session token. | None | -- |
-| `POST` | `/api/v1/auth/admin/2fa/disable` | Disable 2FA for the current admin account. Requires valid bearer token. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/admin/2fa/verify` | Complete login via password + code or single-use twoFactorPendingToken. | None | -- |
+| `POST` | `/api/v1/auth/admin/2fa/disable` | Disable 2FA with password + twoFactorCode (blocked if Require2FA without passkey fallback). | Bearer Token | -- |
 | `POST` | `/api/v1/auth/admin/2fa/backup-codes/regenerate` | Regenerate a new set of 10 backup codes. Previous codes are invalidated. | Bearer Token | -- |
 
 #### Enable 2FA Response
@@ -180,16 +196,22 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 // Request
 {
   "identifier": "admin@example.com",
-  "password": "P@ssw0rd123!",
+  "password": "P@ssw0rd123!", // Optional when redeeming twoFactorPendingToken
+  "twoFactorPendingToken": "single-use-5m-pending-ticket", // Optional passwordless flow
   "code": "654321",
-  "tenantId": "f8e7d6c5-b4a3-2190-fedc-ba0987654321" // Optional
+  "tenantId": "encrypted-tenant-id", // Optional
+  "staySignedIn": false
 }
 
-// Response (200 OK) — Same as TokenResponse
+// Response (200 OK) — TokenResponse (TwoFactorAttemptLockHelper enforces lockout)
 {
   "accessToken": "eyJhbGciOiJIUzI1NiJ9...",
-  "refreshToken": "cmVmcmVzaC10b2tlbg...",
-  "expiresIn": 3600
+  "refreshToken": "",
+  "expiresAt": "2026-11-23T12:30:00Z",
+  "requires2FA": false,
+  "staySignedIn": false,
+  "mustChangePassword": false,
+  "requireMfaEnrollment": false
 }
 ```
 
@@ -213,43 +235,42 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/auth/admin/impersonate/{id}` | Start impersonating another admin. Receive their JWT with your audit trail attached. | Bearer Token | `admins.impersonate` |
+| `POST` | `/api/v1/auth/admin/impersonate/{id}` | Start impersonating another admin. Receive their JWT with your audit trail attached. | Bearer Token + X-Sudo-Token | `admins.impersonate` |
 | `POST` | `/api/v1/auth/admin/stop-impersonation` | Stop impersonation and return to your original admin session. | Bearer Token | -- |
 
 #### Impersonate Response
 
-<!-- POST /impersonate/{id} — Response -->
+<!-- POST /impersonate/{id} — Response (8h hard ceiling) -->
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // Impersonated Admin JWT
-  "refreshToken": "impersonation_refresh_token_here...",
-  "expiresIn": 3600,
-  "tokenType": "Bearer",
-  "requiresTwoFactor": false,
-  "user": {
-    "id": "target-admin-uuid",
-    "email": "target@example.com",
-    "role": "TenantAdmin",
-    "tenantId": "target-tenant-uuid",
-    "impersonatorAdminId": "superadmin-uuid" // Auditing trail marker
-  }
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // Impersonated JWT (contains imp + scripe_iat_ms)
+  "refreshToken": "", // Stored in {CookiePrefix}_refresh_token (non-extendable 8h ceiling)
+  "expiresAt": "2026-11-23T12:30:00Z",
+  "requires2FA": false,
+  "staySignedIn": false,
+  "mustChangePassword": false,
+  "requireMfaEnrollment": false,
+  "defaultRedirectPath": "/"
 }
 ```
 
 #### Stop Impersonation
 
-<!-- POST /stop-impersonation — Request -->
+<!-- POST /stop-impersonation — Request & Response -->
 ```json
-// Request
+// Request (CookieAuthMiddleware injects refreshToken from HttpOnly cookie automatically)
 {
-  "refreshToken": "impersonation_refresh_token_here..."
+  "refreshToken": "optional-when-sent-via-httponly-cookie"
 }
 
-// Response (200 OK) — Restored Original Session TokenResponse
+// Response (200 OK) — Validates original & target revocation + active check before restoring TokenResponse
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // Original Admin JWT
-  "refreshToken": "original_restored_refresh_token...",
-  "expiresIn": 3600
+  "refreshToken": "",
+  "expiresAt": "2026-11-23T12:30:00Z",
+  "requires2FA": false,
+  "mustChangePassword": false,
+  "requireMfaEnrollment": false
 }
 ```
 
@@ -258,8 +279,9 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
 | `GET` | `/api/v1/auth/admin/external-logins` | List external SSO and social identity provider connections linked to this account. | Bearer Token | -- |
-| `POST` | `/api/v1/auth/admin/external-logins/link` | Link a third-party OAuth/OIDC credential to the authenticated admin account. | Bearer Token | -- |
-| `DELETE` | `/api/v1/auth/admin/external-logins/{externalLoginId}` | Unlink an external authentication provider from the account. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/admin/external-logins/initiate-link` | Initiate Sudo-gated federated OIDC/SAML linking (direct /external-logins/link returns 410 Gone). | Bearer Token + X-Sudo-Token | -- |
+| `POST` | `/api/v1/auth/admin/external-logins/link` | [Removed direct link endpoint (returns 410 Gone; use initiate-link)] | Removed (410 Gone) | -- |
+| `DELETE` | `/api/v1/auth/admin/external-logins/{externalLoginId}` | Unlink an external authentication provider from the account. | Bearer Token + X-Sudo-Token | -- |
 
 #### GET /external-logins Response
 
@@ -278,37 +300,47 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 ]
 ```
 
-#### POST /link Request
+#### POST /initiate-link Request
 
-<!-- POST /external-logins/link — Request -->
+<!-- POST /external-logins/initiate-link — Request -->
 ```json
 {
-  "identityProviderId": "idp-config-uuid",
-  "providerName": "Google",
-  "providerKey": "1048596048593028",
-  "email": "admin@gmail.com",
-  "displayName": "John Google"
+  "identityProviderId": "idp-config-encrypted-id",
+  "redirectUri": "https://admin.scripe.org/account/security"
 }
 ```
 
-#### Link Success (201)
+#### Initiate Link Success (200)
 
-<!-- POST /external-logins/link — Response -->
+<!-- POST /external-logins/initiate-link — Response -->
 ```json
 {
-  "id": "external-login-uuid-1",
-  "providerName": "Google",
-  "email": "admin@gmail.com"
+  "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth?...",
+  "protocol": "Oidc",
+  "state": "signed-state-ticket"
 }
 ```
+
+## Central Federation & Custom-Domain Session Relay
+
+| Method | Endpoint | Description | Auth | Permission |
+|--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/auth/oidc/callback` | [AllowAnonymous] Central OIDC callback on api.scripe.org consuming ExternalAuthStateTicket and minting a 120s SHA-256 ExternalAuthHandoffTicket. | None ([AllowAnonymous], consumes ExternalAuthStateTicket) | -- |
+| `POST` | `/api/v1/auth/saml/acs/{providerId}` | [AllowAnonymous] Central SAML 2.0 ACS handler minting a 120s SHA-256 ExternalAuthHandoffTicket and redirecting to auth.scripe.org or verified custom domain. | None ([AllowAnonymous], XML Signature + RelayState) | -- |
+| `POST` | `/api/v1/auth/sso/handoff` | [AllowAnonymous] Atomically redeem a single-use ExternalAuthHandoffTicket (auth:ext-handoff-used:{sha256}) into session tokens or 2FA/workspace continuation state. | None ([AllowAnonymous], 120s SHA-256 Handoff Ticket) | -- |
+| `POST` | `/api/auth/session/establish` | First-party Node session host micro-relay redeeming handoff/login with HMAC-SHA256 X-Scripe-Session-Relay-* headers and setting __Host-scripe_refresh_token. | Same-Origin BFF Relay + HMAC-SHA256 (X-Scripe-Session-Relay-*) | -- |
+| `POST` | `/api/auth/session/refresh` | First-party Node session host micro-relay rotating __Host-scripe_refresh_token on verified custom domains over HMAC-signed API call. | __Host-scripe_refresh_token + HMAC-SHA256 BFF Relay | -- |
+| `POST` | `/api/auth/session/logout` | First-party Node session host micro-relay forwarding logoutScope ('app' default or 'central') and clearing __Host-scripe_refresh_token. | __Host-scripe_refresh_token + HMAC-SHA256 BFF Relay | -- |
 
 ## Password Reset
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/auth/admin/password-policy` | Retrieve anonymous tenant-aware password complexity policy for pre-auth setup/reset validation. | None ([AllowAnonymous]) | -- |
 | `POST` | `/api/v1/auth/admin/request-password-reset` | Initiate administrative password recovery with an expiring verification challenge. | None | -- |
 | `POST` | `/api/v1/auth/admin/verify-reset-otp` | Verify one-time passcode challenge for password recovery workflow. | None | -- |
-| `POST` | `/api/v1/auth/admin/reset-password` | Finalize administrative password reset with verified challenge token. | None | -- |
+| `POST` | `/api/v1/auth/admin/reset-password` | Finalize administrative password reset with ResetGrantToken; returns 204 No Content with no auto-login. | None | -- |
+| `POST` | `/api/v1/auth/admin/force-change-password` | Complete mandatory first-login or expired password rotation (mcp=true) and return rotated TokenResponse. | Bearer Token | -- |
 
 #### Step 1: Request Reset
 
@@ -335,32 +367,47 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 // Request
 {
   "email": "admin@example.com",
-  "code": "123456"
+  "code": "123456",
+  "method": "otp" // "otp" or "magic-link"
 }
 
-// Response (200 OK)
+// Response (200 OK — OTP remains unconsumed until step 3 succeeds)
 {
-  "email": "admin@example.com",
+  "isValid": true,
   "workspaces": [
     {
-      "tenantId": "f8e7d6c5-b4a3-2190-fedc-ba0987654321",
+      "tenantId": "encrypted-tenant-id",
       "name": "Acme Corp",
       "code": "ACME"
     }
-  ]
+  ],
+  "passwordPolicy": {
+    "minLength": 8,
+    "maxLength": 128,
+    "requireUppercase": true,
+    "requireLowercase": false,
+    "requireDigit": true,
+    "requireSpecial": false,
+    "expiryDays": null,
+    "historyCount": 5,
+    "checkBreachedPasswords": true
+  },
+  "resetGrantToken": "single-use-reset-grant-token"
 }
 ```
 
 #### Step 3: Reset Password
 
-<!-- POST /reset-password — Request -->
+<!-- POST /reset-password — Request & Response (204 No Content) -->
 ```json
-// Request
+// Request (requires verified resetGrantToken; returns 204 No Content with NO auto-login)
 {
   "email": "admin@example.com",
-  "code": "123456", // Or "otp" field
+  "code": "123456",
+  "method": "otp",
+  "resetGrantToken": "single-use-reset-grant-token",
   "newPassword": "NewSecureP@ssword1!",
-  "tenantIds": ["f8e7d6c5-b4a3-2190-fedc-ba0987654321"] // Decryptable/Encrypted list or null (null resets all)
+  "tenantIds": ["encrypted-tenant-id"] // Encrypted tenant IDs or null to reset all workspaces
 }
 ```
 
@@ -370,7 +417,7 @@ SCRIPE supports TOTP-based 2FA using authenticator apps (Google Authenticator, A
 |--------|----------|-------------|------|------------|
 | `GET` | `/api/v1/Admins/me` | Get the full profile of the currently authenticated admin, including role, permissions, and tenant info. | Bearer Token | -- |
 | `PUT` | `/api/v1/Admins/me` | Update the current admin's name and phone number. | Bearer Token | -- |
-| `POST` | `/api/v1/Admins/{id}/change-password` | Change password. Requires current password for verification. | Bearer Token | -- |
+| `POST` | `/api/v1/Admins/{id}/change-password` | Change password (verifies current password) and return rotated 200 OK TokenResponse. | Bearer Token | -- |
 | `POST` | `/api/v1/Admins/me/avatar` | Upload a new avatar image (max 2 MB, jpg/png/webp). | Bearer Token | -- |
 | `DELETE` | `/api/v1/Admins/me/avatar` | Remove the current avatar and revert to the default. | Bearer Token | -- |
 

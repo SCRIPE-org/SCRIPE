@@ -1,6 +1,6 @@
 # Personalwesen & HRMS
 
-- [HRMS-Modul](./01-hrms-overview.md) -- Human Resource Management System zur Verwaltung von Mitarbeiterprofilen, Beschäftigungsverhältnissen, Qualifikationen, Zertifizierungen, Verfügbarkeit und Zuweisungen.
+- [HRMS-Modul](./2.8-hrms-overview.md) -- Human Resource Management System zur Verwaltung von Mitarbeiterprofilen, Beschäftigungsverhältnissen, Qualifikationen, Zertifizierungen, Verfügbarkeit und Zuweisungen.
 - [Personalverzeichnis & Kompetenzrahmen](./02-staff-directory.md) -- Mitarbeiter- und Trainerprofile, Qualifikationsmatrizen, Zuverlässigkeitsprüfungen und organisatorische Zuordnungen.
 - [Schichtplanung & Verfügbarkeitsmatrizen](./03-shift-scheduling.md) -- Dienstplanmuster, Überstundenvermeidung, Schichttausche und Einhaltung von Arbeitszeitgesetzen.
 - [Zertifizierungs- & Compliance-Tracking](./04-certifications-compliance.md) -- Trainerlizenzen, Erste-Hilfe-Nachweise, polizeiliche Führungszeugnisse und Verfallswarnsysteme.

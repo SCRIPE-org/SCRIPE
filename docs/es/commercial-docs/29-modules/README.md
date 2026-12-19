@@ -1,45 +1,47 @@
 # Módulos
 
 - **Derechos**
-  - [Resumen de Derechos](./01-entitlements-overview.md) -- Un motor de derechos completo de nivel empresarial que transforma su plataforma en un producto SaaS diferenciado con ediciones, suscripciones y control de funciones por inquilino.
-  - [Ediciones y Planes](./02-entitlements-editions.md) -- Defina, gestione y versione los planes de sus productos SaaS utilizando el potente motor de Ediciones de SCRIPE.
-  - [Gestión de Suscripciones](./03-entitlements-subscriptions.md) -- Gestión completa del ciclo de vida de las suscripciones de los inquilinos con precios multidivisa, descuentos promocionales, análisis de impacto de upgrade/downgrade, pruebas, manejo de expiraciones y exportación analítica integral.
-  - [Gestión de Funciones (Features)](./04-entitlements-features.md) -- Defina, categorice y aplique funciones booleanas, numéricas y de cadena (string) con seguimiento automático de cuotas y almacenamiento en caché de alto rendimiento.
-  - [Sobreescrituras por Inquilino](./05-entitlements-overrides.md) -- Personalice los valores de las funciones para inquilinos individuales independientemente de su plan suscrito, con registros de auditoría completos y expiración opcional.
-  - [Facturación y Pagos](./06-billing-payments.md) -- Facturación con tecnología de Stripe con pago de autoservicio, facturación automatizada, cobro en 4 etapas, soporte multidivisa y analítica de ingresos.
-  - [Planes de Inquilino](./07-entitlements-tenant-plans.md) -- Creador de planes B2B2C que permite a los inquilinos crear planes de suscripción para sus usuarios finales con agrupación de funciones, precios y gestión del ciclo de vida.
-  - [Suscripciones de Usuario](./08-entitlements-user-subscriptions.md) -- Gestión de suscripciones de usuario a plan de nivel 2 con ciclo de vida completo, conciliación automática, control de acceso a funciones y autoservicio.
+  - [Resumen de Derechos](./entitlements/01-entitlements-overview.md) -- Un motor de derechos completo de nivel empresarial que transforma su plataforma en un producto SaaS diferenciado con ediciones, suscripciones y control de funciones por inquilino.
+  - [Ediciones y Planes](./entitlements/02-entitlements-editions.md) -- Defina, gestione y versione los planes de sus productos SaaS utilizando el potente motor de Ediciones de SCRIPE.
+  - [Gestión de Suscripciones](./entitlements/03-entitlements-subscriptions.md) -- Gestión completa del ciclo de vida de las suscripciones de los inquilinos con precios multidivisa, descuentos promocionales, análisis de impacto de upgrade/downgrade, pruebas, manejo de expiraciones y exportación analítica integral.
+  - [Gestión de Funciones (Features)](./entitlements/04-entitlements-features.md) -- Defina, categorice y aplique funciones booleanas, numéricas y de cadena (string) con seguimiento automático de cuotas y almacenamiento en caché de alto rendimiento.
+  - [Sobreescrituras por Inquilino](./entitlements/05-entitlements-overrides.md) -- Personalice los valores de las funciones para inquilinos individuales independientemente de su plan suscrito, con registros de auditoría completos y expiración opcional.
+  - [Facturación y Pagos](./entitlements/20-billing-payments.md) -- Facturación con tecnología de Stripe con pago de autoservicio, facturación automatizada, cobro en 4 etapas, soporte multidivisa y analítica de ingresos.
+  - [Planes de Inquilino](./entitlements/21-entitlements-tenant-plans.md) -- Creador de planes B2B2C que permite a los inquilinos crear planes de suscripción para sus usuarios finales con agrupación de funciones, precios y gestión del ciclo de vida.
+  - [Suscripciones de Usuario](./entitlements/22-entitlements-user-subscriptions.md) -- Gestión de suscripciones de usuario a plan de nivel 2 con ciclo de vida completo, conciliación automática, control de acceso a funciones y autoservicio.
 - **Sistema de Plugins**
-  - [Plataforma de Plugins y Ecosistema](./01-plugins-overview.md) -- Extensibilidad de nivel empresarial: plugins en proceso para máximo rendimiento o plugins aislados en sandbox para el marketplace.
+  - [Plataforma de Plugins y Ecosistema](./plugins/03-plugins-overview.md) -- Extensibilidad de nivel empresarial: plugins en proceso para máximo rendimiento o plugins aislados en sandbox para el marketplace.
 - **Cumplimiento**
-  - [Cumplimiento y Privacidad de Datos](./01-compliance-overview.md) -- Automatización integrada para RGPD, CCPA y PDPA — Proteja los derechos de datos de sus clientes sin contratar un equipo de ingenieros jurídicos.
-  - [Conformidad con el RGPD](./02-compliance-gdpr.md) -- Cómo SCRIPE ayuda a su plataforma e inquilinos a cumplir con las obligaciones del RGPD en seis áreas clave.
-  - [Derechos de los Titulares (DSR)](./03-compliance-dsr.md) -- Orquestación integral de solicitudes de acceso, supresión y rectificación conforme a los artículos 15–22 del RGPD.
-  - [Retorno de Inversión (ROI) en Cumplimiento](./04-compliance-roi.md) -- Ahorro de costes, reducción de riesgos legales y ventajas competitivas gracias a la automatización de la privacidad.
+  - [Cumplimiento y Privacidad de Datos](./compliance/01-compliance-overview.md) -- Automatización integrada para RGPD, CCPA y PDPA — Proteja los derechos de datos de sus clientes sin contratar un equipo de ingenieros jurídicos.
+  - [Conformidad con el RGPD](./compliance/02-compliance-gdpr.md) -- Cómo SCRIPE ayuda a su plataforma e inquilinos a cumplir con las obligaciones del RGPD en seis áreas clave.
+  - [Derechos de los Titulares (DSR)](./compliance/03-compliance-dsr.md) -- Orquestación integral de solicitudes de acceso, supresión y rectificación conforme a los artículos 15–22 del RGPD.
+  - [Retorno de Inversión (ROI) en Cumplimiento](./compliance/04-compliance-roi.md) -- Ahorro de costes, reducción de riesgos legales y ventajas competitivas gracias a la automatización de la privacidad.
 - **Instalaciones y Sedes**
-  - [Gestión de Instalaciones y Sedes Deportivas](./01-venue-operations.md) -- Maximice la ocupación de pistas y campos, elimine dobles reservas mediante bloqueos atómicos y gestione calendarios complejos.
+  - [Gestión de Instalaciones y Sedes Deportivas](./venue/10-venue-operations.md) -- Maximice la ocupación de pistas y campos, elimine dobles reservas mediante bloqueos atómicos y gestione calendarios complejos.
 - **Catálogo y Precios Inteligentes**
-  - [Catálogo y Motor de Precios Dinámico](./01-catalog-smart-pricing.md) -- Protección contra fuga de márgenes, contratos corporativos automatizados y tarifas dinámicas en productos, servicios y membresías.
+  - [Catálogo y Motor de Precios Dinámico](./catalog-pricing/11-catalog-smart-pricing.md) -- Protección contra fuga de márgenes, contratos corporativos automatizados y tarifas dinámicas en productos, servicios y membresías.
 - **Finanzas y Liquidaciones**
-  - [Finanzas y Conciliación Multicanal](./01-finance-settlement.md) -- Acelere el flujo de caja, elimine descuadres manuales y logre una contabilidad de partida doble lista para auditorías.
+  - [Finanzas y Conciliación Multicanal](./finance/12-finance-settlement.md) -- Acelere el flujo de caja, elimine descuadres manuales y logre una contabilidad de partida doble lista para auditorías.
 - **Gestión de Personal y HRMS**
-  - [Gestión de Personal y Cumplimiento de Entrenadores](./01-workforce-hrms.md) -- Verificación automática de titulaciones técnicas, eliminación de responsabilidades civiles y planificación fluida de turnos.
+  - [Gestión de Personal y Cumplimiento de Entrenadores](./hrms/13-workforce-hrms.md) -- Verificación automática de titulaciones técnicas, eliminación de responsabilidades civiles y planificación fluida de turnos.
 - **Cliente 360 y CRM**
-  - [Visión 360° del Cliente y Party-Kernel](./01-customer-360-party-kernel.md) -- Perfiles consolidados de deportistas, relaciones dinámicas familiares y de tutores, y deduplicación inteligente.
+  - [Visión 360° del Cliente y Party-Kernel](./party-kernel/14-customer-360-party-kernel.md) -- Perfiles consolidados de deportistas, relaciones dinámicas familiares y de tutores, y deduplicación inteligente.
 - **Organización Multisede**
-  - [Jerarquía Organizacional y Sedes](./01-multi-branch-organization.md) -- Defina entidades jurídicas, divisiones de negocio, delegaciones regionales, complejos deportivos y departamentos con aislamiento estricto.
+  - [Jerarquía Organizacional y Sedes](./organization-core/15-multi-branch-organization.md) -- Defina entidades jurídicas, divisiones de negocio, delegaciones regionales, complejos deportivos y departamentos con aislamiento estricto.
 - **Gestión de Activos Digitales**
-  - [Gestión de Archivos Digitales (DAM)](./01-digital-asset-management.md) -- Subida reanudable por fragmentos, almacenamiento en la nube, escaneo antivirus ClamAV y enlaces de descarga con firma temporal.
+  - [Gestión de Archivos Digitales (DAM)](./media/16-digital-asset-management.md) -- Subida reanudable por fragmentos, almacenamiento en la nube, escaneo antivirus ClamAV y enlaces de descarga con firma temporal.
 - **Comunicación Omnicanal**
-  - [Comunicación Omnicanal y Mensajería](./01-omnichannel-communication.md) -- Envío garantizado de SMS, correo electrónico, WhatsApp y notificaciones push con conmutación por error y plantillas bilingües.
+  - [Comunicación Omnicanal y Mensajería](./communication/17-omnichannel-communication.md) -- Envío garantizado de SMS, correo electrónico, WhatsApp y notificaciones push con conmutación por error y plantillas bilingües.
 - **Desarrolladores e Integraciones**
-  - [Ecosistema de Integraciones y API Gateway](./01-developer-integrations-ecosystem.md) -- Gestión segura de claves API con validación en tiempo constante SHA-256, limitación de peticiones distribuida en Redis y webhooks.
+  - [Ecosistema de Integraciones y API Gateway](./integrations/18-developer-integrations-ecosystem.md) -- Gestión segura de claves API con validación en tiempo constante SHA-256, limitación de peticiones distribuida en Redis y webhooks.
 - **Campos Personalizados**
-  - [Campos Personalizados y Datos a Medida](./01-custom-fields.md) -- Definición de campos configurables por inquilino en cualquier entidad registrada — sin alterar el esquema de base de datos ni tocar código.
+  - [Campos Personalizados y Datos a Medida](./custom-fields/19-custom-fields.md) -- Definición de campos configurables por inquilino en cualquier entidad registrada — sin alterar el esquema de base de datos ni tocar código.
 - **Gestión de Trabajo**
-  - [Gestión del Trabajo y Tareas](./01-work-management.md) -- Tableros Kanban integrados, planificación de sprints, control de tiempos de trabajo y seguimiento de objetivos.
+  - [Gestión del Trabajo y Tareas](./work-management/20-work-management.md) -- Tableros Kanban integrados, planificación de sprints, control de tiempos de trabajo y seguimiento de objetivos.
 - **Analítica y Flujo de Eventos**
-  - [Analítica de Ingresos e Inteligencia de Negocio](./01-analytics.md) -- Cuadros de mando financieros con métricas BI, análisis de cohortes, previsión de bajas y puntuación de salud de clientes.
+  - [Analítica de Ingresos e Inteligencia de Negocio](./analytics/21-analytics.md) -- Cuadros de mando financieros con métricas BI, análisis de cohortes, previsión de bajas y puntuación de salud de clientes.
+- **Estudio de Intercambio de Datos**
+  - [SCRIPE Data Exchange Studio](./data-exchange/22-data-exchange-studio.md) -- Incorpore organizaciones, contactos, embudos CRM y plantillas en minutos con normalización MENA, simulación Dry-Run sin riesgos y seguridad empresarial.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

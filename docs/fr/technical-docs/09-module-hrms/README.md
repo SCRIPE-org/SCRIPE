@@ -1,6 +1,6 @@
 # Ressources Humaines et HRMS
 
-- [Module HRMS](./01-hrms-overview.md) -- Human Resource Management System régissant les profils du personnel, l'emploi, les qualifications, les certifications, la disponibilité et les affectations.
+- [Module HRMS](./2.8-hrms-overview.md) -- Human Resource Management System régissant les profils du personnel, l'emploi, les qualifications, les certifications, la disponibilité et les affectations.
 - [Répertoire du personnel & cadres de compétences](./02-staff-directory.md) -- Profils d employés et d entraîneurs, matrices de compétences, vérifications d antécédents et affectations.
 - [Planification des vacations & matrices de disponibilité](./03-shift-scheduling.md) -- Grilles de roulement, prévention des heures supplémentaires, permutations et conformité légale.
 - [Suivi des certifications & conformité légale](./04-certifications-compliance.md) -- Cartes professionnelles, habilitations PSC1, validité du casier judiciaire et rappels d échéance.

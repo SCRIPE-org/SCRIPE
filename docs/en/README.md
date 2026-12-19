@@ -26,6 +26,7 @@
 - [Plugin System](./technical-docs/19-module-plugins/README.md)
 - [Marketplace](./technical-docs/20-module-marketplace/README.md)
 - [Recycle Bin](./technical-docs/21-module-recycle-bin/README.md)
+- [Data Exchange Studio](./technical-docs/21.5-module-data-transfer/README.md)
 - [Security](./technical-docs/22-security/README.md)
 - [Infrastructure](./technical-docs/23-infrastructure/README.md)
 - [Developer Tools & Studio](./technical-docs/24-dev-tools/README.md)
@@ -47,4 +48,4 @@
 - [Modules](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-09T06:57:14.276Z*
+*Generated: 2026-12-16T18:03:58.376Z*

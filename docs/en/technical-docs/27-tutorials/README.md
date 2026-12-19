@@ -1,21 +1,21 @@
 # Tutorials
 
 - **Foundational Guides**
-  - [Frontend Module Slices & MVVM](./01-add-module.md) -- Step-by-step master class on scaffolding, structuring, and integrating frontend sub-modules using Clean Architecture and MVVM patterns.
-  - [Backend Clean Architecture & CQRS](./02-add-backend-module.md) -- Comprehensive tutorial on building backend modules in .NET 10 with AstraFlow CQRS, EF Core multi-tenancy, and outbox event dispatching.
+  - [Frontend Module Slices & MVVM](./tut-foundations/01-add-module.md) -- Step-by-step master class on scaffolding, structuring, and integrating frontend sub-modules using Clean Architecture and MVVM patterns.
+  - [Backend Clean Architecture & CQRS](./tut-foundations/02-add-backend-module.md) -- Comprehensive tutorial on building backend modules in .NET 10 with AstraFlow CQRS, EF Core multi-tenancy, and outbox event dispatching.
 - **User Journey Scenarios**
-  - [Getting Started Journey](./01-user-journey-getting-started.md) -- End-to-end journey from initial repository clone to spinning up multi-tenant infrastructure and logging into SCRIPE Studio.
-  - [Venue Booking Journey](./02-user-journey-venue-booking.md) -- Comprehensive walkthrough of campus venue setup, real-time availability slot locking, and booking lifecycle workflows.
-  - [Pricing & Finance Journey](./03-user-journey-pricing-finance.md) -- Master class in configuring dynamic surge pricing matrices, payment gateway processing, and double-entry ledger bookkeeping.
-  - [Workforce CRM Journey](./04-user-journey-workforce-crm.md) -- In-depth guide covering employee onboarding, coach scheduling rosters, payroll calculation, and patron CRM relationship records.
-  - [Custom Fields & Plugins Journey](./05-user-journey-custom-fields-plugins.md) -- Comprehensive tutorial on extending platform entities with dynamic encrypted custom fields and registering sandbox plugins.
-  - [Compliance & Governance Journey](./06-user-journey-compliance-governance.md) -- Operational master class for data protection officers covering GDPR right-to-erasure, audit forensics, and SOC2 evidence logging.
+  - [Getting Started Journey](./tut-user-journeys/01-user-journey-getting-started.md) -- End-to-end journey from initial repository clone to spinning up multi-tenant infrastructure and logging into SCRIPE Studio.
+  - [Venue Booking Journey](./tut-user-journeys/02-user-journey-venue-booking.md) -- Comprehensive walkthrough of campus venue setup, real-time availability slot locking, and booking lifecycle workflows.
+  - [Pricing & Finance Journey](./tut-user-journeys/03-user-journey-pricing-finance.md) -- Master class in configuring dynamic surge pricing matrices, payment gateway processing, and double-entry ledger bookkeeping.
+  - [Workforce CRM Journey](./tut-user-journeys/04-user-journey-workforce-crm.md) -- In-depth guide covering employee onboarding, coach scheduling rosters, payroll calculation, and patron CRM relationship records.
+  - [Custom Fields & Plugins Journey](./tut-user-journeys/05-user-journey-custom-fields-plugins.md) -- Comprehensive tutorial on extending platform entities with dynamic encrypted custom fields and registering sandbox plugins.
+  - [Compliance & Governance Journey](./tut-user-journeys/06-user-journey-compliance-governance.md) -- Operational master class for data protection officers covering GDPR right-to-erasure, audit forensics, and SOC2 evidence logging.
 - **Developer Tools Master Class**
-  - [Master Class: End-to-End Module Generation](./01-master-module-generation.md) -- Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Vite + TanStack Router MVVM frontend in 15 minutes.
-  - [Master Class: Multi-DB Migrations & Envelope Encryption](./02-database-crypto-migrations.md) -- Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
-  - [Master Class: Visual Relational Modeling on Studio Canvas](./03-studio-schema-canvas.md) -- Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
-  - [Master Class: Universal 5-Stage Verification Gate](./04-quality-prepush-gate.md) -- Zero-defect engineering: Enforcing the ironclad verification battery spanning lint, format, backend compilation, frontend build, and 7-language parity.
-  - [Master Class: Cross-Module Contracts & AstraFlow Events](./05-cross-module-contracts.md) -- Autonomous microservice architecture: Decoupling modules with logical GUIDs, transactional outbox messages, and idempotent event consumers.
+  - [Master Class: End-to-End Module Generation](./tut-masterclass/01-master-module-generation.md) -- Step-by-step masterclass: Building a production-ready Invoicing module with CQRS handlers, multi-DB migrations, and Vite + TanStack Router MVVM frontend in 15 minutes.
+  - [Master Class: Multi-DB Migrations & Envelope Encryption](./tut-masterclass/02-database-crypto-migrations.md) -- Architectural guide: Managing multi-database migrations across PostgreSQL, SQL Server, and Oracle with field-level envelope encryption.
+  - [Master Class: Visual Relational Modeling on Studio Canvas](./tut-masterclass/03-studio-schema-canvas.md) -- Mastering complex schema design: Visualizing 1:1, 1:N, and N:N relations, 4-sided port routing, Crow's foot notation, and soft-delete indexes.
+  - [Master Class: Universal 5-Stage Verification Gate](./tut-masterclass/05-quality-prepush-gate.md) -- Zero-defect engineering: Enforcing the ironclad verification battery spanning lint, format, backend compilation, frontend build, and 7-language parity.
+  - [Master Class: Cross-Module Contracts & AstraFlow Events](./tut-masterclass/04-cross-module-contracts.md) -- Autonomous microservice architecture: Decoupling modules with logical GUIDs, transactional outbox messages, and idempotent event consumers.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

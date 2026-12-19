@@ -1,6 +1,6 @@
 # Customer 360 & Directory
 
-- [Party Kernel & Polymorphic Directory](./01-party-kernel-overview.md) -- The core business directory managing people, organizations, contact points, relationships, and data merge candidates.
+- [Party Kernel & Polymorphic Directory](./2.9-party-kernel-overview.md) -- The core business directory managing people, organizations, contact points, relationships, and data merge candidates.
 - [Polymorphic Party Model](./02-polymorphic-model.md) -- Person and Organization abstractions, unified address book, and contact point management.
 - [Party Relationship Graph](./03-relationship-graph.md) -- Hierarchical relationships, corporate B2B parent-child accounts, and family guardianships.
 - [Party Deduplication & Merge Engine](./04-deduplication-merge.md) -- Phonetic fuzzy matching, match confidence scoring, and safe merge execution.

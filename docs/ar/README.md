@@ -26,6 +26,7 @@
 - [نظام الملحقات](./technical-docs/19-module-plugins/README.md)
 - [المتجر والتطبيقات](./technical-docs/20-module-marketplace/README.md)
 - [سلة المحذوفات العالمية](./technical-docs/21-module-recycle-bin/README.md)
+- [استوديو تبادل البيانات](./technical-docs/21.5-module-data-transfer/README.md)
 - [الأمان](./technical-docs/22-security/README.md)
 - [البنية التحتية](./technical-docs/23-infrastructure/README.md)
 - [أدوات التطوير والاستوديو](./technical-docs/24-dev-tools/README.md)
@@ -47,4 +48,4 @@
 - [الوحدات](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-09T06:57:14.714Z*
+*Generated: 2026-12-16T18:03:58.416Z*

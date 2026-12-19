@@ -109,7 +109,7 @@ public static IServiceCollection AddRateLimitingConfiguration(
 | signup | Fixed Window | 3 requests | 1 hour | Self-service registration endpoints (prevent signup spam) |
 | phone-otp-send | Fixed Window | 3 requests | 15 minutes | SMS/OTP request endpoints (prevent SMS bombing) |
 | password-reset | Fixed Window | 5 requests | 15 minutes | Password reset/OTP validation endpoints |
-| passkey-auth | Fixed Window | 5 requests | 15 minutes | WebAuthn / passkey authentication attempts |
+| passkey-auth | Fixed Window | 12 requests | 15 minutes | WebAuthn / passkey & Sudo ceremony authentication attempts (PasskeyAuthLimit = 12; X-Scripe-Session-Relay-Client-Ip partitioned) |
 | qr-poll | Sliding Window | 60 requests | 1 minute | QR code authentication status polling endpoints |
 
 ## CORS Configuration
@@ -233,7 +233,7 @@ public class CsrfMiddleware
 
 ## Replay Attack Prevention
 
-Short-lived access tokens (15 minutes), single-use refresh tokens with rotation, and TOTP time-step validation prevent replay attacks across all authentication flows.
+Short-lived access tokens (30 minutes default via Jwt:ExpiryMinutes), JTI revocation denylists, single-use refresh tokens with rotation, and TOTP time-step validation prevent replay attacks across all authentication flows.
 
 <!-- ReplayProtectionMiddleware.cs -->
 ```csharp
@@ -311,7 +311,7 @@ public class ReplayProtectionMiddleware
 
 | Security Aspect | Value / Mechanism | Implementation details | Defense Objective |
 | --- | --- | --- | --- |
-| Access Token Lifetime | 15 minutes | Configured in Jwt:ExpiryMinutes. Short lifetime limits the window of opportunity for stolen tokens. | Mitigate token theft / session hijacking |
+| Access Token Lifetime | 30 minutes (default) | Configured in Jwt:ExpiryMinutes and SessionPolicyDto. Short lifetime limits the window of opportunity for stolen tokens. | Mitigate token theft / session hijacking |
 | Refresh Token Lifetime | 7 days | Configured in Jwt:RefreshExpiryDays. Single-use rotated refresh tokens mapped in database. | Maintain active sessions securely |
 | Refresh Token Hashing | SHA-256 One-Way Hash | Refresh tokens are hashed prior to database persistence. Plaintext tokens never stored. | Protect database secrets from breach leak |
 | PKCE Client Validation | S256 Challenge Method | OidcClientService generates random 32-byte code_verifier and SHA-256 code_challenge. | Prevent authorization code interception attacks |

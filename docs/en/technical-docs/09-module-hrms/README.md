@@ -1,6 +1,6 @@
 # Workforce & HRMS
 
-- [HRMS & Workforce Management](./01-hrms-overview.md) -- Human Resource Management System governing staff profiles, employment, qualifications, certifications, availability, and assignments.
+- [HRMS & Workforce Management](./2.8-hrms-overview.md) -- Human Resource Management System governing staff profiles, employment, qualifications, certifications, availability, and assignments.
 - [Staff Directory & Competency Frameworks](./02-staff-directory.md) -- Employee and coach profiles, skill matrices, background checks, and organizational assignments.
 - [Shift Scheduling & Availability Matrices](./03-shift-scheduling.md) -- Roster patterns, overtime prevention, shift swaps, and working hour compliance.
 - [Certifications & Compliance Tracking](./04-certifications-compliance.md) -- Coaching licenses, CPR/AED credentials, background check validity, and expiration warning systems.

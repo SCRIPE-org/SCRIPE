@@ -1,6 +1,6 @@
 # 组织架构核心
 
-- [Organization Core 模块](./01-organization-core-overview.md) -- 定义租户的物理和法律层级结构，包括业务单元、分部、场地和部门。
+- [Organization Core 模块](./2.95-organization-core-overview.md) -- 定义租户的物理和法律层级结构，包括业务单元、分部、场地和部门。
 - [多级组织架构树与实体拓扑](./02-hierarchy-tree.md) -- 企业法人实体、战略业务单元、区域分支机构及实体场馆中心。
 - [跨分支机构治理与权限委派](./03-cross-branch-governance.md) -- 集团集中管控、本地场馆自治决策及业务治理规则逐级继承。
 
