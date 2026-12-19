@@ -19,6 +19,15 @@ The frontend follow-up removes both direct container imports. Home now resolves 
 
 **Remaining exception** — `src/modules/shared/home/presentation/viewmodels/usePlatformCommandCenterViewModel.ts` still statically imports `usePlatformHealthViewModel` from `@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel`. Monitoring owns the platform authorization check, query cancellation, refresh interval and incident state. An asynchronous repository accessor cannot replace a synchronous React hook. Before extracting Home, expose a typed health capability through the shell and verify denied access, refresh, cancellation and selected-incident behavior without duplicating Monitoring policy.
 
+## Home follow-up review
+
+At `a7a4eec52`, the longer alias `@modules/admin/identity/di` in `useTenantOverviewViewModel.ts` also bypasses the owner. The original import count is historical. Review the Home change against both requirements below.
+
+- Resolve tenant operations through `getTenantRepository` in the existing bridge. Exercise permission denial and tenant changes with an in-flight request.
+- Import the health hook through the narrow `@modules/monitoring/home-health` entry. Keep the hook synchronous. Verify denied access, refresh cancellation and incident selection. Check that public login assets exclude Monitoring.
+
+A narrow entry still shares the React runtime. Disabling Monitoring independently requires an explicit unavailable state and a shell-level registration test.
+
 ## Before extracting a feature package
 
 1. Publish its typed entry point and remove consumer imports of private DI, DTOs and presentation paths. Check static and dynamic edges for cycles, including sibling modules and shell bridges.

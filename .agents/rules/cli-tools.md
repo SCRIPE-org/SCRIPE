@@ -7,7 +7,7 @@ description: "Universal SCRIPE CLI reference covering all 202 executable leaf co
 
 > **MANDATORY POLICY: CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
 > If an operation can be performed by `scripe <cmd>`, agents **MUST** execute the command rather than writing boilerplate files or configs manually.  
-> The CLI guarantees strict architectural compliance, namespace isolation, DI auto-wiring, and multi-DB schema safety.
+> Review generated imports, registrations and database destinations. Run the relevant architecture and behavior checks before delivery.
 
 ---
 
@@ -230,6 +230,10 @@ scripe build backend
 
 # 2. Verification of frontend compilation
 scripe build frontend
+# For CI, exit 2 on warnings after an otherwise successful build
+scripe build frontend --strict --json
+# Inspect an existing Vite log without rebuilding
+scripe build frontend --from-log vite-build.log --json
 
 # 3. Architectural Boundary Gate (must report 0 errors)
 scripe arch-check

@@ -288,7 +288,7 @@ Migration exclusion hacks are prohibited. Every module context includes outbox i
 ### Zero Cross-Module Physical Constraints
 - **NEVER** configure EF Core foreign keys (`.HasForeignKey`) across module boundaries.
 - Cross-module entity references must be stored as logical IDs (`Guid`).
-- Synchronous cross-module queries must use `Contracts` interfaces.
+- Use read-only interfaces in `Core.Application/Abstractions` and the shared ports in `Core.Application/DataExchange` or `Core.Application/Documents`. Keep implementations with the provider. Verify the actual provider in each host role, including fallback behavior.
 - Asynchronous updates must dispatch domain events via the Transactional Outbox.
 - Enforced automatically by `scripe arch-check` (`BE-008`: no `Application` -> `Infrastructure` dependencies, zero cross-module `ProjectReference`s, and acyclic `Modules.*` DAG; `BE-050`: no `IServiceProvider` service locator in Application `*Handler*.cs`; `BE-051`: no direct `Microsoft.EntityFrameworkCore*` `PackageReference` beyond the 4 tracked exceptions `CatalogPricing`, `CustomFields`, `Entitlements`, and `Finance`, and no `Microsoft.AspNetCore.App` `FrameworkReference` beyond `CRM` and `DataTransfer`) and by `ModularMonolithArchitectureTests` in `API.UnitTests`.
 

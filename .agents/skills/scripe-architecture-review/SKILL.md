@@ -25,7 +25,7 @@ SCRIPE is structured as a **Modular Monolith** uniting three operational pillars
 2. **Zero Cross-Module Physical Constraints:**
    - Cross-module EF navigation properties (`.HasOne()`, `.HasMany()`, `.HasForeignKey()`) are strictly prohibited.
    - Inter-module references must be logical IDs (`Guid`).
-   - Synchronous reads use `Contracts` interfaces; asynchronous updates use domain events via the Outbox pattern.
+   - Use read-only interfaces in `Core.Application/Abstractions` and the shared ports in `Core.Application/DataExchange` or `Core.Application/Documents`. Keep implementations with the provider. Verify the actual provider in each host role, including fallback behavior. Verify which outbox events leave the process and test replay after a worker restart.
 3. **Dual-Mode Enterprise Persistence:**
    - Single DB Mode: All modules connect to one physical database, but each module strictly operates under its own isolated schema (`venue.*`, `identity.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
    - Multi DB Mode: Modules can point to independent connection strings (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.

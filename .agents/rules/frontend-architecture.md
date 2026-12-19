@@ -288,4 +288,6 @@ export function useMyViewModel() {
 
 Keep one application shell. It owns routing, providers, identity, tenant changes and locale selection. Consumers depend on typed capabilities. Resolve the owner at the composition boundary. Avoid importing another feature's view models, repositories or DI implementation. Use type-only imports for contracts.
 
-Keep page components at TanStack split boundaries. Avoid a static barrel export of the same lazy view. Keep data and constants used before loading a view in dependency-light modules. Validate the generated route tree, permission manifest, deep links and EN/AR behavior. See the [frontend assessment](../../docs/adr/frontend-module-boundaries.md).
+For synchronous hooks, publish a narrow entry point in the owning feature. Keep authorization, refresh and cancellation there. For asynchronous operations use the registered bridge inside the query or action. Check relative paths, aliases and re-exports. A public entry point that imports a feature barrel can still pull an entire workspace into login.
+
+Keep page components at TanStack split boundaries. Check per-route `codeSplitGroupings` overrides against the Vite defaults. Compare the compiled login request graph and gzip totals before and after changing public exports. Avoid a static barrel export of the same lazy view. Keep data and constants used before loading a view in dependency-light modules. Validate the generated route tree, permission manifest, deep links and EN/AR behavior. See the [frontend assessment](../../docs/adr/frontend-module-boundaries.md).
