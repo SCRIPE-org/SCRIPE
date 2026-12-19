@@ -27,6 +27,15 @@ The API remains one compilation and composition boundary. `src/Host/API/API.cspr
 
 Short infrastructure paths in the table start at `src/Core/Core.Infrastructure/`. Finance and CRM paths start in the respective module infrastructure projects.
 
+## Checks for a reduced host
+
+- **CRM assignees.** `CRM.Infrastructure/DependencyInjection.cs:97–104` installs fallback readers. Both `FallbackCrmTenantUserLookupReader` and `FallbackCrmTenantTeamLookupReader` can return empty results. Resolve the readers used by `LookupCrmAssigneesQueryHandler` and look up known active users and teams in two tenants. Confirm Identity and OrganizationCore supply the real providers or install equivalent adapters. A successful startup can hide missing results.
+- **Licensed quotas.** Core registers `NoOpQuotaCounterService` in `Core.Infrastructure/DependencyInjection.cs:290`. Entitlements replaces it in `Entitlements.Infrastructure/DependencyInjection.cs:162`. Prove that a licensed CRM role rejects a second reservation under a positive limit of one, including concurrent requests. Verify release and replay with a real quota owner.
+- **Host data access.** `src/Host/API/Middleware/ApiKeyUsageMiddleware.cs:360,595,624` resolves `IntegrationsDbContext` in new scopes. Assign API key usage to a single owner and exercise its failure behavior before removing the local store. Compare runtime and migration destinations separately using the [database checklist](../../.agents/skills/scripe-database/references/multi-db-cheatsheet.md).
+- **Consumer recovery.** Interrupt `OutboxProcessor` after publication and before saving dispatch state. Redeliver to two replicas. Verify a single durable business effect per tenant and message. `src/Core/Core.Infrastructure/Events/IntegrationEventConsumer.cs` forwards notifications locally. Inspect each consequential handler for an atomic receipt.
+
+These are proposed tests based on the source revision above. No reduced production role or customer data was used.
+
 ## Regression gates
 
 Run `ModuleRegistrationSplitHostTests`, `RuntimeArchitectureTests`, `OutboxProcessorConcurrencyTests` and `EntityDeletedEventHandlerTests` first. The RabbitMQ check in `tests/API.IntegrationTests/Runtime/RuntimeArchitectureTests.cs:344` inspects source. Record actual cross-host delivery, duplicate handling, lock recovery and database destination evidence separately. Keep the current single-host deployment available for rollback until the outstanding messages can be reconciled without duplicate writes.

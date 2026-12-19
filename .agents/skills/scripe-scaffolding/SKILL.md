@@ -78,4 +78,4 @@ The following operations are classified as **`DESTRUCTIVE`**:
 
 ## Frontend generation checks
 
-Dry-run a static path and a quoted parameter path such as `scripe new-page 'invoices/$id' --dry-run`. Inspect the generated route destination, page split, provider imports, permission metadata and locale ownership. The shell should register capabilities explicitly. Avoid cross-feature private imports and large dependencies in eager route definitions.
+Dry-run a static path and a quoted parameter path such as `scripe new-page 'invoices/$id' --dry-run`. Inspect the generated route destination, page split, provider imports, permission metadata and locale ownership. The shell should register capabilities explicitly. Avoid cross-feature private imports and large dependencies in eager route definitions. Check that route-level split groups still include the component. Run `scripe arch-check --target frontend --rules FE-022` and `scripe build frontend --strict --json`. Compare login assets with the existing benchmark when the shell changes.

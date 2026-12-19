@@ -29,9 +29,8 @@ All modules point to one physical database (`Database:ConnectionString`).
 - Cross-module foreign key constraints are prohibited. Use logical `Guid` IDs.
 - Outbox and Inbox tables are per-module (`identity.outbox_messages`, `venue.outbox_messages`).
 
-### Multi Database Mode (Distributed Microservices)
-Each module points to its own physical database via `Database:Modules:{Name}:ConnectionString`.
-Zero code changes are required to transition between Single and Multi mode.
+### Multi Database Mode
+A modular monolith may use multiple stores. In Multi mode, a missing module runtime connection falls back to the shared database. Migration lookup tries module migration, module runtime, shared migration and shared runtime settings in that order. Before applying changes, verify the resolved server, database and schema against the intended owner for both connections. Credentials may differ. Never log connection strings. Check schema collisions using the provider’s identifier rules. See [extraction checks](../../../../docs/adr/module-extraction-readiness.md).
 
 ---
 
