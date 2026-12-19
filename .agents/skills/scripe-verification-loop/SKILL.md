@@ -38,7 +38,7 @@ pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend typecheck
 pnpm --dir SCRIPE-Frontend lint
 ```
-- **Pass Criteria:** Vitest verifies committed route parity. Vite generates `src/routeTree.gen.ts` and `dist/` and the Node host compiles to `build-server/host.mjs`.
+- **Pass Criteria:** Run `pnpm routes:generate` in `SCRIPE-Frontend` and verify `git check-ignore src/routeTree.gen.ts` matches. `pnpm typecheck` and `pnpm test` regenerate the tree. Vitest checks route parity. Vite regenerates it on dev and build. Verify `dist/` and `build-server/host.mjs` after building.
 - **Check for:** Broken `@core/ui/*` imports, DTO leaks in presentation layer, missing sub-module barrel exports.
 
 ### Stage 3: Database Migration Status
