@@ -48,6 +48,18 @@ cd SCRIPE
 
 ### 2. Restore Dependencies & Verify Toolchain
 
+For existing checkouts, commit or stash your work in both the root and any edited submodules first. Update the root before checking out its pinned revisions. If the pull cannot fast-forward, reconcile your branch with `development` before continuing.
+
+```bash
+git switch development
+git pull --ff-only origin development
+git submodule sync --recursive
+git submodule update --init --recursive
+git submodule status --recursive
+```
+
+Submodules normally open at a detached commit. Create a feature branch in the relevant repository before editing. Run the operations app from `SCRIPE-Frontend` on port 3000. Retire any local comparison server on 3001 after saving its work.
+
 ```bash
 scripe restore
 scripe doctor --full
@@ -80,10 +92,14 @@ Routes compose feature views and shared components from `src/shell/`. Keep works
 pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend typecheck
 pnpm --dir SCRIPE-Frontend exec vitest run
+pnpm --dir SCRIPE-Frontend test:relay
+pnpm --dir SCRIPE-Frontend test:host
 pnpm --dir SCRIPE-Frontend start
 ```
 
 Stop the development server before starting the production host on the same port. Deploy the generated `dist/` and `build-server/` directories together. The Node host serves request-specific documents and session handlers. See the [frontend runbook](./SCRIPE-Frontend/README.md) for public build settings, server secrets and reverse proxy configuration. The documentation portal continues to use Next.js on 3002.
+
+The relay and host checks exercise the built application with fixtures. For a live check, use the [migration audit](./SCRIPE-Frontend/docs/migration-audit.md) and a disposable tenant. Verify sign-in, refresh, sign-out and protected deep links in English and Arabic. Confirm CRM saves by reading the record back before any retry. Use Stripe test mode only and check the dashboard without initiating a payment.
 
 ## Platform Architecture
 
