@@ -55,7 +55,7 @@ graph TD
 
 ## JWT Token Lifecycle
 
-Access tokens are short-lived (15 minutes) JWT tokens signed with HMAC-SHA256. When an access token expires, the client uses the refresh token to obtain a new token pair. Refresh tokens are single-use and rotated on every use.
+Access tokens default to 30 minutes (Jwt:ExpiryMinutes / SessionPolicyDto) signed with HMAC-SHA256 and carry jti + scripe_iat_ms for monotonic revocation checks (revokedAt + 5ms). Refresh tokens rotate once inside HttpOnly cookies ({CookiePrefix}_refresh_token) under AbsoluteExpiresAt bounds (24h, >=30d StaySignedIn, 8h impersonation).
 
 **JWT Token Lifecycle**
 
@@ -89,84 +89,87 @@ graph LR
 
 ### JWT Token Structure
 
-<!-- Access Token Payload (decoded) -->
+<!-- Access Token Payload (JwtService.cs — Decoded) -->
 ```json
 {
-  "sub": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "email": "admin@example.com",
-  "given_name": "John",
-  "family_name": "Doe",
-  "role": "SuperAdmin",
-  "permissions": [
-    "admins.view", "admins.create", "admins.update",
-    "users.view", "users.create", "roles.manage"
-  ],
-  "tenant_id": "f8e7d6c5-b4a3-2190-fedc-ba0987654321",
-  "is_admin": "true",
-  "impersonator_id": null,
-  "iat": 1708444800,
-  "exp": 1708445700,
-  "iss": "scripe-api",
-  "aud": "scripe-client"
+  "jti": "c9f1a4d2b8e74f0192b3a4c5d6e7f809",
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "admin",
+  "admin": "true",
+  "tenantId": "f8e7d6c5-b4a3-2190-fedc-ba0987654321",
+  "hierarchy_path": "/f8e7d6c5-b4a3-2190-fedc-ba0987654321/",
+  "mcp": "false",
+  "mfa_enroll": "false",
+  "imp": null,
+  "iat": 1795435200,
+  "scripe_iat_ms": 1795435200412,
+  "exp": 1795437000,
+  "iss": "SCRIPE",
+  "aud": "SCRIPE"
 }
 ```
 
 | Claim | Purpose | Set By |
 | --- | --- | --- |
-| sub | User/Admin unique ID (Guid) | JwtService |
-| email | Email address | JwtService |
-| role | Primary role name | JwtService |
-| permissions | Array of permission slugs | JwtService (from role) |
-| tenant_id | Owning tenant ID | JwtService |
-| is_admin | Admin vs User discriminator | JwtService |
-| impersonator_id | Original admin ID during impersonation | ImpersonateCommand |
-| exp | Expiration (15 min default) | JwtService |
+| jti | Unique token ID (Guid "N") for CSRF binding & Redis revocation denylist | JwtService |
+| nameidentifier (sub) | Principal ID (AdminId or UserId Guid) | JwtService |
+| name | Username | JwtService |
+| admin | "true" for Admin, "false" for End User | JwtService |
+| tenantId / hierarchy_path | Owning tenant context and materialized hierarchy | JwtService |
+| mcp / mfa_enroll | Triggers MustChangePasswordMiddleware then RequireMfaEnrollmentMiddleware | JwtService |
+| imp | Original impersonator AdminId checked fail-closed against revocation cache | ImpersonateCommand |
+| scripe_iat_ms / exp | Millisecond issuance cutoff (revokedAt + 5ms) and 30m default expiry (Jwt:ExpiryMinutes) | JwtService |
 
-## BCrypt Password Hashing
+## $s2$ SHA-256 Pre-Hash + BCrypt Password Hashing
 
-Passwords are hashed using BCrypt with a configurable work factor (default: 12). BCrypt is intentionally slow to resist brute-force attacks — each hash takes ~250ms, making mass password cracking impractical.
+Passwords are hashed with a versioned SHA-256 Base64 pre-hash ($s2$ prefix) followed by BCrypt (work factor 12), eliminating 72-byte and NUL truncation while retaining backward compatibility with legacy $2a$/$2b$/$2y$ hashes. Password mutations also enforce PasswordHistory (default 5 previous hashes) and an 8,616-entry breached password denylist.
 
-<!-- Password Hashing Implementation -->
+<!-- Identity.Infrastructure/Services/PasswordHasher.cs -->
 ```csharp
-// Hash password with BCrypt (work factor = 12)
-// ~250ms per hash — intentionally slow to resist brute force
-var hashedPassword = BCrypt.Net.BCrypt.HashPassword(
-    plainPassword,
-    workFactor: 12  // 2^12 = 4,096 iterations
-);
+// Versioned SHA-256 Base64 pre-hash ($s2$) + BCrypt (work factor 12)
+// Eliminates silent 72-byte / NUL-byte BCrypt truncation while retaining $2a$/$2b$/$2y$ verify compatibility
+private const int WorkFactor = 12;
+private const string PreHashPrefix = "$s2$";
 
-// Verify password during login
-var isValid = BCrypt.Net.BCrypt.Verify(plainPassword, storedHash);
-// Returns true/false — constant-time comparison prevents timing attacks
+public string Hash(string password)
+{
+    var digest = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
+    return string.Concat(PreHashPrefix, BCrypt.Net.BCrypt.HashPassword(digest, WorkFactor));
+}
+
+public bool Verify(string password, string hash) =>
+    hash.StartsWith(PreHashPrefix, StringComparison.Ordinal)
+        ? BCrypt.Net.BCrypt.Verify(PreHash(password), hash[PreHashPrefix.Length..])
+        : BCrypt.Net.BCrypt.Verify(password, hash);
 ```
 
-| Work Factor | Iterations | Time per Hash | Use Case |
-| --- | --- | --- | --- |
-| 10 | 1,024 | ~65ms | Development/testing |
-| 11 | 2,048 | ~130ms | Low-security applications |
-| 12 (default) | 4,096 | ~250ms | Production (SCRIPE default) |
-| 13 | 8,192 | ~500ms | High-security environments |
-| 14 | 16,384 | ~1s | Maximum security (very slow) |
+| Control | Default / Scope | Enforcement Point |
+| --- | --- | --- |
+| Hash Scheme | $s2$ SHA-256 Base64 pre-hash + BCrypt wf 12 | PasswordHasher.cs (all password writes) |
+| Password History | 5 previous hashes (configurable 0–24) | PasswordHistory table via IPermission/IPasswordMutationService |
+| Breached Denylist | 8,616 NFKC-normalized entries + repeated-char check | BreachedPasswordChecker.cs (CheckBreachedPasswords = true) |
+| Context Identifiers | Rejects email local-part, username, name, tenant code, 'scripe' | BreachedPasswordChecker.ContainsContextIdentifier |
+| Complexity Bounds | 8–128 chars, Upper=true, Digit=true, Lower/Special configurable | ITenantPasswordValidator + PasswordValidationService |
 
 ## Account Lockout
 
-After 5 consecutive failed login attempts, the account is locked for 5 minutes. The counter resets on successful login. Admins can manually unlock accounts via the admin panel.
+After 5 consecutive failed login or 2FA attempts (TenantSettings.LoginLockoutThreshold, bounded by Identity.Login.MaxAttempts), the account is locked for 15 minutes (TenantSettings.LoginLockoutMinutes). The counter resets on successful verification, and admins can manually unlock accounts.
 
 **Account Lockout Flow**
 
 ```mermaid
 graph TD
-    attempt(["Login Attempt"])
-    check(["Check Lockout Status"])
+    attempt(["Login / 2FA Attempt"])
+    check(["Check LockoutEnd > UtcNow"])
     locked["Account Locked"]
-    %% locked: Return 423 Locked
-    verify{{"Verify Password"}}
-    fail["Wrong Password"]
-    %% fail: Increment FailedCount
-    threshold{{"FailedCount >= 5?"}}
-    lock["Lock Account (5 min)"]
-    success(["Login Success"])
-    %% success: Reset FailedCount
+    %% locked: Return AUTH_ACCOUNT_LOCKED (423)
+    verify{{"Verify Credential ($s2$ / TOTP)"}}
+    fail["Invalid Credential"]
+    %% fail: Increment FailedLoginAttempts
+    threshold{{"Attempts >= Effective MaxAttempts (default 5)?"}}
+    lock["Lock Account (default 15 min)"]
+    success(["Verification Success"])
+    %% success: ResetFailedAttempts()
     attempt --> check
     check -->|"is locked"| locked
     check -->|"not locked"| verify
@@ -177,17 +180,17 @@ graph TD
     threshold -.->|"no"| attempt
 ```
 
-| Setting | Default Value | Configurable |
+| Setting | Default Value | Resolution Source |
 | --- | --- | --- |
-| Max Failed Attempts | 5 | Yes (appsettings) |
-| Lockout Duration | 5 minutes | Yes (appsettings) |
+| LoginLockoutThreshold | 5 failed attempts | TenantSettings / Security:MaxFailedAttempts clamped by Identity.Login.MaxAttempts |
+| LoginLockoutMinutes | 15 minutes | TenantSettings / Security:LockoutMinutes via ISecurityPolicyService |
 | Lockout on First Failure | No | — |
 | Reset Counter on Success | Yes (automatic) | — |
-| Admin Can Unlock | Yes (POST /admins/{id}/unlock) | — |
+| Admin Can Unlock | Yes (POST /api/v1/admins/{id}/unlock) | — |
 
 ## Two-Factor Authentication (TOTP)
 
-SCRIPE supports TOTP-based 2FA compatible with Google Authenticator, Authy, and Microsoft Authenticator. When enabled, users must enter a 6-digit time-based code after password verification.
+SCRIPE supports TOTP-based 2FA compatible with Google Authenticator, Authy, and Microsoft Authenticator. When enabled, login returns a single-use twoFactorPendingToken instead of JWTs until verified; accounts with TenantSettings.Require2FA = true receive mfa_enroll=true and must enroll before general access.
 
 **2FA Setup & Verification Flow**
 
@@ -308,66 +311,28 @@ public record ExternalUserInfo(
 );
 ```
 
-## OTP System (One-Time Passwords)
+## OTP System & Recovery Credentials
 
-OTP codes are used for email verification, phone verification, and password reset flows. Codes are 6-digit, cryptographically random, stored as BCrypt hashes, and expire after 15 minutes with a maximum of 3 verification attempts.
+OTP codes are 6-digit cryptographically random challenges stored as keyed HMAC-SHA256 verifiers via Verification:VerifierKey (never BCrypt or plaintext), defaulting to 10-minute expiry (30-minute Production password reset) and 5 verification attempts. Multi-workspace admin password recovery issues single-use SHA-256 PasswordResetToken records without consuming the OTP until step 3 validates complexity and history.
 
-| OTP Purpose | Delivery | Length | Expiry | Max Attempts |
+| Credential / Flow | Crypto / Storage | Length | Expiry | Max Attempts |
 | --- | --- | --- | --- | --- |
-| Email Verification | Email | 6 digits | 15 minutes | 3 |
-| Phone Verification | SMS | 6 digits | 10 minutes | 3 |
-| Password Reset | Email | 6 digits | 15 minutes | 3 |
-| Rate Limit | Per IP | — | 60 seconds cooldown | 5 per hour |
+| Email & Phone OTP | HMAC-SHA256 verifier (Verification:VerifierKey) | 6 digits | 10 min (Verification:ExpirationMinutes) | 5 |
+| Password Reset OTP | HMAC-SHA256 verifier + otp-scope token | 6 digits | 10 min (30 min Production) | 5 |
+| Magic Link / Reset Grant | PasswordResetToken SHA-256 hex digest | 256-bit random | 10 min (30 min Production) | 5 (single-use) |
+| Endpoint Throttle | Fixed Window password-reset limiter | — | 15 min window | 5 req / 15 min / IP |
 
-<!-- OtpService — Code Generation & Verification -->
-<!-- highlight lines: 10, 15, 16, 17, 30, 31 -->
+<!-- OtpService & PasswordResetToken — Verifier & Atomic Consume -->
 ```csharp
-public class OtpService : IOtpService
-{
-    public async Task<string> GenerateAsync(
-        string userId, OtpPurpose purpose, CancellationToken ct)
-    {
-        // 1. Invalidate any existing OTP for this user+purpose
-        await _repository.InvalidateExistingAsync(userId, purpose, ct);
-
-        // 2. Generate cryptographically random 6-digit code
-        var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
-
-        // 3. Store hashed code (never store plaintext)
-        var otpCode = new OtpCode
-        {
-            UserId = userId,
-            Purpose = purpose,
-            CodeHash = BCrypt.Net.BCrypt.HashPassword(code),
-            ExpiresAt = DateTime.UtcNow.AddMinutes(15),
-            RemainingAttempts = 3
-        };
-
-        await _repository.AddAsync(otpCode, ct);
-        return code; // Return plaintext to send via email/SMS
-    }
-
-    public async Task<bool> VerifyAsync(
-        string userId, string code, OtpPurpose purpose, CancellationToken ct)
-    {
-        var otp = await _repository.GetLatestAsync(userId, purpose, ct);
-        if (otp is null || otp.ExpiresAt < DateTime.UtcNow) return false;
-        if (otp.RemainingAttempts <= 0) return false;
-
-        var isValid = BCrypt.Net.BCrypt.Verify(code, otp.CodeHash);
-        if (!isValid)
-        {
-            otp.RemainingAttempts--;
-            await _repository.SaveChangesAsync(ct);
-            return false;
-        }
-
-        // Mark as used
-        otp.UsedAt = DateTime.UtcNow;
-        await _repository.SaveChangesAsync(ct);
-        return true;
-    }
-}
+// OTPs are NEVER stored or hashed with BCrypt or plaintext.
+// OtpService binds each 6-digit code with HMAC-SHA256(Verification:VerifierKey):
+//   • Normalized email (.Trim().ToLowerInvariant()) across generate/peek/consume
+//   • Lookback window clamped safely against VerificationSettings.ResendWindowMinutes
+//   • Step 2 (AdminVerifyResetOtp) peeks OTP without consuming it and mints a
+//     single-use PasswordResetToken (Purpose = "reset-grant", MaxVerificationAttempts = 5)
+//   • Step 3 (AdminResetPasswordWithOtp) validates TenantPasswordValidator + Breached + History
+//     FIRST so HTTP 422 never burns the OTP, then atomically consumes grant + OtpCode
+//     and revokes all active RefreshTokens inside one ExecuteInTransactionAsync unit of work.
 ```
 
 ## Admin Impersonation
@@ -379,14 +344,15 @@ SuperAdmins can impersonate other admins to troubleshoot issues. An impersonatio
 ```mermaid
 graph LR
     super(["SuperAdmin"])
-    impersonate{{"POST /admins/{id}/impersonate"}}
-    check["Security Checks"]
-    %% check: Can't impersonate protected/superior admins
+    impersonate{{"POST /auth/admin/impersonate/{id}"}}
+    check["Security, Sudo & Lockout"]
+    %% check: Sudo HMAC (15m) + TwoFactorAttemptLockHelper; cannot target superior/protected admins
     token(["Issue Impersonation Token"])
-    %% token: Claims of target + impersonator_id claim
+    %% token: Target claims + imp claim; non-extendable 8h ceiling
     act(["Act as Target Admin"])
-    stop(["POST /admins/stop-impersonation"])
-    restore(["Restore Original Token"])
+    stop(["POST /auth/admin/stop-impersonation"])
+    restore(["Revocation Check & Restore"])
+    %% restore: Fail-closed check on original & target accounts before reissue
     super --> impersonate
     impersonate --> check
     check -->|"allowed"| token
@@ -400,17 +366,23 @@ graph LR
 
 ## Session Management
 
-SCRIPE uses a stateless JWT-based session model. Access tokens are held in client memory (never localStorage), refresh tokens are stored as HttpOnly secure cookies or in the database, and 2FA session tokens are temporary in-memory tokens valid for 5 minutes.
+SCRIPE uses a stateless JWT-based session model paired with database-backed single-use rotating refresh tokens. Access tokens live strictly in client memory (never localStorage), refresh tokens ride in HttpOnly Secure SameSite=Lax cookies ({CookiePrefix}_refresh_token on platform/workspace origins or __Host-scripe_refresh_token via the custom-domain micro-relay), 2FA pending tickets expire in 5 minutes, and RevokeAllSessions revokes sibling sessions' JTIs (BlacklistSessionJtisAsync) while preserving the caller's current active session.
 
-| Token | Storage | Lifetime | Rotation |
+| Token / Control | Storage / Mechanism | Lifetime / Bounds | Rotation / Revocation |
 | --- | --- | --- | --- |
-| Access Token | Client memory (not localStorage) | 15 minutes | On refresh |
-| Refresh Token | HttpOnly secure cookie or DB | 7 days | Single-use (rotate on use) |
-| 2FA Session Token | Temporary in-memory | 5 minutes | One-time use |
-| Impersonation Token | Client (replaces access) | Same as access | On stop-impersonation |
+| Access Token (JWT) | Client memory only (useAppStore) | 30 minutes default (Jwt:ExpiryMinutes / SessionPolicyDto) | On refresh; fail-closed against JTI denylist + scripe_iat_ms (revokedAt + 5ms) |
+| Refresh Token | HttpOnly SameSite=Lax cookie ({CookiePrefix}_refresh_token or __Host-scripe_refresh_token via BFF relay) + SHA-256 DB hash | Rolling (SessionTimeoutMinutes / 7d) capped by AbsoluteExpiresAt (24h standard, >=30d StaySignedIn) | Single-use atomic rotation; RevokeAllSessions blacklists sibling JTIs while preserving caller's current session |
+| 2FA Pending Token | Encrypted single-use ticket + TwoFactorAttemptLockHelper | 5 minutes | One-time redemption via Verify2FACommand / VerifyUser2FACommand |
+| Impersonation Session | Access JWT (imp claim) + HttpOnly refresh cookie | 8 hours hard non-extendable cap | Cleared on /stop-impersonation; revoked automatically if target or impersonator is revoked |
+| Sudo Step-Up Ticket | X-Sudo-Token / scripe_sudo_token HMAC + Distributed Lock (ISovereignSudoProtectedCommand) | 15 minutes (900s) | Bound to (AdminId, SessionIdHash, Method); FE <SudoVerificationModal /> expands 403 retry across SudoRevokedOrExpired / SudoPolicyDowngradeRefused / SudoTokenInvalid |
+| Split Logout & OIDC Session | logoutScope ('app' default | 'central') in AuthLogoutScopeHelper + CookieAuthMiddleware.Relay | Preserved during silent /refresh, /sso/handoff & 'app' logout | Only explicit logoutScope: 'central' clears scr.oidc.session across auth.scripe.org |
 
 > [!TIP]
-> For maximum security, configure refresh tokens to be sent as HttpOnly, Secure, SameSite=Strict cookies. This prevents XSS attacks from accessing refresh tokens via JavaScript.
+> Workspace and custom-domain browser sessions use SameSite=Lax HttpOnly Secure refresh cookies (__Host-scripe_refresh_token on custom domains via HMAC micro-relay) so top-level cross-origin SSO redirects work cleanly while cross-site subrequests remain blocked.
+
+### Dual-RP WebAuthn & Sudo Step-Up Governance
+
+Under Central Federation (Authentication:CentralFederation), native admin login and WebAuthn passkeys remain locked on admin.scripe.org and *.admin.scripe.org (EnableCentralNativeAndPasskeyMigration = false) with WebAuthn:UserVerification = 'required', PasskeyAuthLimit = 12 (15m window), and 0-error --idempotent schema parity across PostgreSQL 18, SQL Server 2025, and live Oracle 21c XE (IDENTITY schema). AdminPasskey.RpId (varchar(253)) and WebAuthnChallenge.RpId enforce AllowedRpIds validation in Fido2PasskeyService, while privileged mutations decorated with ISovereignSudoProtectedCommand enforce 15-minute HMAC X-Sudo-Token verification with automatic frontend <SudoVerificationModal /> challenge-and-replay across Identity.SudoRequired, Identity.SudoRevokedOrExpired, Identity.SudoPolicyDowngradeRefused, and Identity.SudoTokenInvalid.
 
 ## SSO Tenant Suspension Gate
 

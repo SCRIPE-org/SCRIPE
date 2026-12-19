@@ -668,7 +668,7 @@ public class OutboxCleanupJob : RecurringJobBase
 
 ## Notification Publishing Strategy & Concurrency Safety
 
-In-process domain events interact with scoped EF Core DbContext instances. Because DbContext is not thread-safe, concurrent notification dispatch (such as Task.WhenAll) triggers fatal concurrency exceptions. AstraFlow 2.2.0 enforces NotificationPublishStrategy.Sequential to guarantee thread-safe database operations within the request scope.
+In-process domain events interact with scoped EF Core DbContext instances. Because DbContext is not thread-safe, concurrent notification dispatch (such as Task.WhenAll) triggers fatal concurrency exceptions. AstraFlow enforces NotificationPublishStrategy.Sequential to guarantee thread-safe database operations within the request scope.
 
 <!-- Core.Application/DependencyInjection.cs — Sequential Notification Dispatch -->
 ```csharp

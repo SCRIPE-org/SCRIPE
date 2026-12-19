@@ -143,7 +143,7 @@ Provision tenant organizations, assign commercial tiers, configure custom subdom
 
 Model business units, regional branches, departments, cost centers, and teams in the Organization Core.
 
-<!-- Organization Core Topology (POST /api/v1/organization-core/topology) -->
+<!-- Organization Core Topology (/api/v1/legal-entities, /api/v1/business-units, /api/v1/branches, /api/v1/departments, /api/v1/teams) -->
 ```json
 {
   "organization": {

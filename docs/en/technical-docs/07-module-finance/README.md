@@ -1,6 +1,6 @@
 # Finance & Settlement
 
-- [Finance & Payment Settlement](./01-finance-overview.md) -- Double-entry allocation cycle, customer invoicing, payment recording, credit notes, refunds, and multi-POS reconciliation.
+- [Finance & Payment Settlement](./2.3-finance-overview.md) -- Double-entry allocation cycle, customer invoicing, payment recording, credit notes, refunds, and multi-POS reconciliation.
 - [Double-Entry Ledger & Chart of Accounts](./02-double-entry-ledger.md) -- Immutable accounting journal, balanced debit/credit invariants, and multi-tenant ledger entries.
 - [Customer Invoices & Payment Tracking](./03-invoices-payments.md) -- Automated VAT/tax calculations, PDF invoice generation, payment allocations, and credit memos.
 - [Multi-Party Settlements & Split Payouts](./04-multi-party-settlements.md) -- Marketplace split revenue, coach commissions, facility operator payouts, and automated transfers.

@@ -26,6 +26,7 @@
 - [Sistema de Plugins](./technical-docs/19-module-plugins/README.md)
 - [Mercado y Apps](./technical-docs/20-module-marketplace/README.md)
 - [Papelera del Ecosistema](./technical-docs/21-module-recycle-bin/README.md)
+- [Estudio de Intercambio de Datos](./technical-docs/21.5-module-data-transfer/README.md)
 - [Seguridad](./technical-docs/22-security/README.md)
 - [Infraestructura](./technical-docs/23-infrastructure/README.md)
 - [Herramientas de Desarrollador y Studio](./technical-docs/24-dev-tools/README.md)
@@ -47,4 +48,4 @@
 - [Módulos](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-09T06:57:15.533Z*
+*Generated: 2026-12-16T18:03:58.567Z*

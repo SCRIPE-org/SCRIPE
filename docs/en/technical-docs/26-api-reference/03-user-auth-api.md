@@ -35,26 +35,17 @@ The User Authentication API handles self-service authentication for end-users. U
 
 #### Registration Response (201)
 
-<!-- Registration Success — Response -->
+<!-- Registration Success — Response (TokenResponse) -->
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4...",
-  "expiresIn": 3600,
-  "tokenType": "Bearer",
-  "requiresTwoFactor": false,
-  "user": {
-    "id": "user-uuid-12345",
-    "email": "alice@example.com",
-    "username": "alicejohnson",
-    "firstName": null,
-    "lastName": null,
-    "role": "User",
-    "tenantId": "f8e7d6c5-b4a3-2190-fedc-ba0987654321",
-    "tenantCode": "ACME",
-    "emailVerified": false,
-    "phoneVerified": false
-  }
+  "refreshToken": "", // Set as HttpOnly cookie by CookieAuthMiddleware for web clients
+  "expiresAt": "2026-11-23T12:30:00Z",
+  "requires2FA": false,
+  "staySignedIn": false,
+  "mustChangePassword": false,
+  "requireMfaEnrollment": false,
+  "defaultRedirectPath": "/"
 }
 ```
 
@@ -88,23 +79,17 @@ The User Authentication API handles self-service authentication for end-users. U
 
 #### Success Response (200)
 
-<!-- Login Success — Response -->
+<!-- Login Success — Response (TokenResponse) -->
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4...",
-  "expiresIn": 3600,
-  "tokenType": "Bearer",
-  "requiresTwoFactor": false,
-  "user": {
-    "id": "user-uuid-12345",
-    "email": "alice@example.com",
-    "username": "alicejohnson",
-    "role": "User",
-    "tenantId": "f8e7d6c5-b4a3-2190-fedc-ba0987654321",
-    "emailVerified": true,
-    "phoneVerified": false
-  }
+  "refreshToken": "", // Stored in HttpOnly cookie ({CookiePrefix}_refresh_token)
+  "expiresAt": "2026-11-23T12:30:00Z", // Default 30m via Jwt:ExpiryMinutes / SessionPolicy
+  "requires2FA": false,
+  "staySignedIn": false,
+  "mustChangePassword": false,
+  "requireMfaEnrollment": false,
+  "defaultRedirectPath": "/"
 }
 ```
 
@@ -204,8 +189,11 @@ The User Authentication API handles self-service authentication for end-users. U
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
+| `GET` | `/api/v1/auth/user/password-policy` | Retrieve anonymous tenant-aware password complexity requirements for registration/reset. | None ([AllowAnonymous]) | -- |
 | `POST` | `/api/v1/auth/user/refresh` | Exchange a valid refresh token for a new token pair. Single-use rotation. | None (uses refresh token) | -- |
-| `POST` | `/api/v1/auth/user/logout` | Revoke all refresh tokens and end the session. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/user/logout` | [AllowAnonymous] Revoke the current refresh token and evict session cookies; supports logoutScope ('app' preserves scr.oidc.session, 'central' clears it) returning 204 No Content. | None ([AllowAnonymous], revokes token & cookies) | -- |
+| `POST` | `/api/v1/auth/user/change-password` | Change user password and return rotated 200 OK TokenResponse. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/user/force-change-password` | Complete mandatory password rotation (mcp=true) for end users and reissue TokenResponse. | Bearer Token | -- |
 
 ## User Two-Factor Authentication
 
@@ -213,8 +201,8 @@ The User Authentication API handles self-service authentication for end-users. U
 |--------|----------|-------------|------|------------|
 | `POST` | `/api/v1/auth/user/2fa/enable` | Generate TOTP secret and QR code for authenticator app setup. | Bearer Token | -- |
 | `POST` | `/api/v1/auth/user/2fa/confirm` | Confirm 2FA by verifying the first TOTP code. Returns 10 backup codes. | Bearer Token | -- |
-| `POST` | `/api/v1/auth/user/2fa/verify` | Complete login by verifying the TOTP code with the 2FA session token. | None | -- |
-| `POST` | `/api/v1/auth/user/2fa/disable` | Disable 2FA for the current user. Requires valid bearer token. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/user/2fa/verify` | Complete login via password + code or single-use twoFactorPendingToken. | None | -- |
+| `POST` | `/api/v1/auth/user/2fa/disable` | Disable 2FA with current password + twoFactorCode (blocked if Require2FA without passkey fallback). | Bearer Token | -- |
 
 #### Enable 2FA Response
 
@@ -238,7 +226,31 @@ The User Authentication API handles self-service authentication for end-users. U
 
 // Response (200 OK)
 {
-  "message": "2FA enabled successfully"
+  "message": "2FA enabled successfully",
+  "refreshRequired": true
+}
+```
+
+#### Verify 2FA (Login)
+
+<!-- POST /2fa/verify — Request & Response (TokenResponse) -->
+```json
+// Request (passwordless twoFactorPendingToken OR identifier + password)
+{
+  "twoFactorPendingToken": "single-use-5m-pending-ticket",
+  "code": "654321",
+  "staySignedIn": false
+}
+```
+
+#### Disable 2FA
+
+<!-- POST /2fa/disable — Request (Requires password + TOTP/backup code) -->
+```json
+// Blocked with 403 MfaEnrollmentRequired when tenant Require2FA=true without passkey fallback
+{
+  "password": "SecureP@ssword1!",
+  "twoFactorCode": "123456"
 }
 ```
 
@@ -247,7 +259,7 @@ The User Authentication API handles self-service authentication for end-users. U
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
 | `GET` | `/api/v1/auth/user/external-logins` | List all third-party social and enterprise login providers linked to this user. | Bearer Token | -- |
-| `POST` | `/api/v1/auth/user/external-logins/link` | Associate an external social or OIDC login token with the user's profile. | Bearer Token | -- |
+| `POST` | `/api/v1/auth/user/external-logins/link` | [Removed direct link endpoint (returns 410 Gone; sign in with provider to link)] | Removed (410 Gone) | -- |
 | `DELETE` | `/api/v1/auth/user/external-logins/{externalLoginId}` | Remove an external identity link from the user account. | Bearer Token | -- |
 
 ## User Profile
@@ -285,21 +297,24 @@ The User Authentication API handles self-service authentication for end-users. U
 | /api/v1/auth/user/verify-phone | POST | None | otp |
 | /api/v1/auth/user/send-email-verification | POST | None | otp |
 | /api/v1/auth/user/send-phone-verification | POST | None | otp |
+| /api/v1/auth/user/password-policy | GET | None ([AllowAnonymous]) | global |
 | /api/v1/auth/user/request-password-reset | POST | None | password-reset |
-| /api/v1/auth/user/reset-password | POST | None | global |
+| /api/v1/auth/user/reset-password | POST | None | password-reset |
 | /api/v1/auth/user/refresh | POST | None | token-refresh |
-| /api/v1/auth/user/logout | POST | Bearer | global |
+| /api/v1/auth/user/logout | POST | None ([AllowAnonymous]) | token-refresh |
+| /api/v1/auth/user/change-password | POST | Bearer | mutation-api |
+| /api/v1/auth/user/force-change-password | POST | Bearer | per-user |
 | /api/v1/auth/user/2fa/enable | POST | Bearer | global |
 | /api/v1/auth/user/2fa/confirm | POST | Bearer | global |
 | /api/v1/auth/user/2fa/verify | POST | None | auth |
 | /api/v1/auth/user/2fa/disable | POST | Bearer | global |
 | /api/v1/auth/user/external-logins | GET | Bearer | global |
-| /api/v1/auth/user/external-logins/link | POST | Bearer | global |
+| /api/v1/auth/user/external-logins/link | POST | Removed (410 Gone) | global |
 | /api/v1/auth/user/external-logins/{externalLoginId} | DELETE | Bearer | global |
 | /api/v1/Users/me | GET | Bearer | global |
 
 > [!NOTE]
-> The User Auth API (/user-auth) is separate from the Admin Auth API (/auth). Users authenticate at /user-auth/login, admins at /auth/login. Both issue JWT tokens in the same format but have different permission scopes and 2FA flows.
+> The User Auth API (/api/v1/auth/user/*) is strictly isolated from the Admin Auth API (/api/v1/auth/admin/*). Both issue HMAC-SHA256 TokenResponse payloads with BrandingSettings HttpOnly refresh cookies but enforce distinct principal scopes and guards.
 
 ---
 

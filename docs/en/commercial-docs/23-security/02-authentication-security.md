@@ -4,18 +4,18 @@ Advanced JWT authentication, brute-force protection, multi-factor security, and 
 
 Security is baked into SCRIPE's DNA. Our zero-trust identity architecture leverages industry-leading cryptography, highly configurable password policies, and strict JWT validation to defend your application from modern vectors.
 
-## Asymmetric JWT Protocol
+## HS256 API JWTs & OIDC Protocol
 
-We utilize fast, stateless JSON Web Tokens (JWT) signed using asymmetric RSA keys. Access tokens have short lifespans while secure, HTTP-only refresh tokens ensure frictionless user experiences without compromising security.
+API Bearer tokens use fast, stateless HS256 (HMAC-SHA256) JWTs stored strictly in client memory alongside RS256 OpenIddict OIDC Server issuance and HttpOnly SameSite refresh cookies ({CookiePrefix}_refresh_token) backed by JTI and millisecond revocation cutoffs.
 
 | Feature | Implementation |
 | --- | --- |
-| Token Algorithm | RS256 (asymmetric) for production, HS256 for development |
-| Access Token Lifetime | Configurable (default: 30 minutes) |
-| Refresh Token Lifetime | Configurable (default: 7 days) |
-| Token Storage | HTTP-only secure cookies + session storage |
-| Claims | UserId, TenantId, Roles, Permissions (fine-grained) |
-| Key Rotation | Automatic key rotation on schedule |
+| Token Algorithm | HS256 (HMAC-SHA256) for API Bearer JWTs; RS256 for OpenIddict OIDC Server |
+| Access Token Lifetime | Configurable (default: 30 minutes via Jwt:ExpiryMinutes / SessionPolicy) |
+| Refresh Token Lifetime | Configurable (default: 7 days; AbsoluteExpiresAt 24h / >=30d / 8h imp) |
+| Token Storage | Access token in client memory; refresh token in HttpOnly SameSite=Lax cookie ({CookiePrefix}_refresh_token or __Host-scripe_refresh_token relay) |
+| Claims | jti, sub, admin, tenantId, mcp, mfa_enroll, scripe_iat_ms (roles/permissions live via IAdminPermissionCache) |
+| Revocation & Cookies | JTI denylist + 5ms millisecond cutoff + BrandingSettings dynamic cookies |
 
 ## Multi-Factor Authentication
 
@@ -50,27 +50,27 @@ Provide printable, cryptographically secure recovery codes for disaster recovery
 
 ## Adaptive Password Policies
 
-Enforce NIST-compliant password complexity. Dictate required lengths, specialized character combinations, and prevent reuse of historical passwords over configurable timeframes.
+Enforce tenant-scoped password complexity, versioned $s2$ SHA-256 Base64 pre-hashed BCrypt (work factor 12), PasswordHistory reuse blocks, and an 8,616-entry breached password denylist.
 
 - Minimum length and complexity requirements (configurable)
 - Password history prevention (last N passwords blocked)
 - Account lockout after N failed attempts
 - Automatic unlock after configurable timeout
 - Password expiration policies (optional)
-- Bcrypt hashing with configurable work factor
+- Versioned $s2$ SHA-256 Base64 pre-hash + BCrypt (work factor 12) + 8,616-entry breached password denylist
 
 ## API Key Management
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/auth/login` | [Authenticate user] | Public | -- |
-| `POST` | `/api/auth/refresh` | [Refresh access token] | Required | -- |
-| `POST` | `/api/auth/logout` | [Invalidate session] | Required | -- |
-| `POST` | `/api/auth/2fa/enable` | [Enable 2FA] | Required | -- |
-| `POST` | `/api/auth/2fa/verify` | [Verify 2FA code] | Required | -- |
-| `POST` | `/api/auth/forgot-password` | [Request password reset] | Public | -- |
-| `POST` | `/api/auth/reset-password` | [Complete password reset] | Public | -- |
-| `GET` | `/api/auth/sessions` | [List active sessions] | Required | -- |
+| `POST` | `/api/v1/auth/admin/login` | [Authenticate principal (returns TokenResponse or TwoFactorPendingToken challenge)] | Public | -- |
+| `POST` | `/api/v1/auth/admin/refresh` | [Rotate refresh token cookie / payload and issue new JWT pair] | Refresh Token | -- |
+| `POST` | `/api/v1/auth/admin/logout` | [Revoke refresh token and clear session cookies (204 No Content)] | Public ([AllowAnonymous]) | -- |
+| `POST` | `/api/v1/auth/admin/2fa/enable` | [Enable TOTP two-factor authentication (Sudo / Bearer required)] | Required | -- |
+| `POST` | `/api/v1/auth/admin/2fa/verify` | [Verify 2FA code via password or single-use TwoFactorPendingToken] | Public | -- |
+| `POST` | `/api/v1/auth/admin/request-password-reset` | [Request password recovery challenge (202 Accepted)] | Public | -- |
+| `POST` | `/api/v1/auth/admin/reset-password` | [Complete password reset via ResetGrantToken (204 No Content, no auto-login)] | Public | -- |
+| `GET` | `/api/v1/auth/admin/sessions` | [List active sessions with device, IP, and absolute expiry] | Required | -- |
 
 ---
 

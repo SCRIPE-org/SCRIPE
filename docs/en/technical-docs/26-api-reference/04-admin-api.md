@@ -134,13 +134,13 @@ Bulk operations accept either an array of specific IDs or a filter object that m
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/api/v1/admins/{id}/impersonate` | Start impersonating another admin. Receive their JWT with your audit trail attached. | SuperAdmin only | -- |
-| `POST` | `/api/v1/admins/stop-impersonation` | Stop impersonation and return to your original admin session. | Impersonating admin | -- |
+| `POST` | `/api/v1/auth/admin/impersonate/{id}` | Start impersonating another admin. Receive their JWT with your audit trail attached. | SuperAdmin only (admins.impersonate + X-Sudo-Token) | -- |
+| `POST` | `/api/v1/auth/admin/stop-impersonation` | Stop impersonation and return to your original admin session. | Impersonating admin | -- |
 | `POST` | `/api/v1/admins/{id}/transfer` | Transfer SuperAdmin role to another admin. You lose SuperAdmin privileges. | SuperAdmin only | -- |
 | `POST` | `/api/v1/admins/{id}/protect` | Toggle protection flag on an admin account (protected accounts cannot be deleted). | SuperAdmin only | -- |
 
 > [!WARNING]
-> Impersonation is a powerful feature restricted to SuperAdmins. All actions performed during impersonation are logged with both the impersonator's and the target's identity. The impersonation session is time-limited and automatically ends after 1 hour.
+> Impersonation requires SuperAdmin privileges and X-Sudo-Token elevation. All actions log both impersonator and target identities, fail closed if either account is revoked, and terminate at a hard non-extendable 8-hour ceiling.
 
 ## Query Parameters
 

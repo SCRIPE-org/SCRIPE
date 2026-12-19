@@ -107,33 +107,41 @@ var admin = allMatchingAdmins.FirstOrDefault(a => a.IsActive && a.TenantId == ta
 
 During login, after BCrypt verification and lockout checks, the handler invokes ITenantPasswordValidator to check if the admin's password has exceeded the tenant's PasswordExpiryDays setting. If expired, the response includes MustChangePassword = true, forcing the frontend to redirect the admin to the change-password page. The admin receives a valid JWT but cannot access the dashboard until the password is updated.
 
-## MustChangePassword Middleware & Whitelist
+## Post-Login Policy Gates (MustChangePassword & RequireMfaEnrollment)
 
-When a password expires, the user's JWT receives the `mcp: true` claim. The `MustChangePasswordMiddleware` blocks all incoming requests with 403 Forbidden unless the request matches the whitelist: password change endpoint `/api/v1/admins/{adminId}/change-password`, profile details `/api/v1/auth/admin/me`, token refresh `/api/v1/auth/admin/refresh`, session logouts `/api/v1/auth/admin/logout` or `/api/v1/auth/admin/revoke`, and the system `/health` endpoint.
+When a password must be rotated (`mcp: true`) or mandatory 2FA/Passkey enrollment is missing (`mfa_enroll: true`), `MustChangePasswordMiddleware` and `RequireMfaEnrollmentMiddleware` reject general API calls with `403 Forbidden` (camelCase `ErrorResponse` with `errorCode`) and only permit self-service remediation routes (`change-password`, `force-change-password`, `2fa/enable|confirm|status`, `passkeys/registration/*`, `sudo/*`, `account/security`, `auth/{admin,user}/principal`, `refresh`, `logout`, `revoke`, `password-policy`, `customization/resolve`, `/hubs/*`, and `/health`).
 
-<!-- MustChangePasswordMiddleware.cs Whitelist Enforcement -->
+<!-- MustChangePasswordMiddleware.cs & RequireMfaEnrollmentMiddleware.cs -->
 ```csharp
+// 1. MustChangePasswordMiddleware enforces mcp=true before general API access
 public async Task InvokeAsync(HttpContext context)
 {
-    if (context.User.Identity?.IsAuthenticated == true)
+    if (context.Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
     {
-        var mcpClaim = context.User.FindFirst("mcp")?.Value;
-        if (mcpClaim == "true")
-        {
-            var path = context.Request.Path.Value ?? "";
-            var isAllowed = AllowedPatterns.Any(pattern => pattern.IsMatch(path));
+        await _next(context);
+        return;
+    }
 
-            if (!isAllowed)
-            {
-                context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
-                context.Response.ContentType = "application/json";
-                await context.Response.WriteAsync("{\"error\":\"Password change required.\",\"code\":\"MustChangePassword\"}");
-                return;
-            }
+    if (context.User.Identity?.IsAuthenticated == true &&
+        context.User.FindFirst("mcp")?.Value == "true")
+    {
+        var path = context.Request.Path.Value ?? "";
+        if (!AllowedPatterns.Any(pattern => pattern.IsMatch(path)))
+        {
+            context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
+            context.Response.ContentType = "application/json";
+            var response = new ErrorResponse(
+                (int)HttpStatusCode.Forbidden,
+                ErrorCodes.MustChangePassword,
+                "Password change required before accessing the system.");
+            await context.Response.WriteAsync(JsonSerializer.Serialize(response, CamelCaseOptions));
+            return;
         }
     }
     await _next(context);
 }
+
+// 2. RequireMfaEnrollmentMiddleware runs next when mfa_enroll=true (blocking non-MFA endpoints until TOTP/Passkey enrollment completes)
 ```
 
 ## SSO Tenant Suspension Gate
@@ -145,13 +153,13 @@ The ExternalLoginCommandHandler includes a tenant suspension security gate. Afte
 
 ## JWT Token Configuration
 
-The system uses short-lived access tokens (15 minutes) with long-lived refresh tokens (7 days). Refresh tokens are rotated on each use to prevent reuse attacks.
+The system uses short-lived access tokens (30 minutes default via Jwt:ExpiryMinutes, reconciled with SessionPolicyDto) paired with rolling refresh tokens capped by AbsoluteExpiresAt (24 hours standard, >= 30 days StaySignedIn, 8 hours impersonation). Refresh tokens rotate on every use.
 
 | Token Type | Lifetime | Storage | Rotation / Purpose |
 | --- | --- | --- | --- |
-| Access Token (JWT) | 15 minutes | Memory / Cookie | Refreshed automatically |
-| Refresh Token | 7 days | HttpOnly Cookie | Rotated on each use (one-time use) |
-| 2FA Temporary Token | 5 minutes | Memory | Discarded after 2FA verification |
+| Access Token (JWT) | 30 minutes (default via Jwt:ExpiryMinutes / SessionPolicy) | Client Memory (useAppStore) | Reissued on refresh; includes scripe_iat_ms & jti revocation claims |
+| Refresh Token | 7 days rolling (AbsoluteExpiresAt: 24h standard, >=30d StaySignedIn, 8h impersonation) | HttpOnly Cookie ({CookiePrefix}_refresh_token) | Rotated on each use (single-use + SHA-256 persisted hash) |
+| 2FA Pending Token | 5 minutes | Encrypted Single-Use Ticket | Account-bound passwordless second-factor challenge (twoFactorPendingToken) |
 
 ### Token Validation & Claim Checks
 
@@ -260,16 +268,19 @@ public bool CheckAndTrackTotpReplay(string code, Func<string, string> hashCode)
 
 Password requirements are configurable per-tenant via TenantSettings. Each tenant can set minimum length, uppercase requirements, numbers, special characters, and expiry duration. The PasswordLastChanged field on the Admin entity is checked against the tenant's PasswordExpiryDays to enforce password rotation.
 
-| Setting | Default | Description |
+| Setting (TenantSettings.cs) | Default | Description |
 | --- | --- | --- |
-| MinPasswordLength | 8 | Minimum characters |
-| RequireUppercase | true | Must contain A-Z |
-| RequireNumber | true | Must contain 0-9 |
-| RequireSpecialCharacter | true | Must contain !@#$%... |
-| PasswordExpiryDays | 90 | 0 = never expire |
-| LockoutThreshold | 5 | Failed attempts before lockout |
-| LockoutDurationMinutes | 30 | Lockout duration |
-| Require2FA | false | Force 2FA for all admins in tenant |
+| PasswordMinLength | 8 | Minimum characters (hard bounds 8–128) |
+| PasswordRequireUppercase | true | Must contain uppercase letter (A–Z) |
+| PasswordRequireLowercase | false | Optional lowercase constraint (a–z) |
+| PasswordRequireNumber | true | Must contain numeric digit (0–9) |
+| PasswordRequireSpecial | false | Optional special character constraint |
+| PasswordHistoryCount | 5 | Reuse blocked across last 0–24 passwords |
+| CheckBreachedPasswords | true | Rejects passwords in 8,616-entry denylist |
+| PasswordExpiryDays | null | Days until expiration (null = never expire) |
+| LoginLockoutThreshold | 5 | Failed attempts before lockout (clamped by config) |
+| LoginLockoutMinutes | 15 | Lockout duration in minutes (default 15) |
+| Require2FA | false | Forces mfa_enroll=true wall until TOTP/Passkey enrolled |
 
 ## Admin Auth Endpoints
 
@@ -278,15 +289,18 @@ Password requirements are configurable per-tenant via TenantSettings. Each tenan
 | `POST` | `/api/v1/auth/admin/login` | [Username + password login with discovery option] | Public | -- |
 | `POST` | `/api/v1/auth/admin/refresh` | [Rotate refresh token and issue new JWT] | Refresh Token | -- |
 | `POST` | `/api/v1/auth/admin/discover-workspaces` | [Discover all workspaces associated with email] | Public | -- |
-| `POST` | `/api/v1/auth/admin/logout` | [Revoke current refresh token and clear session] | Public | -- |
+| `POST` | `/api/v1/auth/admin/logout` | [Revoke current refresh token and clear session cookies; logoutScope: 'app' (default) preserves scr.oidc.session, 'central' clears it (204)] | Public ([AllowAnonymous]) | -- |
 | `GET` | `/api/v1/auth/admin/sessions` | [List all active sessions for current admin] | JWT | -- |
 | `DELETE` | `/api/v1/auth/admin/sessions/{tokenId}` | [Revoke specific active session by ID] | JWT | -- |
-| `POST` | `/api/v1/auth/admin/sessions/revoke-all` | [Revoke all sessions except the current one] | JWT | -- |
+| `POST` | `/api/v1/auth/admin/sessions/revoke-all` | [Blacklist sibling session JTIs (BlacklistSessionJtisAsync) while preserving caller's active refresh session] | JWT | -- |
 | `POST` | `/api/v1/auth/admin/2fa/enable` | [Generate TOTP secret and QR code for activation] | JWT | -- |
 | `POST` | `/api/v1/auth/admin/2fa/confirm` | [Confirm 2FA setup by verifying code from authenticator] | JWT | -- |
 | `POST` | `/api/v1/auth/admin/2fa/verify` | [Verify 2FA code during login process] | Public | -- |
 | `POST` | `/api/v1/auth/admin/2fa/disable` | [Disable 2FA for the account] | JWT | -- |
 | `POST` | `/api/v1/auth/admin/2fa/backup-codes/regenerate` | [Regenerate a new set of backup codes] | JWT | -- |
+| `GET` | `/api/v1/auth/admin/password-policy` | [Retrieve anonymous tenant-aware password policy rules before reset/setup] | Public | -- |
+| `POST` | `/api/v1/auth/admin/force-change-password` | [Rotate expired/mandatory password (mcp=true) and reissue TokenResponse] | JWT | -- |
+| `POST` | `/api/v1/Admins/{id}/change-password` | [Self-service password change returning rotated 200 OK TokenResponse] | JWT | -- |
 | `GET` | `/api/v1/auth/admin/security-log` | [Get security activity log for the current admin] | JWT | -- |
 
 ## User Auth Endpoints
@@ -300,10 +314,15 @@ Password requirements are configurable per-tenant via TenantSettings. Each tenan
 | `POST` | `/api/v1/auth/user/verify-phone` | [Verify phone number with OTP code] | Public | -- |
 | `POST` | `/api/v1/auth/user/send-email-verification` | [Send or resend email verification OTP] | Public | -- |
 | `POST` | `/api/v1/auth/user/send-phone-verification` | [Send or resend phone verification OTP] | Public | -- |
+| `GET` | `/api/v1/auth/user/password-policy` | [Retrieve anonymous tenant-aware password complexity requirements] | Public | -- |
 | `POST` | `/api/v1/auth/user/request-password-reset` | [Request password reset via email OTP] | Public | -- |
 | `POST` | `/api/v1/auth/user/reset-password` | [Reset password using OTP code] | Public | -- |
 | `POST` | `/api/v1/auth/user/refresh` | [Rotate refresh token and issue new JWT] | Public | -- |
-| `POST` | `/api/v1/auth/user/logout` | [Revoke current refresh token and log out] | JWT | -- |
+| `POST` | `/api/v1/auth/user/logout` | [Revoke current refresh token and clear session cookies (204 No Content)] | Public | -- |
+| `POST` | `/api/v1/auth/user/change-password` | [Self-service password change returning rotated TokenResponse] | JWT | -- |
+| `POST` | `/api/v1/auth/user/force-change-password` | [Rotate expired/mandatory password (mcp=true) and reissue TokenResponse] | JWT | -- |
+| `POST` | `/api/v1/auth/user/2fa/verify` | [Verify TOTP via password or single-use twoFactorPendingToken] | Public | -- |
+| `POST` | `/api/v1/auth/user/2fa/disable` | [Disable user 2FA with password + TOTP/backup code (blocked if Require2FA)] | JWT | -- |
 
 ## Rate Limiting
 
@@ -321,7 +340,7 @@ Authentication endpoints are protected by multiple rate limiting policies to pre
 | webhook | Sliding Window | 500 requests per minute | Webhook delivery burster: webhook:{IP} |
 | signup | Fixed Window | 3 requests per hour | Registration/Tenant creation spam: signup:{IP} |
 | phone-otp-send | Fixed Window | 3 requests per 15 minutes | SMS billing bombing prevention: phone-otp:{IP} |
-| passkey-auth | Fixed Window | 5 requests per 15 minutes | WebAuthn brute-force protection: passkey:{IP} |
+| passkey-auth | Fixed Window | 12 requests per 15 minutes | WebAuthn / Sudo ceremony brute-force protection (PasskeyAuthLimit = 12): passkey:{clientIp} |
 | qr-poll | Sliding Window | 60 requests per minute | Session polling limits: qr-poll:{IP} |
 | password-reset | Fixed Window | 5 requests per 15 minutes | Recovery enumeration protection: password-reset:{IP} |
 | token-refresh | Sliding Window | 20 requests per minute | Refresh farming prevention: token-refresh:{IP} |

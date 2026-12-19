@@ -116,5 +116,5 @@ in API response"]
 
 - [Roles & Permissions](../../technical-docs/03-module-identity)
 - [User Groups](../../technical-docs/03-module-identity)
-- [Auth Sessions & Token Management](../../technical-docs/03-module-identity)
+- [Auth Sessions, Recovery Credentials & Token Management](../../technical-docs/03-module-identity)
 

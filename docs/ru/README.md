@@ -26,6 +26,7 @@
 - [Система плагинов](./technical-docs/19-module-plugins/README.md)
 - [Маркетплейс](./technical-docs/20-module-marketplace/README.md)
 - [Корзина Экосистемы](./technical-docs/21-module-recycle-bin/README.md)
+- [Студия обмена данными](./technical-docs/21.5-module-data-transfer/README.md)
 - [Безопасность](./technical-docs/22-security/README.md)
 - [Инфраструктура](./technical-docs/23-infrastructure/README.md)
 - [Инструменты разработки и Studio](./technical-docs/24-dev-tools/README.md)
@@ -47,4 +48,4 @@
 - [Модули](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-09T06:57:15.162Z*
+*Generated: 2026-12-16T18:03:58.494Z*

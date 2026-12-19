@@ -26,6 +26,7 @@
 - [插件系统](./technical-docs/19-module-plugins/README.md)
 - [应用市场](./technical-docs/20-module-marketplace/README.md)
 - [生态回收站](./technical-docs/21-module-recycle-bin/README.md)
+- [数据交换工作室](./technical-docs/21.5-module-data-transfer/README.md)
 - [安全](./technical-docs/22-security/README.md)
 - [基础设施](./technical-docs/23-infrastructure/README.md)
 - [开发者工具与工作台](./technical-docs/24-dev-tools/README.md)
@@ -47,4 +48,4 @@
 - [模块](./commercial-docs/29-modules/README.md)
 
 ---
-*Generated: 2026-11-09T06:57:15.353Z*
+*Generated: 2026-12-16T18:03:58.531Z*

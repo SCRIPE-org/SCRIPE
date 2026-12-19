@@ -1,21 +1,21 @@
 # Tutoriales
 
 - **Guías Fundamentales**
-  - [Slices de Módulos Frontend y MVVM](./01-add-module.md) -- Clase magistral paso a paso sobre cómo estructurar e integrar submódulos de frontend usando Clean Architecture y patrones MVVM.
-  - [Clean Architecture en Backend y CQRS](./02-add-backend-module.md) -- Tutorial completo sobre la creación de módulos de backend en .NET 10 con AstraFlow CQRS, multitenencia de EF Core y despacho de eventos outbox.
+  - [Slices de Módulos Frontend y MVVM](./tut-foundations/01-add-module.md) -- Clase magistral paso a paso sobre cómo estructurar e integrar submódulos de frontend usando Clean Architecture y patrones MVVM.
+  - [Clean Architecture en Backend y CQRS](./tut-foundations/02-add-backend-module.md) -- Tutorial completo sobre la creación de módulos de backend en .NET 10 con AstraFlow CQRS, multitenencia de EF Core y despacho de eventos outbox.
 - **Escenarios de Recorrido de Usuario**
-  - [Viaje de Primeros Pasos](./01-user-journey-getting-started.md) -- Recorrido de extremo a extremo desde el clon inicial del repositorio hasta el despliegue de infraestructura multitenant y el inicio de sesión en SCRIPE Studio.
-  - [Viaje de Reserva de Espacios](./02-user-journey-venue-booking.md) -- Recorrido exhaustivo por la configuración de sedes, bloqueo de franjas horarias en tiempo real y ciclo de vida de reservas.
-  - [Viaje de Precios y Finanzas](./03-user-journey-pricing-finance.md) -- Clase magistral sobre configuración de matrices de precios dinámicos, pasarelas de pago y contabilidad de partida doble.
-  - [Viaje de Gestión de Personal y CRM](./04-user-journey-workforce-crm.md) -- Guía detallada sobre incorporación de empleados, cuadrantes de entrenadores, nóminas y registros de relaciones con clientes.
-  - [Viaje de Campos Personalizados y Plugins](./05-user-journey-custom-fields-plugins.md) -- Tutorial completo sobre cómo extender entidades de la plataforma con campos personalizados cifrados y registrar plugins en sandbox.
-  - [Viaje de Cumplimiento y Gobernanza](./06-user-journey-compliance-governance.md) -- Clase magistral para delegados de protección de datos sobre derecho al olvido GDPR, análisis forense y auditorías SOC2.
+  - [Viaje de Primeros Pasos](./tut-user-journeys/01-user-journey-getting-started.md) -- Recorrido de extremo a extremo desde el clon inicial del repositorio hasta el despliegue de infraestructura multitenant y el inicio de sesión en SCRIPE Studio.
+  - [Viaje de Reserva de Espacios](./tut-user-journeys/02-user-journey-venue-booking.md) -- Recorrido exhaustivo por la configuración de sedes, bloqueo de franjas horarias en tiempo real y ciclo de vida de reservas.
+  - [Viaje de Precios y Finanzas](./tut-user-journeys/03-user-journey-pricing-finance.md) -- Clase magistral sobre configuración de matrices de precios dinámicos, pasarelas de pago y contabilidad de partida doble.
+  - [Viaje de Gestión de Personal y CRM](./tut-user-journeys/04-user-journey-workforce-crm.md) -- Guía detallada sobre incorporación de empleados, cuadrantes de entrenadores, nóminas y registros de relaciones con clientes.
+  - [Viaje de Campos Personalizados y Plugins](./tut-user-journeys/05-user-journey-custom-fields-plugins.md) -- Tutorial completo sobre cómo extender entidades de la plataforma con campos personalizados cifrados y registrar plugins en sandbox.
+  - [Viaje de Cumplimiento y Gobernanza](./tut-user-journeys/06-user-journey-compliance-governance.md) -- Clase magistral para delegados de protección de datos sobre derecho al olvido GDPR, análisis forense y auditorías SOC2.
 - **Clase Magistral de Herramientas de Desarrollo**
-  - [Clase Maestra: Generación de Módulos de Extremo a Extremo](./01-master-module-generation.md) -- Clase maestra paso a paso: Creación de un módulo de facturación listo para producción con manejadores CQRS, migraciones multi-BD y frontend Vite + TanStack Router MVVM.
-  - [Clase Maestra: Migraciones Multi-BD y Cifrado de Sobre](./02-database-crypto-migrations.md) -- Guía arquitectónica: Gestión de migraciones multi-base de datos en PostgreSQL, SQL Server y Oracle con cifrado de sobre a nivel de campo.
-  - [Clase Maestra: Modelado Relacional Visual en el Lienzo de Studio](./03-studio-schema-canvas.md) -- Dominio del diseño de esquemas complejos: Visualización de relaciones 1:1, 1:N y N:N, notación pata de gallo e índices de borrado suave.
-  - [Clase Maestra: Puerta de Verificación Universal de 5 Etapas](./04-quality-prepush-gate.md) -- Ingeniería de cero defectos: Aplicación de la estricta batería de verificación que abarca lint, formato, compilación backend, frontend y paridad en 7 idiomas.
-  - [Clase Maestra: Contratos Entre Módulos y Eventos AstraFlow](./05-cross-module-contracts.md) -- Arquitectura de microservicios autónoma: Desacoplamiento de módulos con GUID lógicos, mensajes de outbox transaccionales y consumidores idempotentes.
+  - [Clase Maestra: Generación de Módulos de Extremo a Extremo](./tut-masterclass/01-master-module-generation.md) -- Clase maestra paso a paso: Creación de un módulo de facturación listo para producción con manejadores CQRS, migraciones multi-BD y frontend Vite + TanStack Router MVVM.
+  - [Clase Maestra: Migraciones Multi-BD y Cifrado de Sobre](./tut-masterclass/02-database-crypto-migrations.md) -- Guía arquitectónica: Gestión de migraciones multi-base de datos en PostgreSQL, SQL Server y Oracle con cifrado de sobre a nivel de campo.
+  - [Clase Maestra: Modelado Relacional Visual en el Lienzo de Studio](./tut-masterclass/03-studio-schema-canvas.md) -- Dominio del diseño de esquemas complejos: Visualización de relaciones 1:1, 1:N y N:N, notación pata de gallo e índices de borrado suave.
+  - [Clase Maestra: Puerta de Verificación Universal de 5 Etapas](./tut-masterclass/05-quality-prepush-gate.md) -- Ingeniería de cero defectos: Aplicación de la estricta batería de verificación que abarca lint, formato, compilación backend, frontend y paridad en 7 idiomas.
+  - [Clase Maestra: Contratos Entre Módulos y Eventos AstraFlow](./tut-masterclass/04-cross-module-contracts.md) -- Arquitectura de microservicios autónoma: Desacoplamiento de módulos con GUID lógicos, mensajes de outbox transaccionales y consumidores idempotentes.
 
 ---
 *Auto-generated by `scripe docs sync`. Do not edit manually.*

@@ -117,7 +117,7 @@ graph TD
 
 | Method | Endpoint | Description | Auth | Permission |
 |--------|----------|-------------|------|------------|
-| `POST` | `/admins/{id}/impersonate` | [Impersonate another admin] | Super admin | -- |
+| `POST` | `/auth/admin/impersonate/{id}` | [Impersonate another admin] | Super admin (admins.impersonate + X-Sudo-Token) | -- |
 | `POST` | `/admins/{id}/transfer` | [Move admin to different tenant] | Super admin | -- |
 | `POST` | `/admins/{id}/transfer-protection` | [Transfer 'protected' flag] | Super admin | -- |
 
