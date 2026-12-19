@@ -75,3 +75,7 @@ The following operations are classified as **`DESTRUCTIVE`**:
 - `scripe remove-feature <Mod> <Entity>`
 
 > ⚠️ **MANDATORY POLICY:** Agents MUST request explicit user confirmation before executing any destructive removal command. Never pass `--confirm` or `-y` to destructive commands without prior user consent.
+
+## Frontend generation checks
+
+Dry-run a static path and a quoted parameter path such as `scripe new-page 'invoices/$id' --dry-run`. Inspect the generated route destination, page split, provider imports, permission metadata and locale ownership. The shell should register capabilities explicitly. Avoid cross-feature private imports and large dependencies in eager route definitions.

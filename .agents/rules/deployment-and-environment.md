@@ -120,8 +120,10 @@ All modules connect to ONE physical database (`Database:ConnectionString`), but 
 - Each module maintains its own `outbox_messages` and `inbox_messages` in its schema.
 - Zero cross-module physical foreign keys exist; inter-module references use logical IDs (`Guid`).
 
-### Multi Mode (Distributed Microservices)
-Each module connects to its OWN independent database:
+### Multi mode and independent deployment
+
+Multi mode selects connections per module. An unconfigured module can fall back to the shared connection. Verify the effective database for each module without printing credentials. A separate database alone does not establish independent service ownership.
+
 ```json
 {
   "Database": {
@@ -137,7 +139,7 @@ Each module connects to its OWN independent database:
   }
 }
 ```
-Switching between Single Mode and Multi Mode requires **zero code changes**—only connection strings in configuration.
+Before enabling split hosts, test startup dependencies, independent migrations, tenant isolation, event delivery across processes and recovery after duplicate delivery. See the [backend extraction assessment](../../docs/adr/module-extraction-readiness.md).
 
 ---
 

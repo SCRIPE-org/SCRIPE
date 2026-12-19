@@ -283,3 +283,9 @@ export function useMyViewModel() {
 - **Register sub-module locales individually** in `core/locales/module-registry.ts`
 - **NEVER import `@modules/*` from `src/core/**`** (`FE-039`), never import `src/data/services/*` from presentation layers (`FE-012`) or `src/core/ui/*` (`FE-040`), never import another business module's `di.ts` (`FE-018`), and scope TanStack `queryKey`s by effective security/tenant scope (`FE-041`)
 - **Avoid manual `useMemo` for lightweight derived values and NEVER use nested/optional-chained property dependency mismatches** (preserves React Compiler auto-memoization)
+
+## Module ownership and loading
+
+Keep one application shell. It owns routing, providers, identity, tenant changes and locale selection. Consumers depend on typed capabilities. Resolve the owner at the composition boundary. Avoid importing another feature's view models, repositories or DI implementation. Use type-only imports for contracts.
+
+Keep page components at TanStack split boundaries. Avoid a static barrel export of the same lazy view. Keep data and constants used before loading a view in dependency-light modules. Validate the generated route tree, permission manifest, deep links and EN/AR behavior. See the [frontend assessment](../../docs/adr/frontend-module-boundaries.md).

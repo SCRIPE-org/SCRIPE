@@ -456,3 +456,10 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 - **Status:** ACTIVE (`IMPLEMENTED`)
 - **Date:** 2026-12-13
 - **Summary:** Closes backend/frontend/mobile `scripe arch-check` blind spots (`BE-008` module cycles + cross-module / Application->Infrastructure project refs, `BE-050` handler `IServiceProvider` service locator ban, `BE-051` Application-layer `Microsoft.EntityFrameworkCore` / `Microsoft.AspNetCore.App` reference ceiling with explicitly tracked exceptions `CatalogPricing`, `CustomFields`, `Entitlements`, `Finance` for EF Core and `CRM`, `DataTransfer` for AspNetCore, plus `FE-039` core-to-module isolation, `FE-040` Core UI direct API/container prohibition, `FE-041` effective security-scope TanStack `queryKey` isolation, recursive `FE-018` sibling/cross-module `di.ts` isolation via `shared`/`core`/`types` barrels, and `MO-004` mobile token hygiene), adds `ModularMonolithArchitectureTests` (`API.UnitTests`) and CI workflow gates across `SCRIPE-Backend`, `SCRIPE-Frontend`, and `SCRIPE` meta-repo, eliminates all 98 intra-module barrel cycles via `@core/services/module-bridges.ts` and `@core/common/types/*`, and establishes explicit Cross-Workstream Dependency & Exception tracking without modifying Section 8 frozen UI/UX surfaces.
+
+## Module readiness reviews
+
+These are implementation reviews. They do not supersede an ADR or authorize an independent deployment.
+
+- [Frontend ownership and loading](frontend-module-boundaries.md)
+- [Backend extraction evidence and blockers](module-extraction-readiness.md)
