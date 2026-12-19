@@ -198,23 +198,21 @@ All technical and commercial documentation lives inside `SCRIPE-Docs-Portal/`:
 ## Route Structure
 
 ```
-src/app/
-├── (auth)/         # Public auth routes (login, register)
-│   └── login/
-└── (modules)/      # Protected routes (require auth)
-    ├── admins/
-    ├── dashboard/
-    ├── roles/
-    ├── tenants/
-    └── {new-module}/  # Add via CLI or manually
+src/routes/
+├── __root.tsx
+├── _auth.tsx
+├── _auth/
+├── _modules.tsx
+└── _modules/
+    ├── crm/index.tsx
+    └── reports.tsx       # Example leaf route
 ```
 
 ### Adding a New Route
-1. Create `src/app/(modules)/{kebab-name}/page.tsx` (thin React connector)
-2. Import and render the view from the module
-3. Add permission mapping in `permissions.ts`
-4. Add the navigation entry and classify access in `src/core/config/app-route-manifest.ts`.
-5. Run `pnpm --dir SCRIPE-Frontend routes` and `pnpm --dir SCRIPE-Frontend routes:check`. Review generated wrappers under `src/routes` and the generated route tree. Keep feature code in the module.
+1. Define `export const Route = createFileRoute("/_modules/reports")({ component: ReportsView })` in `src/routes/_modules/reports.tsx`. The pathless layout keeps the URL at `/reports`. Use `$id` for dynamic segments.
+2. Import a view from its feature module. Existing page and layout components in `src/app/` remain importable. Only `src/routes/` owns file routing.
+3. Register permissions in `PAGE_PERMISSIONS`, classify access in `src/core/config/app-route-manifest.ts`, and verify menu destinations and EN/AR labels.
+4. Run `pnpm --dir SCRIPE-Frontend build` before `pnpm --dir SCRIPE-Frontend typecheck`. Vite updates `src/routeTree.gen.ts` in dev and build. Commit its changes and run Vitest to verify route parity.
 
 ---
 

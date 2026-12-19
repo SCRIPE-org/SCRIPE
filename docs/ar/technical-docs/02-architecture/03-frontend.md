@@ -1,6 +1,12 @@
 # بنية الواجهة الأمامية
 
-> عدّل موصلات الصفحات في `src/app/` ثم شغّل `pnpm --dir SCRIPE-Frontend routes` لإعادة توليد `src/routes/`. انشر `dist/` و`build-server/` معًا.
+> عرّف المسارات الجديدة باستخدام `createFileRoute` داخل `src/routes/_modules/`. تولّد إضافة Vite ملف `src/routeTree.gen.ts` أثناء التطوير والبناء. احفظ الملف مع المسارات في Git وتحقق من تطابقها باستخدام Vitest. انشر `dist/` و`build-server/` معًا.
+
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
 
 نمط View/ViewModel متوافق مع مبادئ SOLID، هيكل الوحدة، ونمط الموصل لتكامل Vite + TanStack Router.
 
@@ -114,23 +120,18 @@ module/
 
 ## نمط الموصل (Connector)
 
-يفصل نمط الموصل صفحات موجه تطبيق Vite + TanStack Router (مكونات React) عن Views الوحدة (مكونات العميل). الصفحات في src/app/ عبارة عن موصلات نحيفة تقوم باستيراد وتصيير الـ Views الخاصة بالوحدة. وهي تتعامل فقط مع التوجيه، والبيانات الوصفية، ومعلمات URL.
+يفصل نمط الموصل صفحات موجه تطبيق Vite + TanStack Router (مكونات React) عن Views الوحدة (مكونات العميل). الصفحات في src/routes/ عبارة عن موصلات نحيفة تقوم باستيراد وتصيير الـ Views الخاصة بالوحدة. وهي تتعامل فقط مع التوجيه، والبيانات الوصفية، ومعلمات URL.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Route connector. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
@@ -150,7 +151,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> لا تضع أبداً منطق الأعمال، أو جلب البيانات، أو النماذج، أو إدارة الحالة في ملفات src/app/. هذه مكونات خادم تقوم فقط بربط المسارات بـ Views الوحدة.
+> لا تضع أبداً منطق الأعمال، أو جلب البيانات، أو النماذج، أو إدارة الحالة في ملفات src/routes/. هذه مكونات خادم تقوم فقط بربط المسارات بـ Views الوحدة.
 
 ---
 

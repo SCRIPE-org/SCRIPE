@@ -38,7 +38,7 @@
 
 ### Step 7: 步骤 7：Vite + TanStack Router 路由页面集成
 
-通过 TanStack Router 在 src/app/(modules)/{route}/page.tsx 下公开功能并配置适当的元数据。
+通过 TanStack Router 在 src/routes/_modules/{route}.tsx 下公开功能并配置适当的元数据。
 
 ## 步骤 1：目录结构与文件层级
 
@@ -279,19 +279,15 @@ export function ProductListView() {
 
 ## 步骤 7：TanStack Router 页面绑定
 
-<!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx
-import { Metadata } from 'next';
+// src/routes/_modules/inventory.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { ProductListView } from '@modules/inventory';
 
-export const metadata: Metadata = {
-  title: 'Inventory | SCRIPE',
-  description: 'Manage products and inventory',
-};
-
-export default function InventoryPage() {
-  return <ProductListView />;
-}
+export const Route = createFileRoute('/_modules/inventory')({
+  component: ProductListView,
+  head: () => ({ meta: [{ title: 'Inventory | SCRIPE' }] }),
+});
 ```
 
 > [!TIP]

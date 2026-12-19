@@ -1,6 +1,12 @@
 # Frontend Architecture
 
-> Edit page connectors in `src/app/`, then run `pnpm --dir SCRIPE-Frontend routes` to regenerate `src/routes/`. Deploy `dist/` and `build-server/` together.
+> Define new routes with `createFileRoute` under `src/routes/_modules/`. The Vite plugin builds `src/routeTree.gen.ts` during development and builds. Commit the tree and verify parity with Vitest. Deploy `dist/` and `build-server/` together.
+
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
 
 SOLID View/ViewModel pattern, module structure, and the connector pattern for Vite + TanStack Router integration.
 
@@ -114,23 +120,18 @@ module/
 
 ## Connector Pattern
 
-The connector pattern separates TanStack Router pages (React components) from module Views (Client Components). Pages in src/app/ are thin connectors that import and render module Views. They handle routing, metadata, and URL params only.
+The connector pattern separates TanStack Router pages (React components) from module Views (Client Components). Pages in src/routes/ are thin connectors that import and render module Views. They handle routing, metadata, and URL params only.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Route connector. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
@@ -150,7 +151,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> NEVER put business logic, data fetching, forms, or state management in src/app/ files. These are React components that only connect routes to module Views.
+> NEVER put business logic, data fetching, forms, or state management in src/routes/ files. These are React components that only connect routes to module Views.
 
 ---
 

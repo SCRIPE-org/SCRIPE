@@ -1,6 +1,12 @@
 # Arquitectura del Frontend
 
-> Edita los conectores de página en `src/app/` y ejecuta `pnpm --dir SCRIPE-Frontend routes` para regenerar `src/routes/`. Despliega `dist/` y `build-server/` juntos.
+> Define las rutas nuevas con `createFileRoute` en `src/routes/_modules/`. El complemento de Vite genera `src/routeTree.gen.ts` durante el desarrollo y la compilación. Incluye el archivo en el commit y verifica la correspondencia con Vitest. Despliega `dist/` y `build-server/` juntos.
+
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
 
 Patrón SOLID View/ViewModel, estructura de módulos y el patrón conector para la integración con Vite + TanStack Router.
 
@@ -114,23 +120,18 @@ module/
 
 ## Patrón Conector
 
-El patrón conector separa las páginas del TanStack Router (React components) de las Vistas del módulo (Client Components). Las páginas en src/app/ son conectores delgados que importan y renderizan las Vistas del módulo. Solo manejan enrutamiento, metadatos y parámetros de URL.
+El patrón conector separa las páginas del TanStack Router (React components) de las Vistas del módulo (Client Components). Las páginas en src/routes/ son conectores delgados que importan y renderizan las Vistas del módulo. Solo manejan enrutamiento, metadatos y parámetros de URL.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Route connector. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
@@ -150,7 +151,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> NUNCA pongas lógica de negocio, peticiones de datos, formularios o gestión de estado en los archivos de src/app/. Estos son React components que solo conectan las rutas a las Vistas del módulo.
+> NUNCA pongas lógica de negocio, peticiones de datos, formularios o gestión de estado en los archivos de src/routes/. Estos son React components que solo conectan las rutas a las Vistas del módulo.
 
 ---
 

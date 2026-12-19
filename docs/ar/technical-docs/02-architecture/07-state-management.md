@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthState>()(
 | SSR Fallback | Returns key itself during SSR | Graceful degradation |
 
 > [!WARNING]
-> لا تستخدم مجلدات [locale] في src/app/! يتم التعامل مع الترجمة عبر سياق LanguageProvider، وليس توجيه الملفات.
+> لا تستخدم مجلدات [locale] في src/routes/! يتم التعامل مع الترجمة عبر سياق LanguageProvider، وليس توجيه الملفات.
 
 ---
 

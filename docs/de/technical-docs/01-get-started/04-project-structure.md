@@ -56,10 +56,10 @@ SCRIPE-Backend/
 ```text
 SCRIPE-Frontend/
 ├── src/
-│   ├── app/                            # TanStack Router (connectors only)
-│   │   ├── (auth)/                     # Auth pages (login, register)
-│   │   ├── (modules)/                  # Module pages (admin, docs, etc.)
-│   │   └── layout.tsx                  # Root layout with providers
+│   ├── routes/                         # TanStack Router
+│   │   ├── _auth/                      # Auth pages
+│   │   ├── _modules/                   # Protected pages
+│   │   └── __root.tsx                  # Root layout
 │   │
 │   ├── core/                           # Shared infrastructure
 │   │   ├── ui/                         # Shadcn components (Button, Input, etc.)

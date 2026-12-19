@@ -59,7 +59,7 @@ Das Frontend verwendet ein SOLID View/ViewModel-Muster, bei dem Views reine Benu
 
 ```mermaid
 graph LR
-    page["page.tsx (Connector)"]
+    page["createFileRoute"]
     view(["View (Pure UI)"])
     vm(["ViewModel (Logic)"])
     repo{{"Repository"}}

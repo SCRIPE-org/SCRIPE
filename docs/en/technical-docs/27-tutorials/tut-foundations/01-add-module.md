@@ -38,7 +38,7 @@ Wire the new service and repository into the module di.ts container with lazy ge
 
 ### Step 7: Step 7: Vite + TanStack Router Route Page Integration
 
-Expose the feature via TanStack Router under src/app/(modules)/{route}/page.tsx with appropriate metadata.
+Expose the feature via TanStack Router under src/routes/_modules/{route}.tsx with appropriate metadata.
 
 ## Step 1: Directory Structure & File Hierarchy
 
@@ -279,19 +279,15 @@ export function ProductListView() {
 
 ## Step 7: TanStack Router Page Binding
 
-<!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx
-import { Metadata } from 'next';
+// src/routes/_modules/inventory.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { ProductListView } from '@modules/inventory';
 
-export const metadata: Metadata = {
-  title: 'Inventory | SCRIPE',
-  description: 'Manage products and inventory',
-};
-
-export default function InventoryPage() {
-  return <ProductListView />;
-}
+export const Route = createFileRoute('/_modules/inventory')({
+  component: ProductListView,
+  head: () => ({ meta: [{ title: 'Inventory | SCRIPE' }] }),
+});
 ```
 
 > [!TIP]

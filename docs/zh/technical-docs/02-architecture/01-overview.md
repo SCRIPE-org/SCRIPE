@@ -59,7 +59,7 @@ graph LR
 
 ```mermaid
 graph LR
-    page["page.tsx (Connector)"]
+    page["createFileRoute"]
     view(["View (Pure UI)"])
     vm(["ViewModel (Logic)"])
     repo{{"Repository"}}

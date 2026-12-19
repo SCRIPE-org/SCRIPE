@@ -67,7 +67,7 @@ SCRIPE/
 │   ├── src/
 │   │   ├── core/            # Shared UI, providers, stores
 │   │   ├── modules/         # Feature modules
-│   │   └── app/             # TanStack Router
+│   │   └── routes/          # TanStack Router
 │   └── package.json
 │
 └── tools/scripe-cli/        # CLI scaffolding tool

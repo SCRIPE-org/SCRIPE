@@ -94,6 +94,9 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
 5. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS`). Run migrations exclusively through `scripe db` CLI.
 
 ### 4.2 Frontend Invariants
+
+Define new protected pages in `src/routes/_modules/` with `createFileRoute`. The Vite plugin generates `src/routeTree.gen.ts` on dev and build. Commit that tree alongside the route files. Vitest checks their parity. Build before typechecking route changes.
+
 1. **Sub-Module Isolation:** Every feature lives in a named sub-module directory (`src/modules/{workspace}/{module}/core/` or `src/modules/{module}/{sub-module}/`). Module root contains ONLY `di.ts`, `index.ts`, and sub-modules. **NEVER** create root-level `src/` or `locales/` inside any module directory.
 2. **Strict SOLID Data Flow:** `View → ViewModel (hook) → Repository → Service → IApiService → HTTP`.
    - **NEVER** import `IApiService`, `getModuleApiService`, or DTO models into Views or ViewModels.

@@ -216,7 +216,7 @@ Conformidad estricta con WCAG 2.1 AA con navegación por teclado, atributos ARIA
 | @core/ui/ | Shared, generic, reusable across all modules | Button, Input, Dialog, Toast |
 | @core/ui/ (extended) | Generic but complex; module-agnostic | GenericSelect, DataTable, FormDialog |
 | @modules/{name}/components/ | Domain-specific, only this module uses | AdminCard, TenantBadge, RolePicker |
-| src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
+| src/routes/_modules/ | TanStack Router | createFileRoute |
 
 > [!WARNING]
 > Evitar estrictamente situar componentes compartidos o lógica en el subdirectorio de enrutamiento Vite + TanStack Router (app).

@@ -99,8 +99,8 @@ $ scripe new-page billing/invoices/[id] --permission "Invoicing.View"
 | Parameter / Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | <route> | string (required) | - | TanStack Router path (e.g. billing/invoices/[id]) |
-| --permission <perm> | string | - | PBAC permission constant to bind in PAGE_PERMISSIONS |
-| --dry-run | boolean | false | Preview page.tsx file |
+| --permission <perm> | string | - | PBAC permission to register manually in PAGE_PERMISSIONS |
+| --dry-run | boolean | false | Preview the route file |
 
 ### Команда NewZod
 

@@ -1,6 +1,12 @@
 # Архитектура фронтенда
 
-> Измените коннекторы страниц в `src/app/` и выполните `pnpm --dir SCRIPE-Frontend routes` для повторной генерации `src/routes/`. Разверните `dist/` и `build-server/` вместе.
+> Определяйте новые маршруты через `createFileRoute` в `src/routes/_modules/`. Плагин Vite создаёт `src/routeTree.gen.ts` при разработке и сборке. Добавьте файл в коммит и проверьте соответствие с помощью Vitest. Разверните `dist/` и `build-server/` вместе.
+
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
 
 Паттерн SOLID View/ViewModel, структура модулей и паттерн коннектора для интеграции с Vite + TanStack Router.
 
@@ -114,23 +120,18 @@ module/
 
 ## Паттерн коннектора (Connector)
 
-Паттерн коннектора отделяет страницы TanStack Router (React components) от Views модулей (Client Components). Страницы в src/app/ — это тонкие коннекторы, которые импортируют и рендерят Views. Они обрабатывают только маршрутизацию, метаданные и параметры URL.
+Паттерн коннектора отделяет страницы TanStack Router (React components) от Views модулей (Client Components). Страницы в src/routes/ — это тонкие коннекторы, которые импортируют и рендерят Views. Они обрабатывают только маршрутизацию, метаданные и параметры URL.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Route connector. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
@@ -150,7 +151,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> НИКОГДА не помещайте бизнес-логику, запросы данных, формы или управление состоянием в файлы src/app/. Это React components, которые только связывают маршруты с Views модуля.
+> НИКОГДА не помещайте бизнес-логику, запросы данных, формы или управление состоянием в файлы src/routes/. Это React components, которые только связывают маршруты с Views модуля.
 
 ---
 

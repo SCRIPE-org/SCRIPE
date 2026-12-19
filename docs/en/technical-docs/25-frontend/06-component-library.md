@@ -216,10 +216,10 @@ Strict WCAG 2.1 AA accessibility compliance including keyboard navigation, ARIA 
 | @core/ui/ | Shared, generic, reusable across all modules | Button, Input, Dialog, Toast |
 | @core/ui/ (extended) | Generic but complex; module-agnostic | GenericSelect, DataTable, FormDialog |
 | @modules/{name}/components/ | Domain-specific, only this module uses | AdminCard, TenantBadge, RolePicker |
-| src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
+| src/routes/_modules/ | TanStack Router | createFileRoute |
 
 > [!WARNING]
-> NEVER place business components in src/app/. Only routing connectors (page.tsx, layout.tsx) belong there. All UI components go in @core/ui/ (shared) or @modules/{name}/components/ (module-specific).
+> NEVER place business components in src/routes/. Use createFileRoute to connect views to routes. All UI components go in @core/ui/ (shared) or @modules/{name}/components/ (module-specific).
 
 ---
 

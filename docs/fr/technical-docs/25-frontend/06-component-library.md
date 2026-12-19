@@ -216,10 +216,10 @@ Conformité stricte aux exigences WCAG 2.1 AA : navigation au clavier, attributs
 | @core/ui/ | Shared, generic, reusable across all modules | Button, Input, Dialog, Toast |
 | @core/ui/ (extended) | Generic but complex; module-agnostic | GenericSelect, DataTable, FormDialog |
 | @modules/{name}/components/ | Domain-specific, only this module uses | AdminCard, TenantBadge, RolePicker |
-| src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
+| src/routes/_modules/ | TanStack Router | createFileRoute |
 
 > [!WARNING]
-> Règle stricte de TanStack Router : NE PLACEZ JAMAIS de composants purement visuels ou de logique à l'intérieur de l'arborescence des dossiers src/app/.
+> Règle stricte de TanStack Router : NE PLACEZ JAMAIS de composants purement visuels ou de logique à l'intérieur de l'arborescence des dossiers src/routes/.
 
 ---
 

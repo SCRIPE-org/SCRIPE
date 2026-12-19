@@ -38,7 +38,7 @@ Conecte el nuevo servicio y repositorio en el contenedor di.ts del módulo con g
 
 ### Step 7: Paso 7: Integración de página de ruta en Vite + TanStack Router
 
-Exponga la funcionalidad a través de TanStack Router bajo src/app/(modules)/{route}/page.tsx con los metadatos adecuados.
+Exponga la funcionalidad a través de TanStack Router bajo src/routes/_modules/{route}.tsx con los metadatos adecuados.
 
 ## Paso 1: Estructura de directorios y jerarquía de archivos
 
@@ -279,19 +279,15 @@ export function ProductListView() {
 
 ## Paso 7: Vinculación de página en TanStack Router
 
-<!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx
-import { Metadata } from 'next';
+// src/routes/_modules/inventory.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { ProductListView } from '@modules/inventory';
 
-export const metadata: Metadata = {
-  title: 'Inventory | SCRIPE',
-  description: 'Manage products and inventory',
-};
-
-export default function InventoryPage() {
-  return <ProductListView />;
-}
+export const Route = createFileRoute('/_modules/inventory')({
+  component: ProductListView,
+  head: () => ({ meta: [{ title: 'Inventory | SCRIPE' }] }),
+});
 ```
 
 > [!TIP]

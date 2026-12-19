@@ -1,6 +1,12 @@
 # Frontend-Architektur
 
-> Bearbeite die Seitenkonnektoren in `src/app/` und erzeuge `src/routes/` mit `pnpm --dir SCRIPE-Frontend routes` neu. Stelle `dist/` und `build-server/` zusammen bereit.
+> Definiere neue Routen mit `createFileRoute` unter `src/routes/_modules/`. Das Vite-Plugin erzeugt `src/routeTree.gen.ts` bei Entwicklung und Build. Checke die Datei ein und prüfe die Übereinstimmung mit Vitest. Stelle `dist/` und `build-server/` gemeinsam bereit.
+
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
 
 SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Vite + TanStack Router-Integration.
 
@@ -114,23 +120,18 @@ module/
 
 ## Connector-Muster
 
-Das Connector-Muster trennt TanStack Router-Seiten (React components) von Modul-Views (Client Components). Seiten in src/app/ sind dünne Konnektoren, die Modul-Views importieren und rendern. Sie verarbeiten nur Routing, Metadaten und URL-Parameter.
+Das Connector-Muster trennt TanStack Router-Seiten (React components) von Modul-Views (Client Components). Seiten in src/routes/ sind dünne Konnektoren, die Modul-Views importieren und rendern. Sie verarbeiten nur Routing, Metadaten und URL-Parameter.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Route connector. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
@@ -150,7 +151,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> Legen Sie NIEMALS Geschäftslogik, Datenabrufe, Formulare oder State-Management in Dateien unter src/app/ ab. Dies sind React components, die nur Routen mit Modul-Views verbinden.
+> Legen Sie NIEMALS Geschäftslogik, Datenabrufe, Formulare oder State-Management in Dateien unter src/routes/ ab. Dies sind React components, die nur Routen mit Modul-Views verbinden.
 
 ---
 

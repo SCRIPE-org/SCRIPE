@@ -72,13 +72,12 @@ scripe studio --dev    # SCRIPE Studio UI (:4200) + Engine (:4201)
 
 ## Operations frontend
 
-Use Node 26 and pnpm 12 for the React application. Keep page connectors in `SCRIPE-Frontend/src/app/` and regenerate TanStack Router wrappers after adding or moving pages.
+Use Node 26 and pnpm 12 for the React application. Define new protected pages in `src/routes/_modules/` with `createFileRoute`. The Vite plugin generates `src/routeTree.gen.ts` on dev and build. Commit that tree alongside the route files. Vitest checks their parity. Existing page components in `src/app/` are imported by the routes.
 
 ```bash
-pnpm --dir SCRIPE-Frontend routes
-pnpm --dir SCRIPE-Frontend routes:check
+pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend typecheck
-scripe build frontend
+pnpm --dir SCRIPE-Frontend exec vitest run
 pnpm --dir SCRIPE-Frontend start
 ```
 

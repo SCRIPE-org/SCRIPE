@@ -216,10 +216,10 @@ Strikte Einhaltung von WCAG 2.1 AA inklusive Tastaturnavigation, ARIA-Attributen
 | @core/ui/ | Shared, generic, reusable across all modules | Button, Input, Dialog, Toast |
 | @core/ui/ (extended) | Generic but complex; module-agnostic | GenericSelect, DataTable, FormDialog |
 | @modules/{name}/components/ | Domain-specific, only this module uses | AdminCard, TenantBadge, RolePicker |
-| src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
+| src/routes/_modules/ | TanStack Router | createFileRoute |
 
 > [!WARNING]
-> NIEMALS UI-Komponenten direkt in src/app/ ablegen.
+> NIEMALS UI-Komponenten direkt in src/routes/ ablegen.
 
 ---
 

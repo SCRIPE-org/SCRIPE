@@ -82,9 +82,9 @@ For complete token values, dark/light theme classes, and card anatomy rules, see
 
 ## 6. Routes, identity and deployment
 
-- Keep the existing page and layout connectors under `src/app/`. Register each public, authenticated or menu-bound path in `src/core/config/app-route-manifest.ts` with the appropriate permissions. Check tenant and platform scope. The API enforces authorization.
+- Use native `createFileRoute` entries in `src/routes/**/*.tsx`. New protected pages go under `src/routes/_modules/`. Existing components in `src/app/` are imported views and layouts. Register each public, authenticated or menu-bound path in `src/core/config/app-route-manifest.ts` with the appropriate permissions. Check tenant and platform scope. The API enforces authorization.
 - Use the shared `@core/routing/navigation`, `@core/routing/link`, `@core/routing/image` and `@core/routing/dynamic` adapters. Never introduce Next imports in operational pages. The independent documentation portal still uses Next.js.
-- Run `pnpm --dir SCRIPE-Frontend routes` after changing page topology. Edit connector sources and `build-tools/generate-routes.mjs` as appropriate. Generated wrappers and `src/routeTree.gen.ts` must agree with the manifest after build.
+- Build before typechecking route changes. The Vite plugin updates `src/routeTree.gen.ts` during development and builds. Commit the tree with the source routes and verify parity through Vitest.
 - Test protected deep links, redirects, language and direction on refresh, EN/AR navigation and manual keyboard traversal. Cover both hub variants. Keep auth, locale and theme handling in the shared providers.
 - Development uses Vite on 3000 and the API on 5035. Treat all `VITE_*` and compatibility `NEXT_PUBLIC_*` settings as public. Keep identity relay keys server-only.
 - Ship `dist/` and `build-server/` together. Start the Node host with `pnpm start`. Route documents and first-party identity requests to the host, and the remaining API and WebSocket traffic to the backend. Static-only hosting breaks session handling and request-specific security headers.
@@ -92,10 +92,9 @@ For complete token values, dark/light theme classes, and card anatomy rules, see
 ## 7. Verification Gate
 
 ```bash
-pnpm --dir SCRIPE-Frontend routes:check
+pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend typecheck
 pnpm --dir SCRIPE-Frontend lint
-scripe build frontend
 
 # Run frontend test suite
 scripe test frontend
