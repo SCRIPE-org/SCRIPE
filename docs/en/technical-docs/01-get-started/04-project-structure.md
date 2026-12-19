@@ -10,7 +10,7 @@ SCRIPE is organized as a Git submodule monorepo with three main parts: the root 
 ```text
 SCRIPE/
 ├── SCRIPE-Backend/          # .NET 10 Backend (Git Submodule)
-├── SCRIPE-Frontend/         # Next.js 16 Frontend (Git Submodule)
+├── SCRIPE-Frontend/         # Vite + TanStack Router Frontend (Git Submodule)
 ├── tools/scripe-cli/        # CLI scaffolding tool
 ├── docs/                    # Technical documentation (67 files)
 ├── docs-commercial/         # Commercial documentation (25 files)
@@ -56,10 +56,10 @@ SCRIPE-Backend/
 ```text
 SCRIPE-Frontend/
 ├── src/
-│   ├── app/                            # Next.js App Router (connectors only)
-│   │   ├── (auth)/                     # Auth pages (login, register)
-│   │   ├── (modules)/                  # Module pages (admin, docs, etc.)
-│   │   └── layout.tsx                  # Root layout with providers
+│   ├── routes/                         # TanStack Router
+│   │   ├── _auth/                      # Auth pages
+│   │   ├── _modules/                   # Protected pages
+│   │   └── __root.tsx                  # Root layout
 │   │
 │   ├── core/                           # Shared infrastructure
 │   │   ├── ui/                         # Shadcn components (Button, Input, etc.)

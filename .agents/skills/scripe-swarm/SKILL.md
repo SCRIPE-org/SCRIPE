@@ -38,7 +38,7 @@ Activate only relevant departments, ensuring every significant responsibility ha
 | 1 | **Executive Management** | `exec-orchestrator`, `program-manager`, `product-lead`, `chief-architect` | Always active (right-sized for smaller scopes) |
 | 2 | **Research & Discovery** | `discovery-lead` | Unfamiliar codebases, impact mapping, spec analysis |
 | 3 | **Backend Engineering** | `backend-lead` | .NET 10, domain logic, CQRS, EF Core, APIs, infra |
-| 4 | **Frontend Engineering** | `frontend-lead` | Next.js 16, React 19, `@core/ui/*`, Nexus tokens, state |
+| 4 | **Frontend Engineering** | `frontend-lead` | Vite + TanStack Router, React 19, `@core/ui/*`, Nexus tokens, state |
 | 5 | **Mobile Engineering** | `mobile-lead` | Flutter Coach App (`SCRIPE-Coach-App/`), offline sync |
 | 6 | **Architecture & Code Review** | `review-lead` | Always active for any code/architecture change |
 | 7 | **Security & Privacy** | `security-lead` | Auth, PBAC, multi-tenancy, PII, crypto, exports, APIs |
@@ -156,7 +156,7 @@ Before declaring the mission complete, convene an uninvolved final-review team (
 When operating inside the **SCRIPE** monorepo, enforce every repository invariant alongside the Swarm Directive (details in [scripe-platform-integration.md](references/scripe-platform-integration.md)):
 - **CLI-First:** Route scaffolding, codegen, migrations, seeding, crypto, and checks through `scripe <cmd>`; report any CLI gaps per `.agents/rules/cli-feedback-and-evolution.md`.
 - **Backend:** .NET 10, 3-project module boundaries, AstraFlow 2.4.7 Total Ecosystem Lock, `Result<T>`, Dual-Mode Multi-DB (SQL Server / Oracle / PostgreSQL + `scripe db diff --all-providers`), `IIdempotentCommand`, `[AuditRedacted]`, Domain-First Naming (`BE-036`).
-- **Frontend:** Next.js 16 + React 19, strict 5-layer SOLID MVVM, sub-module isolation, 100% `@core/ui/*`, Nexus flat matte card tokens (`FE-037`), strict EN/AR locale parity (zero inline `isAr ?` ternaries), Domain-First Naming (`FE-034`).
+- **Frontend:** Vite + TanStack Router + React 19, strict 5-layer SOLID MVVM, sub-module isolation, 100% `@core/ui/*`, Nexus flat matte card tokens (`FE-037`), strict EN/AR locale parity (zero inline `isAr ?` ternaries), Domain-First Naming (`FE-034`).
 - **5-Stage Gate & UAT Readiness:** Pass `scripe build backend`, `scripe build frontend`, `scripe arch-check`, `scripe test --all`, `scripe check`, plus the 11-Point UAT Readiness & Seeding Protocol (permissions, features, quotas, menus, idempotent seeders, real browser UAT, Evidence Pack).
 - **Archify SSOT:** Publish architectural explainers/diagrams to `SCRIPE-Docs-Portal/public/archify-hub/` and register in `SCRIPE-Docs-Portal/src/data/archify-catalog.ts`.
 - **Companion Skills:** Inspect availability before using `/swarm`, `/brainstorming`, `/plan`, `/egm-review`, `/egm-bootstrap`, `/learn`, `/archify`, `/unslop`, `/playwright-e2e`, `/playwright-cli`, `/playwright-skill`, and all `scripe-*` domain skills.
@@ -198,5 +198,5 @@ If authorized to implement, execute through verification rather than stopping at
 | [organization-and-roles.md](references/organization-and-roles.md) | 11-department org tree, dynamic scaling tiers, `<= 24`-char roster catalog, model allocation matrix, executive charters, worker brief template |
 | [execution-board-and-handoffs.md](references/execution-board-and-handoffs.md) | Jira-style WP schema, state machine & rejection loop, parallel DAG, workspace/shared-file concurrency locks, 16-field handoff contract |
 | [quality-security-ux-gates.md](references/quality-security-ux-gates.md) | Code/Arch Review, Security veto charter, UI/UX evaluation, QA testing, visual screenshot spec, 8-label anti-hallucination rules, root-cause loop, fresh-eyes review |
-| [scripe-platform-integration.md](references/scripe-platform-integration.md) | SCRIPE CLI-first commands, .NET 10/AstraFlow/Next.js 16/Flutter/Multi-DB invariants, 11-point UAT & seeding, Archify SSOT, companion skills, 20-item deliverable checklist |
+| [scripe-platform-integration.md](references/scripe-platform-integration.md) | SCRIPE CLI-first commands, .NET 10/AstraFlow/Vite + TanStack Router/Flutter/Multi-DB invariants, 11-point UAT & seeding, Archify SSOT, companion skills, 20-item deliverable checklist |
 | [acceptance-criteria.md](references/acceptance-criteria.md) | Correct vs incorrect swarm execution patterns and validation scenarios |

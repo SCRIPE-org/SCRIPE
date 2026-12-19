@@ -6,7 +6,7 @@ Detailed options, wiring behaviors, and generated file structures for SCRIPE sca
 
 ## 1. `scripe new-module`
 
-Scaffolds a complete 3-project backend module and Next.js frontend sub-module.
+Scaffolds a complete 3-project backend module and Vite + TanStack Router frontend sub-module.
 
 ```bash
 scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
@@ -36,14 +36,14 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
   - `src/presentation/views/{Name}ListView.tsx`
   - `locales/{name}.en.ts` and `{name}.ar.ts`
   - `locales/index.ts`
-- `src/app/(modules)/{name}/page.tsx` (protected route)
+- `src/routes/_modules/{name}.tsx` (protected route)
 
 ### Auto-Wiring Effects
 - Appends projects to `SCRIPE-Backend.slnx`
 - Configures `AstraFlow.Generators` with `OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"` in `{Name}.Application.csproj`
 - Registers DbContext in `ModuleRegistration.cs`
 - Registers module receipt context `services.AddModuleReceiptContext<TContext>(ModuleName)` in `InfrastructureDI.cs` for ADR-040 durable idempotency
-- Adds route to Next.js navigation and permissions
+- Verify the native `createFileRoute` entry, menu and permission mapping. Build before typechecking, commit `src/routeTree.gen.ts` and verify parity with Vitest.
 - Registers locales in `core/locales/module-registry.ts`
 - Enforces Central Package Management (CPM) without hardcoded `Version` attributes
 - Records touched files in `.scripe/undo/<id>/manifest.json`

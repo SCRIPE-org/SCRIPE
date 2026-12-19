@@ -35,8 +35,10 @@ dotnet build SCRIPE-Backend.slnx -c Release
 ### Stage 2: Frontend Verification
 ```powershell
 pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend lint
 ```
-- **Pass Criteria:** Turbopack/Next.js build succeeds with static pages generated.
+- **Pass Criteria:** Vitest verifies committed route parity. Vite generates `src/routeTree.gen.ts` and `dist/` and the Node host compiles to `build-server/host.mjs`.
 - **Check for:** Broken `@core/ui/*` imports, DTO leaks in presentation layer, missing sub-module barrel exports.
 
 ### Stage 3: Database Migration Status

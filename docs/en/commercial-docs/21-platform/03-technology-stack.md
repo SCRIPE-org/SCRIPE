@@ -2,7 +2,7 @@
 
 A fully transparent breakdown of the exact frameworks, libraries, and open-source packages that run the SCRIPE core engine.
 
-We don't reinvent the wheel. SCRIPE acts as the ultimate architectural glue, seamlessly integrating the absolute best-in-class, battle-tested modern frameworks (.NET 10, Next.js 15, React 19) into a singular, cohesive enterprise vision.
+We don't reinvent the wheel. SCRIPE acts as the ultimate architectural glue, seamlessly integrating the absolute best-in-class, battle-tested modern frameworks (.NET 10, Vite + TanStack Router, React 19) into a singular, cohesive enterprise vision.
 
 ## The Backend Architecture Matrix
 
@@ -23,8 +23,8 @@ We don't reinvent the wheel. SCRIPE acts as the ultimate architectural glue, sea
 
 | Technology | Version | Purpose | Why Chosen |
 | --- | --- | --- | --- |
-| Next.js | 16 (App Router) | React framework | SSR, file-based routing, middleware, streaming |
-| React | 19 | UI library | Server components, concurrent features, hooks |
+| Vite | 8 | TanStack Router | React 19 + Node.js |
+| React | 19 | UI library | Concurrent features, hooks |
 | TypeScript | 5.8+ | Type safety | Compile-time error detection, better DX |
 | TanStack Query | v5 | Server state management | Auto-caching, background refetch, optimistic updates |
 | Zustand | 5+ | Client state management | Minimal boilerplate, no providers, persist middleware |

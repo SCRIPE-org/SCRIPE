@@ -17,7 +17,7 @@ SCRIPE — это не просто фреймворк; это мультипл�
 
 ## Детерминированный движок скаффолдинга
 
-Устраните архитектурное гниение в зародыше. SCRIPE CLI детерминированно выполняет сложные full-stack операции скаффолдинга — компилируя всё, от изолированных агрегатов Entity Framework до строго типизированных хранилищ Next.js Zustand — в абсолютном физическом соответствии со строгими примитивами Clean Architecture.
+Устраните архитектурное гниение в зародыше. SCRIPE CLI детерминированно выполняет сложные full-stack операции скаффолдинга — компилируя всё, от изолированных агрегатов Entity Framework до строго типизированных хранилищ Vite + TanStack Router Zustand — в абсолютном физическом соответствии со строгими примитивами Clean Architecture.
 
 ### Step 1: 1. Определение целевого домена
 
@@ -60,7 +60,7 @@ $ pnpm run cli module new EnterpriseBilling
 ✓ Created Presentation Layer [EnterpriseBilling.Presentation]
   → Controllers/BillingController.cs (JWT Secured)
   
-✓ Created Next.js Frontend [EnterpriseBilling.UI]
+✓ Created Vite + TanStack Router Frontend [EnterpriseBilling.UI]
   → domain/entities/BillingAccount.ts (Zod Schema)
   → presentation/viewmodels/useBillingViewModel.ts (TanStack Query)
   → presentation/views/BillingDashboardView.tsx (Tailwind UI)
@@ -77,7 +77,7 @@ $ pnpm run cli module new EnterpriseBilling
 | Пайплайн приложения | 4 файла пайплайна | Команда создания + обработчик, запрос списка + обработчик, строгая Fluent Validation. |
 | Инфраструктурный слой | 4 конкретных файла | Реализация репозитория, маппинг EF Core, разрешение DI, сидирование разрешений. |
 | Слой представления | 5 модульных файлов | Схема Zod, интеграция TanStack Query, View, оркестратор ViewModel, реестр DI. |
-| Связующий роутинг | 1 точка входа | Layout Next.js App Router и динамический коннектор данных. |
+| Связующий роутинг | 1 точка входа | Layout TanStack Router и динамический коннектор данных. |
 
 ## Неограниченная расширяемость шаблонов
 

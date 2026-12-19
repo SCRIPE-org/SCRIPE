@@ -96,7 +96,7 @@ Injectez des bases de données Docker éphémères à l'aide de Testcontainers. 
 
 ### Step 4: 4. Automatisation Cross-Browser Automatisée
 
-Déclenchez des clusters massifs de navigateurs Playwright. Des travailleurs Chromium (sans interface / headless) s'attaquent sans relche à l'interface utilisateur Next.js compilée, interagissant agressivement avec chaque composant React pour certifier définitivement le parcours utilisateur (user journey) de bout en bout.
+Déclenchez des clusters massifs de navigateurs Playwright. Des travailleurs Chromium (sans interface / headless) s'attaquent sans relche à l'interface utilisateur Vite + TanStack Router compilée, interagissant agressivement avec chaque composant React pour certifier définitivement le parcours utilisateur (user journey) de bout en bout.
 
 > [!TIP]
 > Directive Architecturale : Ne visez pas les métriques de vanité. Appliquez une ligne de base absolue de 100 % de couverture pour les Entités de Domaine de base et les Gestionnaires CQRS, en utilisant des clusters d'UI Playwright pour couvrir la surface de Présentation.

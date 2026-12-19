@@ -39,7 +39,6 @@ El centro de control de paneles se integra con SignalR para proporcionar actuali
 
 <!-- useDashboardRealtime.ts -->
 ```typescript
-"use client";
 import { useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSignalR } from "@core/hooks/useSignalR";
@@ -186,7 +185,6 @@ Cada hook de ViewModel ahora importa su repositorio dedicado del contenedor DI e
 
 <!-- ViewModel Pattern — useAuditViewModel.ts -->
 ```typescript
-"use client";
 import { systemContainer } from "@modules/system/di";
 import { useQuery } from "@tanstack/react-query";
 

@@ -2,7 +2,7 @@
 
 - [架构概述](./01-overview.md) -- 整洁架构分层、后端管道、前端 SOLID 流程和模块边界规则。
 - [后端架构](./02-backend.md) -- Program.cs 解剖、中间件管道、DI 服务映射、模块注册模式和控制器目录。
-- [前端架构](./03-frontend.md) -- SOLID View/ViewModel 模式、模块结构以及用于 Next.js 集成的连接器模式。
+- [前端架构](./03-frontend.md) -- SOLID View/ViewModel 模式、模块结构以及用于 Vite + TanStack Router 集成的连接器模式。
 - [CQRS 模式](./04-cqrs.md) -- 通过 SCRIPE mediator 管道、行为 (Behaviors)、验证和缓存实现命令查询职责分离。
 - [模块系统](./05-modules.md) -- 模块隔离规则、后端/前端模板、模块注册表和跨模块通信。
 - [SOLID 视图/视图模型](./06-solid-pattern.md) -- 页面类型场景：CRUD 列表、仪表盘、个人资料、设置、向导和报表构建器。

@@ -216,10 +216,10 @@ colors: {
 | @core/ui/ | Shared, generic, reusable across all modules | Button, Input, Dialog, Toast |
 | @core/ui/ (extended) | Generic but complex; module-agnostic | GenericSelect, DataTable, FormDialog |
 | @modules/{name}/components/ | Domain-specific, only this module uses | AdminCard, TenantBadge, RolePicker |
-| src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
+| src/routes/_modules/ | TanStack Router | createFileRoute |
 
 > [!WARNING]
-> 永远不得在 src/app/ (Next.js 路由核心) 内存放独立的业务逻辑或提取的组件代码。
+> 永远不得在 src/routes/ (Vite + TanStack Router 路由核心) 内存放独立的业务逻辑或提取的组件代码。
 
 ---
 

@@ -72,7 +72,7 @@ Vor-Ort-Inkubation und hochspezialisierte, maßgeschneiderte Modulentwicklung.
 
 ## Major Version Migrationshilfe
 
-Der Übergang zu neuen Hauptversionen von .NET oder Next.js kann riskant sein. Professional- und Enterprise-Tiers beinhalten dedizierte technische Überprüfungsstunden, um sicherzustellen, dass Ihre Major-Version-Upgrades fehlerfrei und ohne Ausfallzeiten ausgeführt werden.
+Der Übergang zu neuen Hauptversionen von .NET oder Vite + TanStack Router kann riskant sein. Professional- und Enterprise-Tiers beinhalten dedizierte technische Überprüfungsstunden, um sicherzustellen, dass Ihre Major-Version-Upgrades fehlerfrei und ohne Ausfallzeiten ausgeführt werden.
 
 > [!TIP]
 > Stellen Sie sicher, dass Ihre Organisation eine Stufe wählt, die der operativen Kritikalität Ihres Deployments entspricht.

@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthState>()(
 | SSR Fallback | Returns key itself during SSR | Graceful degradation |
 
 > [!WARNING]
-> 请勿在 src/app/ 中使用 [locale] 文件夹！本地化是通过 LanguageProvider 上下文处理的，而不是基于文件的路由。没有 next-intl，没有 next-i18next，也没有基于 URL 的语言（例如 /en/, /zh/）。
+> 请勿在 src/routes/ 中使用 [locale] 文件夹！本地化是通过 LanguageProvider 上下文处理的，而不是基于文件的路由。没有 next-intl，没有 next-i18next，也没有基于 URL 的语言（例如 /en/, /zh/）。
 
 ---
 

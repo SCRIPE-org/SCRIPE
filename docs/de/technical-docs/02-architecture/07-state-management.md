@@ -136,7 +136,7 @@ Die Lokalisierung nutzt einen benutzerdefinierten LanguageProvider mit localStor
 | SSR Fallback | Returns key itself during SSR | Graceful degradation |
 
 > [!WARNING]
-> Verwenden Sie KEINE [locale]-Ordner in src/app/! Die Lokalisierung wird über den LanguageProvider-Context und nicht über dateibasiertes Routing abgewickelt. Kein next-intl, kein next-i18next, keine URL-basierte Sprache (/en/, /de/).
+> Verwenden Sie KEINE [locale]-Ordner in src/routes/! Die Lokalisierung wird über den LanguageProvider-Context und nicht über dateibasiertes Routing abgewickelt. Kein next-intl, kein next-i18next, keine URL-basierte Sprache (/en/, /de/).
 
 ---
 

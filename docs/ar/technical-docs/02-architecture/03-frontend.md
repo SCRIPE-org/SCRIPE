@@ -1,8 +1,16 @@
 # بنية الواجهة الأمامية
 
-نمط View/ViewModel متوافق مع مبادئ SOLID، هيكل الوحدة، ونمط الموصل لتكامل Next.js.
+> عرّف المسارات الجديدة باستخدام `createFileRoute` داخل `src/routes/_modules/`. تولّد إضافة Vite ملف `src/routeTree.gen.ts` أثناء التطوير والبناء. احفظ الملف مع المسارات في Git وتحقق من تطابقها باستخدام Vitest. انشر `dist/` و`build-server/` معًا.
 
-تم بناء واجهة SCRIPE الأمامية باستخدام Next.js 16 باتباع نمط View/ViewModel الصارم والمتوافق مع مبادئ SOLID. تتكون كل صفحة من واجهة مستخدم نقية (View) تفوض جميع المنطق إلى خطافات (Hooks) الـ ViewModel. يضمن هذا الفصل قابلية الاختبار، وإعادة الاستخدام، وقابلية الصيانة.
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
+
+نمط View/ViewModel متوافق مع مبادئ SOLID، هيكل الوحدة، ونمط الموصل لتكامل Vite + TanStack Router.
+
+تم بناء واجهة SCRIPE الأمامية باستخدام Vite + TanStack Router باتباع نمط View/ViewModel الصارم والمتوافق مع مبادئ SOLID. تتكون كل صفحة من واجهة مستخدم نقية (View) تفوض جميع المنطق إلى خطافات (Hooks) الـ ViewModel. يضمن هذا الفصل قابلية الاختبار، وإعادة الاستخدام، وقابلية الصيانة.
 
 ## نمط View/ViewModel المتوافق مع مبادئ SOLID
 
@@ -31,7 +39,6 @@
 <!-- UserManagementView.tsx — Pure UI View -->
 <!-- highlight lines: 4, 8, 9, 10 -->
 ```typescript
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -112,30 +119,24 @@ module/
 
 ## نمط الموصل (Connector)
 
-يفصل نمط الموصل صفحات موجه تطبيق Next.js (مكونات الخادم) عن Views الوحدة (مكونات العميل). الصفحات في src/app/ عبارة عن موصلات نحيفة تقوم باستيراد وتصيير الـ Views الخاصة بالوحدة. وهي تتعامل فقط مع التوجيه، والبيانات الوصفية، ومعلمات URL.
+يفصل نمط الموصل صفحات موجه تطبيق Vite + TanStack Router (مكونات React) عن Views الوحدة (مكونات العميل). الصفحات في src/routes/ عبارة عن موصلات نحيفة تقوم باستيراد وتصيير الـ Views الخاصة بالوحدة. وهي تتعامل فقط مع التوجيه، والبيانات الوصفية، ومعلمات URL.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Server component. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
 
 ```typescript
 // src/modules/admin/user-management/src/presentation/views/UserManagementView.tsx
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -148,7 +149,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> لا تضع أبداً منطق الأعمال، أو جلب البيانات، أو النماذج، أو إدارة الحالة في ملفات src/app/. هذه مكونات خادم تقوم فقط بربط المسارات بـ Views الوحدة.
+> لا تضع أبداً منطق الأعمال، أو جلب البيانات، أو النماذج، أو إدارة الحالة في ملفات src/routes/. هذه مكونات خادم تقوم فقط بربط المسارات بـ Views الوحدة.
 
 ---
 

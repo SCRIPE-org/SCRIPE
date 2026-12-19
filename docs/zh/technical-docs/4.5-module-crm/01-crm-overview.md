@@ -6,7 +6,7 @@ SCRIPE CRM 模块是专为体育组织、场馆运营方和职业俱乐部设计
 
 ## 架构基石与系统边界
 
-基于 .NET 10 清洁架构、AstraFlow CQRS 和 Next.js 16 MVVM 构建，具备多数据库架构隔离（PostgreSQL 18、SQL Server、Oracle）。遵循 D5/B 核心不变式，模块间严禁物理外键，全部通过逻辑 GUID 与 PartyKernel、Identity 和 WorkManagement 协同交互。
+基于 .NET 10 清洁架构、AstraFlow CQRS 和 Vite + TanStack Router MVVM 构建，具备多数据库架构隔离（PostgreSQL 18、SQL Server、Oracle）。遵循 D5/B 核心不变式，模块间严禁物理外键，全部通过逻辑 GUID 与 PartyKernel、Identity 和 WorkManagement 协同交互。
 
 ### Building 企业客户 360
 

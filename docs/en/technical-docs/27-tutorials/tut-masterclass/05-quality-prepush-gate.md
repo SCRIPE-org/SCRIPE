@@ -2,7 +2,7 @@
 
 Zero-defect engineering: Enforcing the ironclad verification battery spanning lint, format, backend compilation, frontend build, and 7-language parity.
 
-In SCRIPE's enterprise delivery lifecycle, no pull request may merge without passing the Universal Verification Gate. In this tutorial, you will walk through the 5 stages of the gate: linting with Oxlint, Prettier formatting checks, .NET 9 compilation with zero warnings, Next.js 15 Turbopack builds, and deep 7-language localization parity auditing.
+In SCRIPE's enterprise delivery lifecycle, no pull request may merge without passing the Universal Verification Gate. In this tutorial, you will walk through the 5 stages of the gate: linting with Oxlint, Oxfmt formatting checks, .NET 10 compilation with zero warnings, Vite builds, and deep 7-language localization parity auditing.
 
 **Master Class: Universal 5-Stage Verification Gate**
 

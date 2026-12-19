@@ -22,7 +22,7 @@ Classify incoming requests into one or more domains and invoke the specialized s
 | CQRS, events, validators, DTOs, mappers | `scripe-codegen` | `scripe new-event`, `scripe new-cqrs`, `scripe new-validator`, `scripe new-dto` |
 | Migrations, seeders, schema updates, outbox | `scripe-database` | `scripe db add-migration`, `scripe db update`, `scripe db status`, `scripe db outbox` |
 | .NET 10 backend logic, handlers, AstraFlow | `scripe-backend` | `scripe astraflow`, `scripe build backend`, `scripe test backend` |
-| Next.js 16 UI, MVVM, Nexus tokens, `@core/ui` | `scripe-frontend` | `scripe new-component`, `scripe new-hook`, `scripe build frontend` |
+| Vite + TanStack Router UI, MVVM, Nexus tokens, `@core/ui` | `scripe-frontend` | `scripe new-component`, `scripe new-hook`, `scripe build frontend` |
 | Verification, tests, linting, architecture check | `scripe-quality` | `scripe arch-check`, `scripe check`, `scripe test --all` |
 | Security, PBAC permissions, AES encryption, keys | `scripe-security-crypto` | `scripe crypto status\|rotate\|verify`, `scripe list permissions` |
 | Docker, environments, appsettings, packages | `scripe-devops-infra` | `scripe docker up`, `scripe env validate`, `scripe add-pkg`, `scripe health` |

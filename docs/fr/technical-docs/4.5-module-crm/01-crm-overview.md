@@ -6,7 +6,7 @@ Le module SCRIPE CRM est le moteur commercial central destiné aux organisations
 
 ## Fondations Architecturales & Périmètres du Système
 
-Conçu selon la Clean Architecture .NET 10, AstraFlow CQRS et Next.js 16 MVVM avec isolation multi-DB (moteur PostgreSQL 18, SQL Server, Oracle). Conformément à l'invariante D5/B, aucun lien physique de clé étrangère n'existe entre modules ; les dépendances reposent sur des GUID logiques avec PartyKernel, Identity et WorkManagement.
+Conçu selon la Clean Architecture .NET 10, AstraFlow CQRS et Vite + TanStack Router MVVM avec isolation multi-DB (moteur PostgreSQL 18, SQL Server, Oracle). Conformément à l'invariante D5/B, aucun lien physique de clé étrangère n'existe entre modules ; les dépendances reposent sur des GUID logiques avec PartyKernel, Identity et WorkManagement.
 
 ### Building Comptes Commerciaux 360
 

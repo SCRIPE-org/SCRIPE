@@ -500,7 +500,7 @@ graph TD
 <!-- useTenantResolution.ts (Client Domain Sniffer) -->
 ```typescript
 const hostname = window.location.hostname;
-const isPlatform = hostname === "localhost" || hostname === process.env.NEXT_PUBLIC_APP_URL;
+const isPlatform = hostname === "localhost" || hostname === new URL(import.meta.env.VITE_APP_URL || window.location.origin).hostname;
 
 if (isPlatform) {
   loadPlatformBranding();

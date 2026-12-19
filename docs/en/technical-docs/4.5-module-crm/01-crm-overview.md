@@ -6,7 +6,7 @@ The SCRIPE CRM module is the central commercial operating engine designed for sp
 
 ## Architectural Foundations & System Boundaries
 
-Built on Clean Architecture .NET 10, AstraFlow CQRS, Next.js 16 MVVM, and multi-DB schema isolation (PostgreSQL 18 runtime engine, SQL Server, Oracle). In accordance with Platform Invariant D5/B, the CRM module maintains zero physical cross-module foreign keys, utilizing logical GUID contracts with PartyKernel (Party identities), Identity (Users/Tenants), and WorkManagement (Follow-up Tasks).
+Built on Clean Architecture .NET 10, AstraFlow CQRS, Vite + TanStack Router MVVM, and multi-DB schema isolation (PostgreSQL 18 runtime engine, SQL Server, Oracle). In accordance with Platform Invariant D5/B, the CRM module maintains zero physical cross-module foreign keys, utilizing logical GUID contracts with PartyKernel (Party identities), Identity (Users/Tenants), and WorkManagement (Follow-up Tasks).
 
 ### Building Commercial Accounts 360
 

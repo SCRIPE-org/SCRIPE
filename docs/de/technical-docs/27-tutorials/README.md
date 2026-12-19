@@ -11,7 +11,7 @@
   - [Benutzerdefinierte Felder & Plugins Reise](./05-user-journey-custom-fields-plugins.md) -- Umfassendes Tutorial zur Erweiterung von Plattformentitäten mit dynamischen, verschlüsselten benutzerdefinierten Feldern und Registrierung von Sandbox-Plugins.
   - [Compliance & Governance Reise](./06-user-journey-compliance-governance.md) -- Operative Masterclass für Datenschutzbeauftragte zu DSGVO-Recht auf Löschung, Audit-Forensik und SOC2-Nachweisprotokollierung.
 - **Entwickler-Tools Master Class**
-  - [Meisterklasse: End-to-End Modul-Generierung](./01-master-module-generation.md) -- Schritt-für-Schritt-Meisterklasse: Erstellung eines produktionsreifen Invoicing-Moduls mit CQRS-Handlern, Multi-DB-Migrationen und Next.js-MVVM-Frontend.
+  - [Meisterklasse: End-to-End Modul-Generierung](./01-master-module-generation.md) -- Schritt-für-Schritt-Meisterklasse: Erstellung eines produktionsreifen Invoicing-Moduls mit CQRS-Handlern, Multi-DB-Migrationen und Vite + TanStack Router-MVVM-Frontend.
   - [Meisterklasse: Multi-DB-Migrationen & Umschlagverschlüsselung](./02-database-crypto-migrations.md) -- Architekturleitfaden: Verwaltung von Multi-Datenbank-Migrationen über PostgreSQL, SQL Server und Oracle mit Umschlagverschlüsselung auf Feldebene.
   - [Meisterklasse: Visuelle relationale Modellierung auf dem Studio-Canvas](./03-studio-schema-canvas.md) -- Beherrschung komplexen Schema-Designs: Visualisierung von 1:1-, 1:N- und N:N-Beziehungen, Krähenfuß-Notation und Soft-Delete-Indizes.
   - [Meisterklasse: Universelles 5-Stufen-Verifikationstor](./04-quality-prepush-gate.md) -- Null-Fehler-Entwicklung: Durchsetzung der eisernen Verifikationsbatterie über Linting, Formatierung, Backend-, Frontend-Builds und 7-Sprachen-Parität.

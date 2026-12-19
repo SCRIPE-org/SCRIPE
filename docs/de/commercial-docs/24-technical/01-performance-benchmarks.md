@@ -38,15 +38,15 @@ Wir fragen die Datenbank nicht ab, es sei denn, es ist zwingend erforderlich. SC
 | Bulk insert | 10,000 rows | < 500ms | EF Core BulkExtensions |
 | Full-text search | 100K rows | < 50ms | Database full-text index |
 
-## Next.js Rendering-Engine
+## Vite + TanStack Router Rendering-Engine
 
 | Metric | Target | Strategy |
 | --- | --- | --- |
-| LCP | < 2.5s | Server Components, streaming SSR |
+| LCP | < 2.5s | React.lazy + TanStack Router |
 | FID | < 100ms | Code splitting, lazy module loading |
 | CLS | < 0.1 | Fixed dimensions, font preloading |
 | Bundle size (initial) | < 100 KB | Tree shaking, dynamic imports |
-| Build time | < 15s | Turbopack, incremental builds |
+| Build time | < 15s | Vite, incremental builds |
 | Route navigation | < 200ms | Prefetching, client-side caching |
 
 ## Unendliche horizontale Skalierung

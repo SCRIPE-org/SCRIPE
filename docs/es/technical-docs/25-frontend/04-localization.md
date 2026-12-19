@@ -2,7 +2,7 @@
 
 La función t(), el manejador RTL, los diccionarios y cómo internacionalizar un módulo.
 
-Solución de alto rendimiento de React Context que previene el parpadeo en la pantalla durante las recargas de Next.js.
+Solución de alto rendimiento de React Context que previene el parpadeo en la pantalla durante las recargas de Vite + TanStack Router.
 
 ## Arquitectura
 

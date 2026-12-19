@@ -55,7 +55,7 @@ SCRIPE ist darauf ausgelegt, außerordentlich ressourceneffizient zu sein. Währ
 - Port 443 (HTTPS) — Erforderlich für alle Produktions-Deployments
 - Port 80 (HTTP) — Umleitung (Redirect) nur auf HTTPS
 - Port 5000/5001 — Kestrel Backend (hinter Reverse Proxy)
-- Port 3000 — Next.js Frontend (hinter Reverse Proxy)
+- Port 3000 — Vite + TanStack Router Frontend (hinter Reverse Proxy)
 - Port 6379 — Redis (nur im internen Netzwerk)
 - Port 1433/5432/1521 — Datenbank (nur im internen Netzwerk)
 - WebSocket-Unterstützung — Erforderlich für SignalR Echtzeitfunktionen

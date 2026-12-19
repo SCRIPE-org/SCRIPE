@@ -60,7 +60,7 @@ Developers can instantly visualize both LTR and RTL layouts side-by-side during 
 
 ## Zero-Latency UI Translations
 
-The Next.js frontend leverages a highly optimized, context-driven translation provider. It dynamically loads highly compartmentalized JSON dictionaries, ensuring zero-latency language switching without incurring massive bundle size penalties.
+The Vite + TanStack Router frontend leverages a highly optimized, context-driven translation provider. It dynamically loads highly compartmentalized JSON dictionaries, ensuring zero-latency language switching without incurring massive bundle size penalties.
 
 <!-- Frontend Language Context Usage -->
 ```typescript

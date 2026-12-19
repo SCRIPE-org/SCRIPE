@@ -8,7 +8,7 @@
 
 ### 什么是 SCRIPE？
 
-SCRIPE 是一套构建在 .NET 10 和 Next.js 15 之上的企业级模块化 ERP 平台。它提供了一个生产就绪的基础，包含整洁架构 (Clean Architecture)、多租户支持、基于角色的访问控制 (RBAC)、实时通信能力以及一个不断增长的业务模块目录——所有这些都来自单一的代码库，且同时支持单体、网关和微服务部署模式。
+SCRIPE 是一套构建在 .NET 10 和 Vite + TanStack Router 之上的企业级模块化 ERP 平台。它提供了一个生产就绪的基础，包含整洁架构 (Clean Architecture)、多租户支持、基于角色的访问控制 (RBAC)、实时通信能力以及一个不断增长的业务模块目录——所有这些都来自单一的代码库，且同时支持单体、网关和微服务部署模式。
 
 ### SCRIPE 是为谁设计的？
 
@@ -30,7 +30,7 @@ SCRIPE 在设计上是与行业无关的。其模块化架构允许您为医疗�
 
 ### SCRIPE 使用什么技术栈？
 
-后端构建在 ASP.NET Core (.NET 10) 之上，搭配 Entity Framework Core、SCRIPE mediator (用于 CQRS) 和 FluentValidation。前端使用 Next.js 15，结合 TypeScript、TanStack Query、Zustand 以及基于 Radix UI 构建的定制设计系统。实时功能由 SignalR WebSockets 提供支持，平台支持使用 Docker 容器化进行部署。
+后端构建在 ASP.NET Core (.NET 10) 之上，搭配 Entity Framework Core、SCRIPE mediator (用于 CQRS) 和 FluentValidation。前端使用 Vite + TanStack Router，结合 TypeScript、TanStack Query、Zustand 以及基于 Radix UI 构建的定制设计系统。实时功能由 SignalR WebSockets 提供支持，平台支持使用 Docker 容器化进行部署。
 
 ### SCRIPE 能从单体架构扩展到微服务吗？
 
@@ -96,7 +96,7 @@ SCRIPE 包含一个内置的基于 JWT 的身份验证系统，支持双重身�
 
 ### SCRIPE 多久更新一次？
 
-SCRIPE 遵循定期的发布节奏：每 2-4 周发布一次次要更新，主要版本的发布则与 .NET 和 Next.js 的版本周期保持一致。每个版本都包含详细的更新日志、迁移指南和向后兼容性说明。安全补丁会根据需要发布，通常在漏洞披露后的 48 小时内完成。企业级客户能提前访问候选版本 (Release candidates)。
+SCRIPE 遵循定期的发布节奏：每 2-4 周发布一次次要更新，主要版本的发布则与 .NET 和 Vite + TanStack Router 的版本周期保持一致。每个版本都包含详细的更新日志、迁移指南和向后兼容性说明。安全补丁会根据需要发布，通常在漏洞披露后的 48 小时内完成。企业级客户能提前访问候选版本 (Release candidates)。
 
 ### SCRIPE 如何处理破坏性变更 (Breaking changes)？
 

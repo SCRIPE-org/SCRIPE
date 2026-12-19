@@ -60,7 +60,7 @@ public class Department : AuditableEntity
 
 ## 零延迟 UI 翻译
 
-Next.js 前端利用高度优化、上下文驱动的翻译 Provider。它动态加载高度分隔的 JSON 字典，确保零延迟的语言切换，而不会造成巨大的代码包体积损失。
+Vite + TanStack Router 前端利用高度优化、上下文驱动的翻译 Provider。它动态加载高度分隔的 JSON 字典，确保零延迟的语言切换，而不会造成巨大的代码包体积损失。
 
 <!-- Frontend Language Context Usage -->
 ```typescript

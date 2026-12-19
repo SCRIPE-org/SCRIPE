@@ -21,7 +21,7 @@ Closes #<!-- Issue Number -->
 
 - [ ] Meta-Repo / Root orchestration (`AGENTS.md`, `scripe.config.json`, Compose)
 - [ ] `SCRIPE-Backend` (.NET 10 Web API)
-- [ ] `SCRIPE-Frontend` (Next.js 16 Web Portal)
+- [ ] `SCRIPE-Frontend` (Vite + TanStack Router Web Portal)
 - [ ] `SCRIPE-Coach-App` (Flutter Mobile App)
 - [ ] `SCRIPE-Dev-Tools` (CLI & Studio)
 - [ ] `SCRIPE-Website` (Public Portal)

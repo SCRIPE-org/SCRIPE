@@ -1,8 +1,16 @@
 # Frontend-Architektur
 
-SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Next.js-Integration.
+> Definiere neue Routen mit `createFileRoute` unter `src/routes/_modules/`. Das Vite-Plugin erzeugt `src/routeTree.gen.ts` bei Entwicklung und Build. Checke die Datei ein und prüfe die Übereinstimmung mit Vitest. Stelle `dist/` und `build-server/` gemeinsam bereit.
 
-Das SCRIPE-Frontend basiert auf Next.js 16 (App Router) und folgt einem strengen SOLID View/ViewModel-Muster. Jede Seite besteht aus einer reinen UI-View, die die gesamte Logik an ViewModel-Hooks delegiert. Diese Trennung gewährleistet Testbarkeit, Wiederverwendbarkeit und Wartbarkeit.
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
+
+SOLID View/ViewModel-Muster, Modulstruktur und das Connector-Muster für die Vite + TanStack Router-Integration.
+
+Das SCRIPE-Frontend basiert auf Vite + TanStack Router und folgt einem strengen SOLID View/ViewModel-Muster. Jede Seite besteht aus einer reinen UI-View, die die gesamte Logik an ViewModel-Hooks delegiert. Diese Trennung gewährleistet Testbarkeit, Wiederverwendbarkeit und Wartbarkeit.
 
 ## SOLID View/ViewModel-Muster
 
@@ -31,7 +39,6 @@ Das SOLID-Muster stellt sicher, dass jeder Teil der Benutzeroberfläche eine ein
 <!-- UserManagementView.tsx — Pure UI View -->
 <!-- highlight lines: 4, 8, 9, 10 -->
 ```typescript
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -112,30 +119,24 @@ module/
 
 ## Connector-Muster
 
-Das Connector-Muster trennt Next.js App Router-Seiten (Server Components) von Modul-Views (Client Components). Seiten in src/app/ sind dünne Konnektoren, die Modul-Views importieren und rendern. Sie verarbeiten nur Routing, Metadaten und URL-Parameter.
+Das Connector-Muster trennt TanStack Router-Seiten (React components) von Modul-Views (Client Components). Seiten in src/routes/ sind dünne Konnektoren, die Modul-Views importieren und rendern. Sie verarbeiten nur Routing, Metadaten und URL-Parameter.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Server component. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
 
 ```typescript
 // src/modules/admin/user-management/src/presentation/views/UserManagementView.tsx
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -148,7 +149,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> Legen Sie NIEMALS Geschäftslogik, Datenabrufe, Formulare oder State-Management in Dateien unter src/app/ ab. Dies sind Server Components, die nur Routen mit Modul-Views verbinden.
+> Legen Sie NIEMALS Geschäftslogik, Datenabrufe, Formulare oder State-Management in Dateien unter src/routes/ ab. Dies sind React components, die nur Routen mit Modul-Views verbinden.
 
 ---
 

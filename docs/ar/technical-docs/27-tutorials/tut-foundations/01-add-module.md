@@ -36,9 +36,9 @@
 
 اربط الخدمة والمستودع الجديدين في حاوية di.ts الخاصة بالوحدة باستخدام دوال الجلب البطيء.
 
-### Step 7: الخطوة 7: تكامل صفحة مسار Next.js
+### Step 7: الخطوة 7: تكامل صفحة مسار Vite + TanStack Router
 
-اكشف الميزة عبر موجه التطبيقات لـ Next.js تحت src/app/(modules)/{route}/page.tsx مع البيانات الوصفية المناسبة.
+اكشف الميزة عبر موجه التطبيقات لـ Vite + TanStack Router تحت src/routes/_modules/{route}.tsx مع البيانات الوصفية المناسبة.
 
 ## الخطوة 1: بنية الدليل والهيكل الهرمي للملفات
 
@@ -219,7 +219,6 @@ export const container: InventoryContainer = new Proxy({} as InventoryContainer,
 
 <!-- products/src/presentation/viewmodels/useProductListViewModel.ts — Orchestrator -->
 ```typescript
-'use client';
 import { useCrudViewModel } from '@core/crud';
 import { container } from '../../../../di';
 
@@ -255,7 +254,6 @@ export function useProductListViewModel() {
 
 <!-- products/src/presentation/views/ProductListView.tsx — Pure UI (~20 lines) -->
 ```tsx
-'use client';
 import { GenericCrudView } from '@core/crud';
 import { useProductListViewModel } from '../viewmodels/useProductListViewModel';
 
@@ -279,19 +277,15 @@ export function ProductListView() {
 
 ## الخطوة 7: ربط صفحة موجه التطبيق
 
-<!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx
-import { Metadata } from 'next';
+// src/routes/_modules/inventory.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { ProductListView } from '@modules/inventory';
 
-export const metadata: Metadata = {
-  title: 'Inventory | SCRIPE',
-  description: 'Manage products and inventory',
-};
-
-export default function InventoryPage() {
-  return <ProductListView />;
-}
+export const Route = createFileRoute('/_modules/inventory')({
+  component: ProductListView,
+  head: () => ({ meta: [{ title: 'Inventory | SCRIPE' }] }),
+});
 ```
 
 > [!TIP]

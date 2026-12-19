@@ -8,7 +8,7 @@ Antworten auf die am häufigsten gestellten Fragen zu Architektur, Lizenzierung,
 
 ### Was ist SCRIPE?
 
-SCRIPE ist eine modulare Enterprise-ERP-Plattform, basierend auf .NET 10 und Next.js 15. Sie bietet ein produktionsreifes Fundament mit Clean Architecture, Mandantenfähigkeit, rollenbasierter Zugriffskontrolle (RBAC), Echtzeitfunktionen und einem wachsenden Katalog an Geschäftsmodulen – alles aus einer einzigen Codebasis, die Monolith-, Gateway- und Microservice-Deployments unterstützt.
+SCRIPE ist eine modulare Enterprise-ERP-Plattform, basierend auf .NET 10 und Vite + TanStack Router. Sie bietet ein produktionsreifes Fundament mit Clean Architecture, Mandantenfähigkeit, rollenbasierter Zugriffskontrolle (RBAC), Echtzeitfunktionen und einem wachsenden Katalog an Geschäftsmodulen – alles aus einer einzigen Codebasis, die Monolith-, Gateway- und Microservice-Deployments unterstützt.
 
 ### Für wen ist SCRIPE konzipiert?
 
@@ -30,7 +30,7 @@ Sie können SCRIPE lokal in unter 15 Minuten ausführen. Klonen Sie das Reposito
 
 ### Welchen Technologie-Stack verwendet SCRIPE?
 
-Das Backend basiert auf ASP.NET Core (.NET 10) mit Entity Framework Core, SCRIPE mediator (CQRS) und FluentValidation. Das Frontend nutzt Next.js 15 mit TypeScript, TanStack Query, Zustand und einem benutzerdefinierten Designsystem auf Basis von Radix UI. Echtzeitfunktionen werden von SignalR WebSockets betrieben, und die Plattform unterstützt die Docker-Containerisierung für Deployments.
+Das Backend basiert auf ASP.NET Core (.NET 10) mit Entity Framework Core, SCRIPE mediator (CQRS) und FluentValidation. Das Frontend nutzt Vite + TanStack Router mit TypeScript, TanStack Query, Zustand und einem benutzerdefinierten Designsystem auf Basis von Radix UI. Echtzeitfunktionen werden von SignalR WebSockets betrieben, und die Plattform unterstützt die Docker-Containerisierung für Deployments.
 
 ### Kann SCRIPE vom Monolithen zu Microservices skalieren?
 
@@ -96,7 +96,7 @@ SCRIPE beinhaltet ein integriertes JWT-basiertes Authentifizierungssystem mit Un
 
 ### Wie oft wird SCRIPE aktualisiert?
 
-SCRIPE folgt einem regelmäßigen Release-Rhythmus mit kleinen Updates alle 2-4 Wochen und Hauptversions-Releases, die an die Versionszyklen von .NET und Next.js angepasst sind. Jeder Release enthält detaillierte Changelogs, Migrationsleitfäden und Rückwärtskompatibilitäts-Hinweise. Sicherheitspatches werden bei Bedarf veröffentlicht, in der Regel innerhalb von 48 Stunden nach Offenlegung einer Schwachstelle. Enterprise-Kunden erhalten vorab Zugriff auf Release Candidates.
+SCRIPE folgt einem regelmäßigen Release-Rhythmus mit kleinen Updates alle 2-4 Wochen und Hauptversions-Releases, die an die Versionszyklen von .NET und Vite + TanStack Router angepasst sind. Jeder Release enthält detaillierte Changelogs, Migrationsleitfäden und Rückwärtskompatibilitäts-Hinweise. Sicherheitspatches werden bei Bedarf veröffentlicht, in der Regel innerhalb von 48 Stunden nach Offenlegung einer Schwachstelle. Enterprise-Kunden erhalten vorab Zugriff auf Release Candidates.
 
 ### Wie geht SCRIPE mit Breaking Changes um?
 

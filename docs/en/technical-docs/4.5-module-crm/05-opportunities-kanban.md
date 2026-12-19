@@ -42,7 +42,7 @@ public static OpportunityDto ProjectWithFls(CrmOpportunity opp, bool canViewFina
 
 ## High-Velocity Interactive Kanban Board Architecture
 
-Designed with Next.js 16 and @core/ui/* design system primitives. Features full WCAG 2.1 AA keyboard navigation (Space/Enter pick, arrow key traversal), optimistic UI stage movement, multi-currency header rollups, and instant rollback on server validation failure.
+Designed with Vite + TanStack Router and @core/ui/* design system primitives. Features full WCAG 2.1 AA keyboard navigation (Space/Enter pick, arrow key traversal), optimistic UI stage movement, multi-currency header rollups, and instant rollback on server validation failure.
 
 | Kanban Capability | Implementation Pattern | User Experience Impact |
 | --- | --- | --- |

@@ -36,9 +36,9 @@ Construct Views using @core/ui design system components, strictly avoiding raw H
 
 Wire the new service and repository into the module di.ts container with lazy getters.
 
-### Step 7: Step 7: Next.js Route Page Integration
+### Step 7: Step 7: Vite + TanStack Router Route Page Integration
 
-Expose the feature via Next.js App Router under src/app/(modules)/{route}/page.tsx with appropriate metadata.
+Expose the feature via TanStack Router under src/routes/_modules/{route}.tsx with appropriate metadata.
 
 ## Step 1: Directory Structure & File Hierarchy
 
@@ -219,7 +219,6 @@ export const container: InventoryContainer = new Proxy({} as InventoryContainer,
 
 <!-- products/src/presentation/viewmodels/useProductListViewModel.ts — Orchestrator -->
 ```typescript
-'use client';
 import { useCrudViewModel } from '@core/crud';
 import { container } from '../../../../di';
 
@@ -255,7 +254,6 @@ export function useProductListViewModel() {
 
 <!-- products/src/presentation/views/ProductListView.tsx — Pure UI (~20 lines) -->
 ```tsx
-'use client';
 import { GenericCrudView } from '@core/crud';
 import { useProductListViewModel } from '../viewmodels/useProductListViewModel';
 
@@ -277,21 +275,17 @@ export function ProductListView() {
 }
 ```
 
-## Step 7: App Router Page Binding
+## Step 7: TanStack Router Page Binding
 
-<!-- src/app/(modules)/inventory/page.tsx — Server Connector -->
 ```tsx
-import { Metadata } from 'next';
+// src/routes/_modules/inventory.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { ProductListView } from '@modules/inventory';
 
-export const metadata: Metadata = {
-  title: 'Inventory | SCRIPE',
-  description: 'Manage products and inventory',
-};
-
-export default function InventoryPage() {
-  return <ProductListView />;
-}
+export const Route = createFileRoute('/_modules/inventory')({
+  component: ProductListView,
+  head: () => ({ meta: [{ title: 'Inventory | SCRIPE' }] }),
+});
 ```
 
 > [!TIP]

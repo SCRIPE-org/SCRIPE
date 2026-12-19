@@ -72,7 +72,7 @@ On-site incubation and heavily specialized bespoke module development.
 
 ## Major Version Migration Assistance
 
-The transition to new major versions of .NET or Next.js can be risky. Professional and Enterprise tiers include dedicated technical review hours to ensure your major version upgrades are executed flawlessly and without downtime.
+The transition to new major versions of .NET or Vite + TanStack Router can be risky. Professional and Enterprise tiers include dedicated technical review hours to ensure your major version upgrades are executed flawlessly and without downtime.
 
 > [!TIP]
 > Ensure your organization selects a tier matching the operational criticality of your deployment.

@@ -7,7 +7,7 @@ description: "Zustand stores, TanStack Query hooks, useCrudViewModel, and React 
 # SCRIPE Frontend Patterns & State Management Rules
 
 > These rules cover state management, CRUD engine, permissions, providers,
-> and patterns specific to the Next.js frontend.
+> and patterns specific to the Vite + TanStack Router frontend.
 
 ---
 
@@ -131,26 +131,26 @@ The app wraps in these providers (order matters):
 
 ## Localization (Frontend)
 
-### Architecture: Eager-Loaded Sub-Module Locales (Zero-Flash)
-- **Core kernel (`core/locales/`)**: Shared platform keys (~1,156) — validation, common UI, navigation, charts
-- **Module registry (`core/locales/module-registry.ts`)**: Eagerly imports ALL sub-module locales at build time — zero flash on first render
+### First-render translations by shell
+- Core dictionaries under `src/core/locales/` provide shared validation, common UI and navigation keys.
+- The public login, recovery, account setup and signup screens load `auth-registry.ts` with both languages.
+- The workspace and full preview load `module-registry.ts` through `WorkspaceI18nProvider`. Keep this dependency inside the lazy shell.
 - **Sub-module locales (`{sub-module}/locales/`)**: Feature-specific keys, strictly co-located inside each named sub-module directory
 - **Auto-wiring**: `scripe new-module` and `scripe remove-module` automatically update `module-registry.ts`
 
 ### Using Translations
 ```typescript
-const { t, language, direction, setLanguage } = Language();
+const { t, language, direction, setLanguage } = useI18n();
 t("common.loading");                    // Core shared key
 t("admin.columns.email");              // Module-scoped key
 t("errors.minLength", { min: 5 });     // Interpolation
 ```
 
 ### Sub-Module Locale Registration
-All sub-module translations are eagerly loaded via `module-registry.ts` — available on first render.
-`useModuleLocales()` is still safe to call but becomes a **harmless no-op** since translations are already in the registry.
+Register both languages in the appropriate shell before rendering a view. The optional `useModuleLocales()` hook registers runtime additions after mount. Verify public screens without importing workspace dictionaries.
 
-```typescript
-// Optional — translations already available via module-registry.ts
+```tsx
+import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 export function MyView() {
@@ -170,7 +170,7 @@ export function MyView() {
 
 ### Standalone Documentation Portal Architecture (`SCRIPE-Docs-Portal`)
 
-The documentation is housed in the decoupled monorepo portal **`SCRIPE-Docs-Portal`** (`docs.scripe.org` / `localhost:3002`), running on Next.js 16. `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages.
+The documentation is housed in the decoupled monorepo portal **`SCRIPE-Docs-Portal`** (`docs.scripe.org` / `localhost:3002`), running on Next.js 16. `SCRIPE-Frontend` performs redirects to `VITE_DOCS_URL` and contains zero legacy docs pages.
 
 #### Documentation Toolchain Commands
 ```bash
@@ -198,22 +198,21 @@ All technical and commercial documentation lives inside `SCRIPE-Docs-Portal/`:
 ## Route Structure
 
 ```
-src/app/
-├── (auth)/         # Public auth routes (login, register)
-│   └── login/
-└── (modules)/      # Protected routes (require auth)
-    ├── admins/
-    ├── dashboard/
-    ├── roles/
-    ├── tenants/
-    └── {new-module}/  # Add via CLI or manually
+src/routes/
+├── __root.tsx
+├── _auth.tsx
+├── _auth/
+├── _modules.tsx
+└── _modules/
+    ├── crm/index.tsx
+    └── reports.tsx       # Example leaf route
 ```
 
 ### Adding a New Route
-1. Create `src/app/(modules)/{kebab-name}/page.tsx` (server component)
-2. Import and render the view from the module
-3. Add permission mapping in `permissions.ts`
-4. Add menu item or navigation entry
+1. Define `export const Route = createFileRoute("/_modules/reports")({ component: ReportsView })` in `src/routes/_modules/reports.tsx`. The pathless layout keeps the URL at `/reports`. Use `$id` for dynamic segments.
+2. Import the feature view or a shared layout from `src/shell/`. For example, the HRMS entry uses `src/shell/modules/workspace-hrms/hrms/HrmsPage.tsx`. Only `src/routes/` owns file routing. Use `Route.useParams()` for typed route parameters and TanStack search updates for filter changes.
+3. Register permissions in `PAGE_PERMISSIONS`, classify access in `src/core/config/app-route-manifest.ts`, and verify menu destinations and EN/AR labels.
+4. Run `pnpm --dir SCRIPE-Frontend build` before `pnpm --dir SCRIPE-Frontend typecheck`. Vite updates `src/routeTree.gen.ts` in dev and build. Commit its changes and run Vitest to verify route parity.
 
 ---
 
@@ -233,7 +232,7 @@ src/app/
 
 ## React 19 & React Compiler Memoization Rules
 
-Next.js 15/16 with React 19 uses React Compiler for automatic fine-grained memoization. Manual `useMemo` and `useCallback` must strictly follow these rules to avoid breaking compiler optimization:
+Keep the React 19 codebase compatible with React Compiler. Manual `useMemo` and `useCallback` must strictly follow these rules to avoid breaking compiler optimization:
 
 ### 1. Avoid Unnecessary `useMemo` for Lightweight Derived Values
 Do NOT wrap simple dictionary lookups, array `.find()`, string interpolation, or lightweight conditionals in `useMemo`.

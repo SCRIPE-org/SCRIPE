@@ -36,7 +36,7 @@ graph TD
 | Interface Control | Trigger / Hotkey | Default State | Operational Behavior & Effect |
 | --- | --- | --- | --- |
 | Process Card: Backend API | Click Restart / Stop | Port 5001 (Running) | Controls dotnet watch process running ASP.NET Core API with hot-reload |
-| Process Card: Frontend Portal | Click Restart / Stop | Port 3000 (Running) | Controls Next.js Turbopack development server with React Fast Refresh |
+| Process Card: Frontend Portal | Click Restart / Stop | Port 3000 (Running) | Controls Vite development server with React Fast Refresh |
 | Process Card: Docs Portal | Click Restart / Stop | Port 3002 (Running) | Controls Next.js documentation portal server |
 | Process Card: Studio Engine | Click Restart | Port 4201 (Daemon) | Controls Node.js Studio RPC daemon and WebSocket terminal stream |
 | Port Conflict Guard | Alert Banner | Automated | Detects rogue processes occupying required ports and offers one-click termination |
@@ -57,7 +57,7 @@ scripe dev backend
 
 مرجع معماري ودليل تشغيلي شامل لـ servers ضمن بيئة منصة SCRIPE المتكاملة.
 
-<!-- Step 2: Start Frontend with Turbopack -->
+<!-- Step 2: Start Frontend with Vite -->
 ```bash
 scripe dev frontend
 ```

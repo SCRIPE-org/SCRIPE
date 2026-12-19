@@ -10,7 +10,7 @@ Active security maintenance and patch releases apply to the current `SCRIPE` mon
 |---|---|---|
 | `development` / current release stream | Yes | Active security maintenance |
 | `SCRIPE-Backend` (.NET 10 / AstraFlow 2.4.7) | Yes | Active security maintenance |
-| `SCRIPE-Frontend` (Next.js 16.4.6 / React 19.3.1) | Yes | Active security maintenance |
+| `SCRIPE-Frontend` (Vite + TanStack Router / React 19.3.1) | Yes | Active security maintenance |
 | `SCRIPE-Dev-Tools` (`scripe-cli` v5.x / `scripe-studio`) | Yes | Active security maintenance |
 | `SCRIPE-Docs-Portal` (Next.js 16.4.6) | Yes | Active security maintenance |
 | `SCRIPE-Coach-App` (Flutter / Dart `^3.13.0`) | Yes | Active security maintenance |

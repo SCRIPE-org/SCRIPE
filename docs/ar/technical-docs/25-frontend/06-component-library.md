@@ -216,10 +216,10 @@ colors: {
 | @core/ui/ | Shared, generic, reusable across all modules | Button, Input, Dialog, Toast |
 | @core/ui/ (extended) | Generic but complex; module-agnostic | GenericSelect, DataTable, FormDialog |
 | @modules/{name}/components/ | Domain-specific, only this module uses | AdminCard, TenantBadge, RolePicker |
-| src/app/{route}/ | Route-specific tiny client fragments only | DarkModeToggle (extracted for SSR) |
+| src/routes/_modules/ | TanStack Router | createFileRoute |
 
 > [!WARNING]
-> لا تضع المكونات البرمجية القابلة لإعادة الاستخدام في مجلد src/app/.
+> لا تضع المكونات البرمجية القابلة لإعادة الاستخدام في مجلد src/routes/.
 
 ---
 

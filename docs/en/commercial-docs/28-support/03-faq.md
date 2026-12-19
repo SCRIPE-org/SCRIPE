@@ -30,7 +30,7 @@ Getting started with SCRIPE is effortless. Sign up online, and our onboarding te
 
 ### What technology stack does SCRIPE use?
 
-The backend is built on ASP.NET Core (.NET 10) with Entity Framework Core, SCRIPE mediator (CQRS), and FluentValidation. The frontend uses Next.js 15 with TypeScript, TanStack Query, Zustand, and a custom design system built on Radix UI. Real-time features are powered by SignalR WebSockets, and the platform supports Docker containerization for deployment.
+The backend is built on ASP.NET Core (.NET 10) with Entity Framework Core, SCRIPE mediator (CQRS), and FluentValidation. The frontend uses Vite + TanStack Router with TypeScript, TanStack Query, Zustand, and a custom design system built on Radix UI. Real-time features are powered by SignalR WebSockets, and the platform supports Docker containerization for deployment.
 
 ### Can SCRIPE scale from monolith to microservices?
 
@@ -96,7 +96,7 @@ SCRIPE includes a built-in JWT-based authentication system with support for two-
 
 ### How frequently is SCRIPE updated?
 
-SCRIPE follows a regular release cadence with minor updates every 2–4 weeks and major version releases aligned with .NET and Next.js version cycles. Each release includes detailed changelogs, migration guides, and backward-compatibility notes. Security patches are released as needed, typically within 48 hours of vulnerability disclosure. Enterprise customers receive early access to release candidates.
+SCRIPE follows a regular release cadence with minor updates every 2–4 weeks and major version releases aligned with .NET and Vite + TanStack Router version cycles. Each release includes detailed changelogs, migration guides, and backward-compatibility notes. Security patches are released as needed, typically within 48 hours of vulnerability disclosure. Enterprise customers receive early access to release candidates.
 
 ### How does SCRIPE handle breaking changes?
 

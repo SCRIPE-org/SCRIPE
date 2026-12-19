@@ -2,7 +2,7 @@
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-111827.svg)](./LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](./SCRIPE-Backend)
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000.svg)](./SCRIPE-Frontend)
+[![Vite](https://img.shields.io/badge/Vite-TanStack_Router-646CFF.svg)](./SCRIPE-Frontend)
 [![Flutter](https://img.shields.io/badge/Flutter-Dart%203.13%2B-02569B.svg)](./SCRIPE-Coach-App)
 
 **Enterprise Modular Monolith Platform** — unified SCRIPE foundation for identity, multi-tenancy, entitlements, compliance, catalog pricing, CRM, finance, HRMS, marketplace, plugins, sports operations, and vertical applications.
@@ -21,7 +21,7 @@ Football Academy OS Release 1 planning lives under `SCRIPE-Vertical/` (Academy W
 ```text
 SCRIPE/
 ├── SCRIPE-Backend/        <- .NET 10 · 21 Sovereign Modules · AstraFlow 2.4.7 · Multi-DB + RLS
-├── SCRIPE-Frontend/       <- Next.js 16.4.6 · React 19.3.1 · Tailwind 4.3.5 · 17 Sub-Modules (MVVM)
+├── SCRIPE-Frontend/       <- Vite + TanStack Router · React 19.3.1 · Tailwind 4.3.5 · 17 Sub-Modules (MVVM)
 ├── SCRIPE-Coach-App/      <- Flutter Mobile Client (Dart ^3.13.0) · Offline-First + BLoC
 ├── SCRIPE-Docs-Portal/    <- Dedicated Docs Portal (:3002) · 7 Languages · Integrated /archify SSOT
 ├── SCRIPE-Dev-Tools/      <- Developer Toolchain (v5.x)
@@ -63,19 +63,34 @@ scripe dev all
 
 # Or start individually
 scripe dev backend     # .NET 10 API (:5035)
-scripe dev frontend    # Next.js 16 Web App (:3000)
+scripe dev frontend    # Vite + TanStack Router Web App (:3000)
 scripe dev docs        # Docs Portal + /archify SSOT (:3002)
 scripe studio --dev    # SCRIPE Studio UI (:4200) + Engine (:4201)
 ```
 
 ---
 
+## Operations frontend
+
+Use Node 26 and pnpm 12 in `SCRIPE-Frontend`. Run `scripe dev frontend` from the workspace for Vite on port 3000. Define protected pages under `src/routes/_modules/` with `createFileRoute`. The TanStack Vite plugin updates `src/routeTree.gen.ts` during development and builds. Commit the tree with the route files. Vitest checks their parity.
+
+Routes compose feature views and shared components from `src/shell/`. Keep workspace-only imports out of the public login path. Auth translations load in English and Arabic before the first render. The workspace loads its full bilingual registry with the shell. Browser configuration uses public `VITE_*` values. Keep private relay configuration on the Node host with the five handlers in `server/session/`.
+
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+pnpm --dir SCRIPE-Frontend start
+```
+
+Stop the development server before starting the production host on the same port. Deploy the generated `dist/` and `build-server/` directories together. The Node host serves request-specific documents and session handlers. See the [frontend runbook](./SCRIPE-Frontend/README.md) for public build settings, server secrets and reverse proxy configuration. The documentation portal continues to use Next.js on 3002.
+
 ## Platform Architecture
 
 | Layer | Technology | Scope & Capabilities |
 |---|---|---|
 | **Backend** | .NET 10, EF Core, AstraFlow 2.4.7 | 21 sovereign DDD/CQRS modules, `Result<T>`, 5-layer PBAC, 3-TX idempotency, Outbox/Inbox |
-| **Frontend** | Next.js 16.4.6, React 19.3.1, TS 5, Tailwind 4.3.5 | 17 sub-modules, strict 5-layer SOLID MVVM, `@core/ui/*`, TanStack Query v5, Zustand v5, EN/AR RTL |
+| **Frontend** | Vite + TanStack Router, React 19.3.1, TypeScript 7, Tailwind 4.3.5 | 17 sub-modules, strict 5-layer SOLID MVVM, `@core/ui/*`, TanStack Query v5, Zustand v5, EN/AR RTL |
 | **Database** | SQL Server, PostgreSQL, Oracle | Multi-DB parity migrations (`scripe db diff --all-providers`) + database-enforced RLS |
 | **Mobile** | Flutter (Dart `^3.13.0`), BLoC, Drift | Offline-first pitch-side coaching app with secure token vault & bilingual RTL |
 | **Docs Portal** | Next.js 16.4.6, Vitest, Archify | 260+ modular docs specs, 7 languages (`en/ar/fr/ru/zh/es/de`), integrated `/archify` hub |
@@ -102,7 +117,7 @@ All SCRIPE repositories share unified commercial licensing, security reporting, 
 |---|---|---|
 | **SCRIPE** (Monorepo) | Root orchestration & `.agents/` governance | [LICENSE](./LICENSE) · [SECURITY](./SECURITY.md) · [CONTRIBUTING](./CONTRIBUTING.md) · [CODE_OF_CONDUCT](./CODE_OF_CONDUCT.md) |
 | **SCRIPE-Backend** | `.NET 10` Modular Monolith API | [`SCRIPE-Backend/README.md`](./SCRIPE-Backend/README.md) |
-| **SCRIPE-Frontend** | `Next.js 16` Web Platform | [`SCRIPE-Frontend/README.md`](./SCRIPE-Frontend/README.md) |
+| **SCRIPE-Frontend** | `Vite + TanStack Router` Web Platform | [`SCRIPE-Frontend/README.md`](./SCRIPE-Frontend/README.md) |
 | **SCRIPE-Dev-Tools** | CLI, Codegen & Studio | [`SCRIPE-Dev-Tools/README.md`](./SCRIPE-Dev-Tools/README.md) |
 | **SCRIPE-Docs-Portal** | Docs Portal & `/archify` SSOT | [`SCRIPE-Docs-Portal/README.md`](./SCRIPE-Docs-Portal/README.md) |
 | **SCRIPE-Coach-App** | Flutter Coach Mobile App | [`SCRIPE-Coach-App/README.md`](./SCRIPE-Coach-App/README.md) |

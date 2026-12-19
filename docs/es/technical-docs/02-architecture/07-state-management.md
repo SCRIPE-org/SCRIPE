@@ -136,7 +136,7 @@ La localización usa un LanguageProvider personalizado con persistencia en local
 | SSR Fallback | Returns key itself during SSR | Graceful degradation |
 
 > [!WARNING]
-> ¡NO uses carpetas [locale] en src/app/! La localización se maneja mediante el contexto de LanguageProvider, no a través de enrutamiento basado en archivos. Ni next-intl, ni next-i18next, ni URLs basadas en idioma (/en/, /es/).
+> ¡NO uses carpetas [locale] en src/routes/! La localización se maneja mediante el contexto de LanguageProvider, no a través de enrutamiento basado en archivos. Ni next-intl, ni next-i18next, ni URLs basadas en idioma (/en/, /es/).
 
 ---
 

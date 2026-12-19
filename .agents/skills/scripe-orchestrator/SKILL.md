@@ -50,7 +50,7 @@ flowchart LR
   - Generate multi-DB migrations: `scripe db add-migration <Name> -m <Module>`.
 
 ### Phase 3: Frontend Sub-Module & Presentation
-- **Agent Role:** `scripe-frontend-lead` (Principal Next.js & React 19 Engineer)
+- **Agent Role:** `scripe-frontend-lead` (Principal Vite + TanStack Router & React 19 Engineer)
 - **Deliverables:**
   - Scaffold sub-module folder inside `src/modules/{module}/{sub-module}/`.
   - Implement Service endpoints, DTO models, Domain entities, and Mappers.

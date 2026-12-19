@@ -40,7 +40,7 @@ When instructions conflict, agents MUST resolve them in strict descending order 
 | Sub-Path | Stack | Purpose & Boundaries |
 |---|---|---|
 | `SCRIPE-Backend/` | .NET 10, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence (SQL Server, Oracle, PostgreSQL) |
-| `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
+| `SCRIPE-Frontend/` | Vite + TanStack Router, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone technical and commercial documentation portal (`docs.scripe.org` / `:3002`) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile application for pitch-side coaching and athlete evaluations |
 | `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (204 commands): scaffolding, codegen, migrations, verification |
@@ -54,13 +54,13 @@ All platform workflows MUST run through the unified CLI runner:
 ```bash
 # Compilation
 scripe build backend           # Build .NET 10 solution
-scripe build frontend          # Build Next.js 16 frontend
+scripe build frontend          # Build Vite + TanStack Router frontend
 scripe build docs              # Build decoupled documentation portal
 scripe build all               # Build entire monorepo
 
 # Hot Reload Development
 scripe dev backend             # Launch ASP.NET Core API
-scripe dev frontend            # Launch Next.js web application (:3000)
+scripe dev frontend            # Launch Vite + TanStack Router web application (:3000)
 scripe dev docs                # Launch Documentation Portal (:3002)
 
 # Quality & Verification Gates
@@ -94,6 +94,9 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
 5. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS`). Run migrations exclusively through `scripe db` CLI.
 
 ### 4.2 Frontend Invariants
+
+Define new protected pages in `src/routes/_modules/` with `createFileRoute`. The Vite plugin generates `src/routeTree.gen.ts` on dev and build. Commit that tree alongside the route files. Vitest checks their parity. Build before typechecking route changes.
+
 1. **Sub-Module Isolation:** Every feature lives in a named sub-module directory (`src/modules/{workspace}/{module}/core/` or `src/modules/{module}/{sub-module}/`). Module root contains ONLY `di.ts`, `index.ts`, and sub-modules. **NEVER** create root-level `src/` or `locales/` inside any module directory.
 2. **Strict SOLID Data Flow:** `View → ViewModel (hook) → Repository → Service → IApiService → HTTP`.
    - **NEVER** import `IApiService`, `getModuleApiService`, or DTO models into Views or ViewModels.
@@ -102,7 +105,7 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
 4. **React 19 & Compiler Discipline:**
    - Do NOT wrap lightweight derived values (`.find()`, string formatting) in manual `useMemo`.
    - **NEVER** pass optional-chaining or nested property paths (`[field?.id]`) into dependency arrays.
-5. **Decoupled Documentation Portal:** Documentation is housed in the standalone monorepo app `SCRIPE-Docs-Portal` (`docs.scripe.org` / `:3002`). `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
+5. **Decoupled Documentation Portal:** Documentation is housed in the standalone monorepo app `SCRIPE-Docs-Portal` (`docs.scripe.org` / `:3002`). `SCRIPE-Frontend` performs redirects to `VITE_DOCS_URL` and contains zero legacy docs pages or content models.
 6. **Nexus Token System & Card Anatomy:**
    - Always map surfaces to `--nx-ground` (canvas), `--nx-surface` (cards), and `--nx-raised` (nested containers/headers). Never hardcode dark theme colors (`bg-[#0c101a]`, `text-white`, `border-slate-*`) that break Light Theme.
    - Text hierarchy must use `--nx-ink` (primary/headings), `--nx-ink-2` (secondary/body), and `--nx-ink-3` (muted/metadata).
@@ -176,7 +179,7 @@ Procedural workflows have been fully modernized into Agent Skills with progressi
 ├── scripe-codegen/            # Tactical DDD: Events, Specs, Validators, State Machines
 ├── scripe-database/           # Multi-DB Migrations, Seeders & Outbox Engine
 ├── scripe-backend/            # .NET 10 Clean Architecture, AstraFlow & Result<T>
-├── scripe-frontend/           # Next.js 16 MVVM, Nexus Tokens & @core/ui/* Primitives
+├── scripe-frontend/           # Vite + TanStack Router MVVM, Nexus Tokens & @core/ui/* Primitives
 ├── scripe-quality/            # 5-Stage Verification Gate & arch-check
 ├── scripe-security-crypto/    # PBAC Authorization, AES-GCM & Key Lifecycle
 └── scripe-devops-infra/       # Docker Compose, Environments & Release Lifecycle

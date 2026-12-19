@@ -122,8 +122,8 @@ public static IServiceCollection AddRateLimitingConfiguration(
 ```csharp
 // Development: Allow local dev origins with credentials
 policy.WithOrigins(
-    "http://localhost:3000",    // Next.js dev
-    "https://localhost:3000",   // Next.js secure dev
+    "http://localhost:3000",    // Vite + TanStack Router dev
+    "https://localhost:3000",   // Vite + TanStack Router secure dev
     "http://localhost:3001"
 )
 .AllowAnyMethod()

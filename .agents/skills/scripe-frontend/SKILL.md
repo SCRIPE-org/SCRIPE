@@ -1,11 +1,11 @@
 ---
 name: scripe-frontend
-description: Guides Next.js 16 frontend development, sub-module architecture, MVVM data flow, Nexus design tokens, and mandatory @core/ui/* primitives.
+description: Guides Vite + TanStack Router frontend development, sub-module architecture, MVVM data flow, Nexus design tokens, and mandatory @core/ui/* primitives.
 ---
 
 # SCRIPE Frontend Architecture & Design System Standards
 
-> Mandatory engineering manual for all frontend development in the SCRIPE platform (Next.js 15/16, React 19, Tailwind CSS, TypeScript 5.7+).
+> Mandatory engineering manual for all frontend development in the SCRIPE platform (Vite + TanStack Router, React 19, Tailwind CSS, TypeScript 7).
 
 ---
 
@@ -80,11 +80,22 @@ For complete token values, dark/light theme classes, and card anatomy rules, see
 
 ---
 
-## 6. Verification Gate
+## 6. Routes, identity and deployment
+
+- Use native `createFileRoute` entries in `src/routes/**/*.tsx`. New protected pages go under `src/routes/_modules/`. Routes import feature views and shared layouts from `src/shell/`. Register each public, authenticated or menu-bound path in `src/core/config/app-route-manifest.ts` with the appropriate permissions. Check tenant and platform scope. The API enforces authorization.
+- Prefer `Route.useParams()`, validated search and typed TanStack navigation. Shared `@core/routing/navigation` and `@core/routing/link` support dynamic destinations. Let the Vite plugin split route components. Keep the public entry free of workspace-wide imports and registrations.
+- Use `src/core/locales/auth-registry.ts` for login, password recovery, account setup and signup. Workspace and preview screens load the full `module-registry.ts` through `WorkspaceI18nProvider`. Verify both languages at first render and after switching shells.
+- Build before typechecking route changes. The Vite plugin updates `src/routeTree.gen.ts` during development and builds. Commit the tree with the source routes and verify parity through Vitest.
+- Test protected deep links, redirects, language and direction on refresh, EN/AR navigation and manual keyboard traversal. Cover both hub variants. Keep auth, locale and theme handling in the shared providers.
+- Development uses Vite on 3000 and the API on 5035. Browser settings use `VITE_*` and are public. Keep identity relay secrets on the Node host. Session establishment, refresh, logout and SSO binding handlers live in `server/session/`.
+- Ship `dist/` and `build-server/` together. Start the Node host with `pnpm start`. Route documents and first-party identity requests to the host, and the remaining API and WebSocket traffic to the backend. Static-only hosting breaks session handling and request-specific security headers.
+
+## 7. Verification Gate
 
 ```bash
-# Verify Next.js compilation and type checks
-scripe build frontend
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend lint
 
 # Run frontend test suite
 scripe test frontend

@@ -2,18 +2,18 @@
 
 - **CLI Tools**
   - **Scaffolding & Architecture**
-    - [Scaff Module](./dt-cli/dt-cli-scaffolding/01-scaffolding-module.md) -- Scaffold complete 3-project Clean Architecture backend modules and 5-layer Next.js MVVM sub-modules with deterministic DI and Undo Journal tracking.
+    - [Scaff Module](./dt-cli/dt-cli-scaffolding/01-scaffolding-module.md) -- Scaffold complete 3-project Clean Architecture backend modules and 5-layer Vite + TanStack Router MVVM sub-modules with deterministic DI and Undo Journal tracking.
     - [Scaff Blueprint](./dt-cli/dt-cli-scaffolding/02-scaffolding-blueprint.md) -- Reverse-engineer and validate BlueprintV1 JSON specs, verify @scripe/codegen parity, reconcile essential DB catalogs, and execute platform rebranding.
   - **Code Generation & Slices**
     - [Code Domain](./dt-cli/dt-cli-codegen/03-codegen-domain.md) -- Scaffold domain entities, value events, specifications, enums, state machines, cross-module contracts, and evolve existing entities.
     - [Code App](./dt-cli/dt-cli-codegen/04-codegen-application.md) -- Generate AstraFlow CQRS commands/queries, DTOs, mappers, controllers, validators, services, and background jobs.
-    - [Code Ui](./dt-cli/dt-cli-codegen/05-codegen-ui.md) -- Generate Next.js 16 MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
+    - [Code Ui](./dt-cli/dt-cli-codegen/05-codegen-ui.md) -- Generate Vite + TanStack Router MVVM hooks, @core/ui components, PBAC pages, Zod v4 schemas, Zustand v5 stores, Storybook stories, Playwright E2E specs, Flutter BLoCs/screens, and OpenAPI clients.
   - **Database Lifecycle & Multi-DB**
     - [Db Migrations](./dt-cli/dt-cli-database/06-db-migrations.md) -- Author and apply Multi-DB EF Core migrations across SQL Server, Oracle, and PostgreSQL, inspect schema drift (db diff), and manage Multi-DB RLS policies.
     - [Db Ops](./dt-cli/dt-cli-database/07-db-operations.md) -- Run idempotent production/dev seeders, physical backups & restores, schema snapshots, SQL exports, and transactional Outbox/Inbox replay/purge.
   - **Build & Development Servers**
-    - [Build Servers](./dt-cli/dt-cli-build-dev/08-build-servers.md) -- Compile .NET 10 backend, Next.js 16 frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
-    - [Packages Env](./dt-cli/dt-cli-build-dev/09-packages-env.md) -- Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Next.js / CLI) packages.
+    - [Build Servers](./dt-cli/dt-cli-build-dev/08-build-servers.md) -- Compile .NET 10 backend, Vite + TanStack Router frontend, Docs Portal, and Flutter mobile targets, and manage dev/production servers.
+    - [Packages Env](./dt-cli/dt-cli-build-dev/09-packages-env.md) -- Add, remove, audit, and inspect dependencies across NuGet (.NET 10) and pnpm (Vite + TanStack Router / CLI) packages.
   - **Quality Gates & Testing**
     - [Quality Check](./dt-cli/dt-cli-quality/10-quality-check.md) -- Execute the universal pre-push quality gate (oxlint, Roslynator, CSharpier, oxfmt, build, test, locales, EF diff) with --changed/--base PR scoping.
     - [Quality Tests](./dt-cli/dt-cli-quality/11-quality-tests.md) -- Run .NET backend tests, Vitest suites, Playwright E2E browsers, Storybook builds, and Cobertura/LCOV coverage merges.

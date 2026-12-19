@@ -22,7 +22,7 @@ $ scripe build backend --release
 SCRIPE 引擎：[BuildBe] 执行成功。生成的文件与架构契约已通过校验，0 警告。
 ```
 
-#### Frontend Turbopack
+#### Frontend Vite
 
 ```bash
 $ scripe build frontend
@@ -40,7 +40,7 @@ SCRIPE 引擎：[Start] 执行成功。生成的文件与架构契约已通过�
 
 ### Build 指令
 
-以开启 TreatWarningsAsErrors 严格模式编译代码库目标（后端 .NET 10、前端 Next.js 16 或文档门户）。
+以开启 TreatWarningsAsErrors 严格模式编译代码库目标（后端 .NET 10、前端 Vite + TanStack Router 或文档门户）。
 
 <!-- Syntax & Example -->
 ```bash
@@ -58,7 +58,7 @@ $ scripe build all --release
 
 ### Dev 指令
 
-启动具备热重载的并发开发服务器（API 后端 dotnet watch 位于 :5001，Next.js Turbopack 位于 :3000，文档位于 :3002）。
+启动具备热重载的并发开发服务器（API 后端 dotnet watch 位于 :5001，Vite 位于 :3000，文档位于 :3002）。
 
 <!-- Syntax & Example -->
 ```bash

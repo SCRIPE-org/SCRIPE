@@ -1,8 +1,16 @@
 # Architecture du Frontend
 
-Modèle Vue/ViewModel SOLID, structure des modules et modèle connecteur pour l'intégration de Next.js.
+> Définissez les nouvelles routes avec `createFileRoute` dans `src/routes/_modules/`. Le plugin Vite génère `src/routeTree.gen.ts` en développement et lors de la compilation. Versionnez ce fichier et vérifiez sa cohérence avec Vitest. Déployez `dist/` et `build-server/` ensemble.
 
-Le frontend de SCRIPE est construit avec Next.js 16 (App Router) en suivant un modèle strict Vue/ViewModel SOLID. Chaque page est composée d'une Vue (UI pure) qui délègue toute la logique aux hooks du ViewModel. Cette séparation garantit la testabilité, la réutilisation et la maintenabilité.
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
+
+Modèle Vue/ViewModel SOLID, structure des modules et modèle connecteur pour l'intégration de Vite + TanStack Router.
+
+Le frontend de SCRIPE est construit avec Vite + TanStack Router en suivant un modèle strict Vue/ViewModel SOLID. Chaque page est composée d'une Vue (UI pure) qui délègue toute la logique aux hooks du ViewModel. Cette séparation garantit la testabilité, la réutilisation et la maintenabilité.
 
 ## Modèle Vue/ViewModel SOLID
 
@@ -31,7 +39,6 @@ Le modèle SOLID garantit que chaque composant de l'interface utilisateur a une 
 <!-- UserManagementView.tsx — Pure UI View -->
 <!-- highlight lines: 4, 8, 9, 10 -->
 ```typescript
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -112,30 +119,24 @@ module/
 
 ## Modèle Connecteur
 
-Le modèle connecteur sépare les pages du routeur d'application Next.js (Server Components) des Vues du module (Client Components). Les pages dans src/app/ sont de simples connecteurs qui importent et affichent les Vues du module. Elles ne gèrent que le routage, les métadonnées et les paramètres d'URL.
+Le modèle connecteur sépare les pages du routeur d'application Vite + TanStack Router (React components) des Vues du module (Client Components). Les pages dans src/routes/ sont de simples connecteurs qui importent et affichent les Vues du module. Elles ne gèrent que le routage, les métadonnées et les paramètres d'URL.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Server component. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
 
 ```typescript
 // src/modules/admin/user-management/src/presentation/views/UserManagementView.tsx
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -148,7 +149,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> Ne placez JAMAIS de logique métier, de requêtes de données, de formulaires ou de gestion d'état dans les fichiers src/app/. Ce sont des Server Components qui connectent uniquement les routes aux Vues du module.
+> Ne placez JAMAIS de logique métier, de requêtes de données, de formulaires ou de gestion d'état dans les fichiers src/routes/. Ce sont des React components qui connectent uniquement les routes aux Vues du module.
 
 ---
 

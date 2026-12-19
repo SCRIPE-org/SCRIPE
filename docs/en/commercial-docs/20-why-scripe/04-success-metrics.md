@@ -10,7 +10,7 @@ The true value of SCRIPE isn't just code; it's velocity. We provide the quantifi
 | --- | --- | --- |
 | Total API Endpoints | ~400 | Across 18 REST controllers |
 | Backend Code Size | ~45,000 lines | C# .NET 10, Clean Architecture |
-| Frontend Code Size | ~35,000 lines | Next.js 16, TypeScript |
+| Frontend Code Size | ~35,000 lines | Vite + TanStack Router, TypeScript |
 | Modules | 15+ | Identity, HR, Inventory, Finance... |
 | Database Entities | 30+ | Domain-driven, fully auditable |
 | Security Layers | 8 | Transport through audit trail |
@@ -30,7 +30,7 @@ With distributed caching, heavily optimized EF Core query projections, and concu
 | SignalR Message Delivery | < 100ms | Real-time push latency |
 | Cold Start Time | < 3s | Application startup |
 | Build Time (Backend) | < 30s | Incremental build |
-| Build Time (Frontend) | < 15s | Next.js turbopack |
+| Build Time (Frontend) | < 15s | Vite |
 
 ## Explosive Engineering Velocity
 
@@ -66,7 +66,7 @@ Separation of reads and writes prevents catastrophic deadlocks.
 | Component | Technology | Maturity |
 | --- | --- | --- |
 | Backend Framework | .NET 10 (LTS) | Production-ready |
-| Frontend Framework | Next.js 16 (App Router) | Production-ready |
+| Frontend Framework | Vite + TanStack Router | Production-ready |
 | ORM | EF Core 10 | Production-ready |
 | State Management | TanStack Query v5 + Zustand | Production-ready |
 | Real-Time | SignalR | Production-ready |

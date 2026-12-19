@@ -1,8 +1,16 @@
 # Архитектура фронтенда
 
-Паттерн SOLID View/ViewModel, структура модулей и паттерн коннектора для интеграции с Next.js.
+> Определяйте новые маршруты через `createFileRoute` в `src/routes/_modules/`. Плагин Vite создаёт `src/routeTree.gen.ts` при разработке и сборке. Добавьте файл в коммит и проверьте соответствие с помощью Vitest. Разверните `dist/` и `build-server/` вместе.
 
-Фронтенд SCRIPE построен на Next.js 16 (App Router) с соблюдением строгого паттерна SOLID View/ViewModel. Каждая страница состоит из чистой UI-компоненты View, которая делегирует всю логику хукам ViewModel. Такое разделение обеспечивает тестируемость, переиспользуемость и поддерживаемость.
+```bash
+pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
+pnpm --dir SCRIPE-Frontend exec vitest run
+```
+
+Паттерн SOLID View/ViewModel, структура модулей и паттерн коннектора для интеграции с Vite + TanStack Router.
+
+Фронтенд SCRIPE построен на Vite + TanStack Router с соблюдением строгого паттерна SOLID View/ViewModel. Каждая страница состоит из чистой UI-компоненты View, которая делегирует всю логику хукам ViewModel. Такое разделение обеспечивает тестируемость, переиспользуемость и поддерживаемость.
 
 ## Паттерн SOLID View/ViewModel
 
@@ -31,7 +39,6 @@
 <!-- UserManagementView.tsx — Pure UI View -->
 <!-- highlight lines: 4, 8, 9, 10 -->
 ```typescript
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -112,30 +119,24 @@ module/
 
 ## Паттерн коннектора (Connector)
 
-Паттерн коннектора отделяет страницы Next.js App Router (Server Components) от Views модулей (Client Components). Страницы в src/app/ — это тонкие коннекторы, которые импортируют и рендерят Views. Они обрабатывают только маршрутизацию, метаданные и параметры URL.
+Паттерн коннектора отделяет страницы TanStack Router (React components) от Views модулей (Client Components). Страницы в src/routes/ — это тонкие коннекторы, которые импортируют и рендерят Views. Они обрабатывают только маршрутизацию, метаданные и параметры URL.
 
-#### page.tsx (Server Connector)
+#### createFileRoute
 
-```typescript
-// src/app/(modules)/admin/user-management/page.tsx
-import { Metadata } from 'next';
+```tsx
+// src/routes/_modules/admin/user-management.tsx
+import { createFileRoute } from '@tanstack/react-router';
 import { UserManagementView } from '@modules/admin/user-management';
 
-export const metadata: Metadata = {
-  title: 'User Management | SCRIPE',
-};
-
-export default function Page() {
-  return <UserManagementView />;
-}
-// That's it. Server component. No logic. Just connects.
+export const Route = createFileRoute('/_modules/admin/user-management')({
+  component: UserManagementView,
+});
 ```
 
 #### View.tsx (Client Component)
 
 ```typescript
 // src/modules/admin/user-management/src/presentation/views/UserManagementView.tsx
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -148,7 +149,7 @@ export function UserManagementView() {
 ```
 
 > [!WARNING]
-> НИКОГДА не помещайте бизнес-логику, запросы данных, формы или управление состоянием в файлы src/app/. Это Server Components, которые только связывают маршруты с Views модуля.
+> НИКОГДА не помещайте бизнес-логику, запросы данных, формы или управление состоянием в файлы src/routes/. Это React components, которые только связывают маршруты с Views модуля.
 
 ---
 

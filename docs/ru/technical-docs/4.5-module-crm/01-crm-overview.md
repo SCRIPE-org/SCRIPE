@@ -6,7 +6,7 @@
 
 ## Архитектурные основы и границы системы
 
-Построен на базе Clean Architecture .NET 10, AstraFlow CQRS и Next.js 16 MVVM с мультитенантной изоляцией баз данных (PostgreSQL 18, SQL Server, Oracle). В соответствии с инвариантом D5/B физические внешние ключи между модулями отсутствуют; взаимодействие осуществляется через логические GUID с модулями PartyKernel, Identity и WorkManagement.
+Построен на базе Clean Architecture .NET 10, AstraFlow CQRS и Vite + TanStack Router MVVM с мультитенантной изоляцией баз данных (PostgreSQL 18, SQL Server, Oracle). В соответствии с инвариантом D5/B физические внешние ключи между модулями отсутствуют; взаимодействие осуществляется через логические GUID с модулями PartyKernel, Identity и WorkManagement.
 
 ### Building Коммерческие счета 360
 

@@ -17,7 +17,7 @@ We introduced the RequiresTenantContext boolean flag in the DocNavigationItem sc
 ```mermaid
 graph TD
     request["User Requests Route (e.g., /tenant-plans)"]
-    navGate(["Next.js Sidebar / Navigation checks RequiresTenantContext flag"])
+    navGate(["Vite + TanStack Router Sidebar / Navigation checks RequiresTenantContext flag"])
     clientVerify(["Client verification: useAppStore checks if tenantId !== null"])
     headerInject(["Axios Request: injects X-Tenant-Context header into API call"])
     middleware{{"TenantContextMiddleware: checks X-Tenant-Context header presence"}}
@@ -59,7 +59,7 @@ if (currentUser.IsSystemProtectedAdmin)
 
 ### الطبقة 2: حراس المسارات من جانب العميل
 
-تتحقق طبقات وسيطة Next.js ومغلفات الصفحات من useAppStore للتحقق من وجود سياق وحدة فعال قبل تحميل الصفحة. تعيد المحاولات غير المصرح بها التوجيه تلقائيًا إلى نظرة عامة على مساحة العمل.
+تتحقق طبقات وسيطة Vite + TanStack Router ومغلفات الصفحات من useAppStore للتحقق من وجود سياق وحدة فعال قبل تحميل الصفحة. تعيد المحاولات غير المصرح بها التوجيه تلقائيًا إلى نظرة عامة على مساحة العمل.
 
 ### الطبقة 3: جدار حماية المتحكمات والطبقة الوسيطة في الواجهة الخلفية
 
@@ -167,7 +167,7 @@ graph TD
 
 ## إضافة صفحات محمية جديدة
 
-لتأمين أي صفحة جديدة خاصة بالوحدة، أضف السمة RequiresTenantContext: true إلى تعريف عنصر التنقل في مسجل التوثيق ومسارات Next.js.
+لتأمين أي صفحة جديدة خاصة بالوحدة، أضف السمة RequiresTenantContext: true إلى تعريف عنصر التنقل في مسجل التوثيق ومسارات Vite + TanStack Router.
 
 <!-- MenuItemSeeder.cs -->
 ```csharp

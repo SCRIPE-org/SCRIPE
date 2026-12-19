@@ -39,7 +39,6 @@ Le concentrateur de tableau de bord s'intègre à SignalR pour fournir des mises
 
 <!-- useDashboardRealtime.ts -->
 ```typescript
-"use client";
 import { useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSignalR } from "@core/hooks/useSignalR";
@@ -186,7 +185,6 @@ Chaque hook ViewModel importe maintenant son dépôt dédié du conteneur DI au 
 
 <!-- ViewModel Pattern — useAuditViewModel.ts -->
 ```typescript
-"use client";
 import { systemContainer } from "@modules/system/di";
 import { useQuery } from "@tanstack/react-query";
 

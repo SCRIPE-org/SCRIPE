@@ -10,7 +10,7 @@
 
 ```mermaid
 graph TD
-    presentation(["Presentation Layer — Next.js Views + ViewModels"])
+    presentation(["Presentation Layer — Vite + TanStack Router Views + ViewModels"])
     application(["Application Layer — CQRS Commands/Queries + Behaviors"])
     domain{{"Domain Layer — Entities + Interfaces + Specifications"}}
     infrastructure["Infrastructure Layer — EF Core + Repos + External Services"]
@@ -21,7 +21,7 @@ graph TD
 
 | Layer | Responsibility | Key Technologies | Dependency Rule |
 | --- | --- | --- | --- |
-| Presentation | UI rendering, user interaction, routing | Next.js 16, React, Shadcn/ui | → Application only |
+| Presentation | UI rendering, user interaction, routing | Vite + TanStack Router, React, Shadcn/ui | → Application only |
 | Application | Use cases, orchestration, validation | AstraFlow, FluentValidation, explicit DTO mapping | → Domain only |
 | Domain | Business rules, entities, interfaces | Pure C# / TypeScript, no dependencies | → Nothing (innermost) |
 | Infrastructure | Data access, external APIs, caching | EF Core, Redis, SignalR, Hangfire | → Domain (implements interfaces) |
@@ -53,13 +53,13 @@ graph LR
 
 ## بنية الواجهة الأمامية
 
-تستخدم الواجهة الأمامية نمط (View/ViewModel) المتوافق مع مبادئ SOLID حيث تكون المشاهد (Views) مجرد واجهة مستخدم نقية (بدون حالة أو منطق) وتحتوي ViewModels على جميع منطق الأعمال. يفصل نمط الموصل (Connector) توجيه Next.js (مكونات الخادم) عن منطق التطبيق (مكونات العميل).
+تستخدم الواجهة الأمامية نمط (View/ViewModel) المتوافق مع مبادئ SOLID حيث تكون المشاهد (Views) مجرد واجهة مستخدم نقية (بدون حالة أو منطق) وتحتوي ViewModels على جميع منطق الأعمال. يفصل نمط الموصل (Connector) توجيه Vite + TanStack Router (مكونات React) عن منطق التطبيق (مكونات العميل).
 
 **Frontend SOLID Architecture**
 
 ```mermaid
 graph LR
-    page["page.tsx (Connector)"]
+    page["createFileRoute"]
     view(["View (Pure UI)"])
     vm(["ViewModel (Logic)"])
     repo{{"Repository"}}

@@ -87,7 +87,7 @@ $ scripe search Invoice --type entity
 
 ### Commande Graph
 
-Génère un graphe visuel interactif de dépendances de tous les assemblys C# et sous-modules frontend Next.js.
+Génère un graphe visuel interactif de dépendances de tous les assemblys C# et sous-modules frontend Vite + TanStack Router.
 
 <!-- Syntax & Example -->
 ```bash

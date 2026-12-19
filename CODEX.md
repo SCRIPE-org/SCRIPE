@@ -42,7 +42,7 @@ OpenAI Codex operates as a headless, deterministic coding agent. Before modifyin
 dotnet build SCRIPE-Backend.slnx
 dotnet test SCRIPE-Backend.slnx
 
-# Frontend (Next.js 15/16)
+# Frontend (Vite + TanStack Router)
 pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend test
 pnpm --dir SCRIPE-Frontend lint
