@@ -131,26 +131,26 @@ The app wraps in these providers (order matters):
 
 ## Localization (Frontend)
 
-### Architecture: Eager-Loaded Sub-Module Locales (Zero-Flash)
-- **Core kernel (`core/locales/`)**: Shared platform keys (~1,156) — validation, common UI, navigation, charts
-- **Module registry (`core/locales/module-registry.ts`)**: Eagerly imports ALL sub-module locales at build time — zero flash on first render
+### First-render translations by shell
+- Core dictionaries under `src/core/locales/` provide shared validation, common UI and navigation keys.
+- The public login, recovery, account setup and signup screens load `auth-registry.ts` with both languages.
+- The workspace and full preview load `module-registry.ts` through `WorkspaceI18nProvider`. Keep this dependency inside the lazy shell.
 - **Sub-module locales (`{sub-module}/locales/`)**: Feature-specific keys, strictly co-located inside each named sub-module directory
 - **Auto-wiring**: `scripe new-module` and `scripe remove-module` automatically update `module-registry.ts`
 
 ### Using Translations
 ```typescript
-const { t, language, direction, setLanguage } = Language();
+const { t, language, direction, setLanguage } = useI18n();
 t("common.loading");                    // Core shared key
 t("admin.columns.email");              // Module-scoped key
 t("errors.minLength", { min: 5 });     // Interpolation
 ```
 
 ### Sub-Module Locale Registration
-All sub-module translations are eagerly loaded via `module-registry.ts` — available on first render.
-`useModuleLocales()` is still safe to call but becomes a **harmless no-op** since translations are already in the registry.
+Register both languages in the appropriate shell before rendering a view. The optional `useModuleLocales()` hook registers runtime additions after mount. Verify public screens without importing workspace dictionaries.
 
-```typescript
-// Optional — translations already available via module-registry.ts
+```tsx
+import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 export function MyView() {
@@ -210,7 +210,7 @@ src/routes/
 
 ### Adding a New Route
 1. Define `export const Route = createFileRoute("/_modules/reports")({ component: ReportsView })` in `src/routes/_modules/reports.tsx`. The pathless layout keeps the URL at `/reports`. Use `$id` for dynamic segments.
-2. Import a view from its feature module. Existing page and layout components in `src/app/` remain importable. Only `src/routes/` owns file routing.
+2. Import the feature view or a shared layout from `src/shell/`. For example, the HRMS entry uses `src/shell/modules/workspace-hrms/hrms/HrmsPage.tsx`. Only `src/routes/` owns file routing. Use `Route.useParams()` for typed route parameters and TanStack search updates for filter changes.
 3. Register permissions in `PAGE_PERMISSIONS`, classify access in `src/core/config/app-route-manifest.ts`, and verify menu destinations and EN/AR labels.
 4. Run `pnpm --dir SCRIPE-Frontend build` before `pnpm --dir SCRIPE-Frontend typecheck`. Vite updates `src/routeTree.gen.ts` in dev and build. Commit its changes and run Vitest to verify route parity.
 

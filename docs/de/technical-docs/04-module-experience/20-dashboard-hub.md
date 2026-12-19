@@ -39,7 +39,6 @@ Der Dashboard-Hub lässt sich in SignalR integrieren, um Echtzeit-Updates und Ca
 
 <!-- useDashboardRealtime.ts -->
 ```typescript
-"use client";
 import { useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSignalR } from "@core/hooks/useSignalR";
@@ -186,7 +185,6 @@ Jeder ViewModel-Hook importiert nun sein dediziertes Repository aus dem DI-Conta
 
 <!-- ViewModel Pattern — useAuditViewModel.ts -->
 ```typescript
-"use client";
 import { systemContainer } from "@modules/system/di";
 import { useQuery } from "@tanstack/react-query";
 

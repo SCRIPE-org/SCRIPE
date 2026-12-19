@@ -41,7 +41,7 @@ Deterministic architecture constraints validated by `scripe arch-check` (`BE-000
 | `FE-019` & `FE-027` | Mandatory `@core/ui/*` Primitives | Prohibits native HTML `<input>`, `<button>`, `<select>`, `<textarea>` in feature UI. |
 | `FE-020`–`FE-033` | State, Hooks & React 19 Discipline | Prohibits raw `fetch`/`axios` (`FE-023`), Zustand API server-state caching (`FE-021`/`FE-031`), manual React 19 member deps (`FE-033`), and enforces route 1:1 ownership (`FE-032`). |
 | `FE-034` | Domain-First Naming | Prohibits ephemeral `Wave*`, `Phase*`, `Task*`, `Sprint*`, `Ticket*`, `Milestone*` tokens in frontend filenames and E2E specs. |
-| `FE-035` | Client Bundle Secret, Raw HTML & Iframe Sandbox Guard | Bans `build.sourcemap: true`, secret `VITE_*` or `NEXT_PUBLIC_*` env vars, unsanitized `dangerouslySetInnerHTML`, and `<iframe>` sandboxes combining `allow-scripts` + `allow-same-origin`. |
+| `FE-035` | Client Bundle Secret, Raw HTML & Iframe Sandbox Guard | Bans `build.sourcemap: true`, secret values in public `VITE_*` settings, unsanitized `dangerouslySetInnerHTML`, and `<iframe>` sandboxes combining `allow-scripts` + `allow-same-origin`. |
 | `FE-036` | Cross-Origin `postMessage` Guard | Enforces explicit origin checks on `window.addEventListener("message", ...)` handlers and prohibits wildcard `postMessage(..., "*")`. |
 | `FE-037` | Tailwind 4.3.5 Compatibility & Contrast | Allows Tailwind v4 `nx-*/<alpha>` (`color-mix()`), bans removed v3 `*-opacity-*` / non-quarter-step utilities, and bans unbacked `text-white` on light/adaptive surfaces. |
 

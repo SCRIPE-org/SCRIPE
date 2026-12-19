@@ -21,7 +21,7 @@
 | 7 | Executive Profile Dossier & Avatar Lifecycle | Profile retrieval (`GET /me`), update details (`PUT /me`), avatar image upload (`POST /me/avatar`), avatar deletion (`DELETE /me/avatar`) with audit logging | M2 | BLUEPRINT §2 |
 | 8 | Identity Account Parity (Admin & User) | Ensure self-service account, security, and session endpoints operate seamlessly across both Admin and Client User identities without 403 Forbidden | M2 | Backend Survey |
 | 9 | ADR-040 Idempotency & Tenant Query Filters | Ensure all mutating CQRS commands implement `IIdempotentCommand` with ambient key resolution (`Rule BE-035`) and automated global tenant query filters | M2 | Monorepo Law |
-| 10 | Sovereign Profile Console Shell & Rail Layout | Account profile layout component at `src/app/(account)/profile/layout.tsx` hosting `ProfileTelemetryHud` and `ProfileRailLayout` with reactive active tab navigation | M3 | BLUEPRINT §2 |
+| 10 | Sovereign Profile Console Shell & Rail Layout | Account profile layout component at `src/routes/_account/account.tsx` hosting `ProfileTelemetryHud` and `ProfileRailLayout` with reactive active tab navigation | M3 | BLUEPRINT §2 |
 | 11 | View 1: `ProfileDossierView` | Executive personal info form, drag-and-drop avatar uploader with instant preview, club affiliation badge, operational availability toggle | M3 | BLUEPRINT §2 |
 | 12 | View 2: `ProfileSecurityView` | Passkey vault card list, 3-card enrollment modal, 2FA wizard modal, password change form with live rule validation, biometric sudo modal, emergency lockdown dialog | M3 | BLUEPRINT §2 |
 | 13 | View 3: `ProfileSessionsView` | Dedicated Current Workstation telemetry slab with pulse badge, Other Active Sessions list, single session kill, cluster revocation button | M3 | BLUEPRINT §3 |
@@ -80,7 +80,7 @@
   - `SCRIPE-Backend/src/Host/API/Controllers/Auth/**`
   - `SCRIPE-Backend/src/Host/API/Controllers/Identity/**`
 - **Milestone 3 Exclusive Files**:
-  - `SCRIPE-Frontend/src/app/(account)/profile/**`
+  - `SCRIPE-Frontend/src/routes/_account/account/**`
   - `SCRIPE-Frontend/src/modules/shared/profile/**`
   - `SCRIPE-Frontend/src/modules/shared/auth/signin/**`
 - **Milestone 4 Exclusive Files & Artifacts**:

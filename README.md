@@ -72,7 +72,9 @@ scripe studio --dev    # SCRIPE Studio UI (:4200) + Engine (:4201)
 
 ## Operations frontend
 
-Use Node 26 and pnpm 12 for the React application. Define new protected pages in `src/routes/_modules/` with `createFileRoute`. The Vite plugin generates `src/routeTree.gen.ts` on dev and build. Commit that tree alongside the route files. Vitest checks their parity. Existing page components in `src/app/` are imported by the routes.
+Use Node 26 and pnpm 12 in `SCRIPE-Frontend`. Run `scripe dev frontend` from the workspace for Vite on port 3000. Define protected pages under `src/routes/_modules/` with `createFileRoute`. The TanStack Vite plugin updates `src/routeTree.gen.ts` during development and builds. Commit the tree with the route files. Vitest checks their parity.
+
+Routes compose feature views and shared components from `src/shell/`. Keep workspace-only imports out of the public login path. Auth translations load in English and Arabic before the first render. The workspace loads its full bilingual registry with the shell. Browser configuration uses public `VITE_*` values. Keep private relay configuration on the Node host with the five handlers in `server/session/`.
 
 ```bash
 pnpm --dir SCRIPE-Frontend build

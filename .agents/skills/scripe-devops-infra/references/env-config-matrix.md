@@ -48,8 +48,8 @@ Standard structure for `appsettings.json`, `.env`, and Docker Compose multi-serv
 ```bash
 VITE_API_URL=http://localhost:5035/api
 VITE_DOCS_URL=http://localhost:3002
-VITE_DEFAULT_LOCALE=en
-VITE_SUPPORTED_LOCALES=en,ar
+VITE_APP_URL=http://localhost:3000
+VITE_IDENTITY_API_URL=http://localhost:5035/api
 ```
 
 ---

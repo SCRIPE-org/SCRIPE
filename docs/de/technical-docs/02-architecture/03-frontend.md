@@ -39,7 +39,6 @@ Das SOLID-Muster stellt sicher, dass jeder Teil der Benutzeroberfläche eine ein
 <!-- UserManagementView.tsx — Pure UI View -->
 <!-- highlight lines: 4, 8, 9, 10 -->
 ```typescript
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
@@ -138,7 +137,6 @@ export const Route = createFileRoute('/_modules/admin/user-management')({
 
 ```typescript
 // src/modules/admin/user-management/src/presentation/views/UserManagementView.tsx
-'use client';
 
 /**
  * Presentation UI component rendering the user management view.
