@@ -1,6 +1,6 @@
 # 前端架构
 
-> 在 `src/routes/_modules/` 下使用 `createFileRoute` 定义新路由。Vite 插件会在开发和构建时生成 `src/routeTree.gen.ts`。请提交此文件并用 Vitest 验证一致性。将 `dist/` 和 `build-server/` 一起部署。
+> 在 `src/routes/_modules/` 下使用 `createFileRoute` 定义新路由。Vite 插件会在开发和构建时生成 `src/routeTree.gen.ts`。只提交路由源文件。Git 会忽略生成的路由树。可运行 `pnpm routes:generate` 手动生成，`pnpm typecheck` 和 `pnpm test` 都会自动重新生成。将 `dist/` 和 `build-server/` 一起部署。
 
 ```bash
 pnpm --dir SCRIPE-Frontend build

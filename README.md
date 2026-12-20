@@ -84,7 +84,7 @@ scripe studio --dev    # SCRIPE Studio UI (:4200) + Engine (:4201)
 
 ## Operations frontend
 
-Use Node 26 and pnpm 12 in `SCRIPE-Frontend`. Run `scripe dev frontend` from the workspace for Vite on port 3000. Define protected pages under `src/routes/_modules/` with `createFileRoute`. The TanStack Vite plugin updates `src/routeTree.gen.ts` during development and builds. Commit the tree with the route files. Vitest checks their parity.
+Use Node 26 and pnpm 12 in `SCRIPE-Frontend`. Run `scripe dev frontend` from the workspace for Vite on port 3000. Define protected pages under `src/routes/_modules/` with `createFileRoute`. Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh. Vitest checks route parity. The `getRouter` factory in `src/router.tsx` consumes the generated tree. Open `SCRIPE.code-workspace` to hide it in VS Code Explorer and search.
 
 Routes compose feature views and shared components from `src/shell/`. Keep workspace-only imports out of the public login path. Auth translations load in English and Arabic before the first render. The workspace loads its full bilingual registry with the shell. Browser configuration uses public `VITE_*` values. Keep private relay configuration on the Node host with the five handlers in `server/session/`.
 

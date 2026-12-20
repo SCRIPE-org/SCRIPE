@@ -43,7 +43,7 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
 - Configures `AstraFlow.Generators` with `OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"` in `{Name}.Application.csproj`
 - Registers DbContext in `ModuleRegistration.cs`
 - Registers module receipt context `services.AddModuleReceiptContext<TContext>(ModuleName)` in `InfrastructureDI.cs` for ADR-040 durable idempotency
-- Verify the native `createFileRoute` entry, menu and permission mapping. Build before typechecking, commit `src/routeTree.gen.ts` and verify parity with Vitest.
+- Verify the native `createFileRoute` entry, menu and permission mapping. Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh. Verify parity with Vitest.
 - Registers locales in `core/locales/module-registry.ts`
 - Enforces Central Package Management (CPM) without hardcoded `Version` attributes
 - Records touched files in `.scripe/undo/<id>/manifest.json`

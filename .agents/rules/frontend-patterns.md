@@ -212,7 +212,7 @@ src/routes/
 1. Define `export const Route = createFileRoute("/_modules/reports")({ component: ReportsView })` in `src/routes/_modules/reports.tsx`. The pathless layout keeps the URL at `/reports`. Use `$id` for dynamic segments.
 2. Import the feature view or a shared layout from `src/shell/`. For example, the HRMS entry uses `src/shell/modules/workspace-hrms/hrms/HrmsPage.tsx`. Only `src/routes/` owns file routing. Use `Route.useParams()` for typed route parameters and TanStack search updates for filter changes.
 3. Register permissions in `PAGE_PERMISSIONS`, classify access in `src/core/config/app-route-manifest.ts`, and verify menu destinations and EN/AR labels.
-4. Run `pnpm --dir SCRIPE-Frontend build` before `pnpm --dir SCRIPE-Frontend typecheck`. Vite updates `src/routeTree.gen.ts` in dev and build. Commit its changes and run Vitest to verify route parity.
+4. Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh. Verify parity with Vitest.
 
 ---
 

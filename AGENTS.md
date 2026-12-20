@@ -95,7 +95,7 @@ scripe skill list              # List all 27 SCRIPE skills across 7 architectura
 
 ### 4.2 Frontend Invariants
 
-Define new protected pages in `src/routes/_modules/` with `createFileRoute`. The Vite plugin generates `src/routeTree.gen.ts` on dev and build. Commit that tree alongside the route files. Vitest checks their parity. Build before typechecking route changes.
+Define new protected pages in `src/routes/_modules/` with `createFileRoute`. Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh.
 
 1. **Sub-Module Isolation:** Every feature lives in a named sub-module directory (`src/modules/{workspace}/{module}/core/` or `src/modules/{module}/{sub-module}/`). Module root contains ONLY `di.ts`, `index.ts`, and sub-modules. **NEVER** create root-level `src/` or `locales/` inside any module directory.
 2. **Strict SOLID Data Flow:** `View → ViewModel (hook) → Repository → Service → IApiService → HTTP`.
