@@ -79,3 +79,7 @@ The following operations are classified as **`DESTRUCTIVE`**:
 ## Frontend generation checks
 
 Dry-run a static path and a quoted parameter path such as `scripe new-page 'invoices/$id' --dry-run`. Inspect the generated route destination, page split, provider imports, permission metadata and locale ownership. The shell should register capabilities explicitly. Avoid cross-feature private imports and large dependencies in eager route definitions. Check that route-level split groups still include the component. Run `scripe arch-check --target frontend --rules FE-022` and `scripe build frontend --strict --json`. Compare login assets with the existing benchmark when the shell changes.
+
+For generated CRUD features, pass typed configuration to the shared view. Avoid copying table state, authorization logic, import parsing or confirmation handlers into generated views. Keep route declarations small and separate presentation, query orchestration and pure transformations. Check both generated output and template changes. Run `scripe arch-check --target frontend --rules FE-020` on a populated fixture when changing templates and inspect any result above 300 lines. A dry run alone cannot verify the generated files.
+
+Validate generated route bindings against the active manifest structure. Keep route declarations and lifecycle settings synchronized with the TanStack route tree and verify deep links with both language directions.
