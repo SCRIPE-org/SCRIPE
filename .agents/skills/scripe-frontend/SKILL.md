@@ -104,3 +104,11 @@ scripe test frontend
 ## 8. Check module loading
 
 Review the [frontend boundaries](../../../docs/adr/frontend-module-boundaries.md) and follow a new route from its file to its feature. Keep editor, graph and workspace dependencies off public authentication paths. Reuse registered services when the shell already installs them. Test isolated mounting and registration order. Verify the host and relay with `pnpm --dir SCRIPE-Frontend test:host` and `pnpm --dir SCRIPE-Frontend test:relay` after building.
+
+## 9. Refactor shared views safely
+
+Run `scripe arch-check --target frontend --rules FE-020 --changed --base origin/development` after editing shared or feature code. Use the Dev Tools revision that includes shared-source coverage. Compare the scope count with the diff before relying on an empty report. A warning is a review prompt, including for existing large files.
+
+Characterize success, empty, loading, denied and failed states first. Move one responsibility per change. Preserve the component and barrel imports used by other modules. For type-only moves verify TypeScript and compare emitted code. For runtime changes exercise affected table, card, calendar, split-pane and Kanban modes in EN and AR, including RTL keyboard navigation, tenant changes and restricted fields. Measure actual renders or transfers before claiming a speedup.
+
+When tenant context changes, clear sensitive drafts and prevent late results from opening dialogs, browser tabs or payment links for the previous tenant. Cover both successful and delayed completions. For virtual rows, test stable item IDs across sorting, measurement by visible index and expanded details. Verify that request language follows the active document in both public and authenticated calls.

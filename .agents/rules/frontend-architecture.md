@@ -291,3 +291,11 @@ Keep one application shell. It owns routing, providers, identity, tenant changes
 For synchronous hooks, publish a narrow entry point in the owning feature. Keep authorization, refresh and cancellation there. For asynchronous operations use the registered bridge inside the query or action. Check relative paths, aliases and re-exports. A public entry point that imports a feature barrel can still pull an entire workspace into login.
 
 Keep page components at TanStack split boundaries. Check per-route `codeSplitGroupings` overrides against the Vite defaults. Compare the compiled login request graph and gzip totals before and after changing public exports. Avoid a static barrel export of the same lazy view. Keep data and constants used before loading a view in dependency-light modules. Validate the generated route tree, permission manifest, deep links and EN/AR behavior. See the [frontend assessment](../../docs/adr/frontend-module-boundaries.md).
+
+## Shared view responsibilities
+
+Keep GenericCrudView as the public entry point. Tables, cards and Kanban consume type-only column and action contracts directly. Keep screen configuration separate from compatibility props. Pure transformations, including import parsing, belong outside React. Keep permission decisions and tenant-specific data with the existing owners.
+
+Review FE-020 findings over 300 lines in deep scans. Start with files that combine state, authorization, data transformation and rendering. Check what changed relative to the base branch. Avoid arbitrary splits and new exception markers just to meet a line count. Preserve public exports, field restrictions, request ordering, keyboard behavior, design tokens and both language directions.
+
+Preserve the ordered route bindings in src/core/config/app-route-manifest.ts. Import each domain list directly from ./route-manifest/ and spread the named array into APP_ROUTE_MANIFEST. Keep lifecycle flags on retired URLs. Run FE-051 and route parity tests after changing a binding. Verify the backend menu-provider fixtures are present before reporting permission parity.
