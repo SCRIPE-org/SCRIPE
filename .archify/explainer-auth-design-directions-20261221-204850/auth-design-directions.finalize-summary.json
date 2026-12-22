@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-auth-design-directions-20261221-204850\\candidate.archify.md",
+    "sha256": "fb24bfd7f9d432482b7ad1b962ea3c100b8bb1afe52c369097da901d0185af23",
+    "bytes": 4606
+  },
+  "artifact": {
+    "path": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-auth-design-directions-20261221-204850\\auth-design-directions.html",
+    "sha256": "6f06e3119d7dfd47f57c280338424da98d3b3ac8aef8c41f992c8f641cfb179d",
+    "bytes": 599462
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-auth-design-directions-20261221-204850\\auth-design-directions.finalize.json",
+    "summaryReceipt": "D:\\01_PROJECTS\\SCRIPE\\.archify\\explainer-auth-design-directions-20261221-204850\\auth-design-directions.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2385,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}
