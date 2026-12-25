@@ -27,6 +27,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [ -z "${SUBMODULE_TOKEN:-}" ]; then
+            echo "Missing required secret: SUBMODULE_TOKEN" >&2
+            exit 1
+          fi
+
           umask 077
           askpass="$(mktemp "$RUNNER_TEMP/submodule-sync-askpass.XXXXXX")"
           trap 'rm -f -- "$askpass"' EXIT
@@ -54,6 +59,18 @@ jobs:
             [SCRIPE-Coach-App]="https://github.com/SCRIPE-org/SCRIPE-Coach-App.git"
             [SCRIPE-Docs-Portal]="https://github.com/SCRIPE-org/SCRIPE-Docs-Portal.git"
           )
+          declare -A allowed_branches=(
+            [SCRIPE-Backend]="development"
+            [SCRIPE-Frontend]="development"
+            [SCRIPE-Dev-Tools]="development"
+            [SCRIPE-Website]="main"
+            [SCRIPE-Coach-App]="main"
+            [SCRIPE-Docs-Portal]="development"
+          )
+          if [ "${#allowed_branches[@]}" -ne "${#allowed_urls[@]}" ]; then
+            echo "Mismatch between allowed_branches and allowed_urls counts" >&2
+            exit 1
+          fi
           declare -A seen_paths=()
           mapfile -t submodule_entries < <(git config --file .gitmodules --get-regexp '^submodule\..*\.path$')
 
@@ -81,7 +98,7 @@ jobs:
 
             url=$(git config --file .gitmodules --get "submodule.$sub.url")
             branch=$(git config --file .gitmodules --get "submodule.$sub.branch")
-            if [ "$url" != "${allowed_urls[$sub]}" ] || [ "$branch" != "main" ]; then
+            if [ "$url" != "${allowed_urls[$sub]}" ] || [ "$branch" != "${allowed_branches[$sub]}" ]; then
               echo "Unapproved submodule remote or branch for $sub" >&2
               exit 1
             fi
