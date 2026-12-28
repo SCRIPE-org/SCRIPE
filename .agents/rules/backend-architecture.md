@@ -6,6 +6,8 @@ description: "Backend Clean Architecture, 3-project boundary, AstraFlow CQRS han
 
 # SCRIPE Backend Architecture Rules
 
+Follow [Dependency upgrades](../../AGENTS.md#dependency-upgrades). Choose the latest compatible stable release and never downgrade automatically. Keep the AstraFlow packages in `SCRIPE-Backend/Directory.Packages.props` aligned with the CLI in the root `.config/dotnet-tools.json`. Generated projects must inherit central versions.
+
 For conditional idempotency, search/lookup, event and audit generation decisions, follow [Shared Foundations: Generation Decisions](shared-foundations-generation.md). That rule does not certify capabilities as enabled in every module; verify current registration and the accepted migration ADR.
 
 > These rules define how to create, modify, and extend backend modules and features.
