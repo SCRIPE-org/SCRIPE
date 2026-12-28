@@ -13,7 +13,7 @@ description: "Frontend sub-module architecture, DI container, strict MVVM data f
 
 ## Module Structure (Sub-Module Architecture)
 
-Modules are organized into **sub-modules**. Each module root contains ONLY:
+Start with the owning workspace. Use `administration` for management features such as Identity. Keep Compliance separate. A single-module workspace can contain its named features directly. Modules are organized into **sub-modules**. Each module root contains ONLY:
 - `di.ts` — Central DI container for all sub-modules
 - `index.ts` — Public barrel exports
 - `{sub-module}/` — One directory per feature/page
@@ -23,7 +23,7 @@ All code and locales MUST live inside a named sub-module.
 
 ### Module Root Structure
 ```
-src/modules/{module-name}/
+src/modules/{workspace}/{module-name}/
 ├── di.ts                              # DI container (wires all sub-modules)
 ├── index.ts                           # Public barrel exports
 ├── {sub-module-a}/                    # Sub-module A
@@ -86,10 +86,10 @@ View → ViewModel (hook) → Repository → Service → IApiService → HTTP
 
 ## DI Container Pattern (`@modules/{module}/di`)
 
-Each module category owns its isolated DI container (`src/modules/{module}/di.ts`) wired through `getModuleApiService("<MODULE_KEY>")` and never imports another business module's `di.ts` (`FE-018`):
+Each module category owns its isolated DI container (`src/modules/{workspace}/{module}/di.ts`) wired through `getModuleApiService("<MODULE_KEY>")` and never imports another business module's `di.ts` (`FE-018`):
 
 ```typescript
-// src/modules/{module}/di.ts
+// src/modules/{workspace}/{module}/di.ts
 import { getModuleApiService } from "@core/services/api-factory";
 import { MyService } from "./my-sub-module/src/data/services/MyService";
 import { MyRepository } from "./my-sub-module/src/data/repositories/MyRepository";
@@ -246,13 +246,13 @@ export function useMyViewModel() {
 
 ## Adding a New Sub-Module to a Module Category
 
-1. Create folder: `src/modules/{module}/{sub-module}/`
+1. Create folder: `src/modules/{workspace}/{module}/{sub-module}/`
 2. Create layers: `src/domain/entities/`, `src/domain/interfaces/`, `src/data/services/`, `src/data/repositories/`, `src/data/mappers/`, `src/data/models/`, `src/presentation/viewmodels/`, `src/presentation/views/`
 3. Create `index.ts` and `locales/` inside `{sub-module}/`, and route intra-module sibling contracts through `@modules/{module}/{shared,core,types}`
-4. Register in `src/modules/{module}/di.ts`
+4. Register in `src/modules/{workspace}/{module}/di.ts`
 5. Define endpoints in `{sub-module}/src/data/services/{sub-module}.endpoints.ts` (never global monolithic endpoint files)
 6. Add permissions to the module's `permission-constants.ts` and mirror in `@core/common/types/permissions.ts`
-7. Add a `createFileRoute` entry in `src/routes/_modules/{route}.tsx` and update core/module boundary & query-scope checks (`FE-018`, `FE-039`–`FE-041`)
+7. Add a `createFileRoute` entry in `src/routes/_modules/({workspace})/{route}.tsx` and update core/module boundary & query-scope checks (`FE-018`, `FE-039`–`FE-041`)
 
 ---
 

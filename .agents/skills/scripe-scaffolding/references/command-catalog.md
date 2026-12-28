@@ -36,7 +36,7 @@ scripe new-module <Name> [--backend-only|--frontend-only] [--dry-run]
   - `src/presentation/views/{Name}ListView.tsx`
   - `locales/{name}.en.ts` and `{name}.ar.ts`
   - `locales/index.ts`
-- `src/routes/_modules/{name}.tsx` (protected route)
+- `src/routes/_modules/({workspace})/{name}.tsx` (protected route)
 
 ### Auto-Wiring Effects
 - Appends projects to `SCRIPE-Backend.slnx`
