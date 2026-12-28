@@ -155,7 +155,7 @@ Before declaring the mission complete, convene an uninvolved final-review team (
 
 When operating inside the **SCRIPE** monorepo, enforce every repository invariant alongside the Swarm Directive (details in [scripe-platform-integration.md](references/scripe-platform-integration.md)):
 - **CLI-First:** Route scaffolding, codegen, migrations, seeding, crypto, and checks through `scripe <cmd>`; report any CLI gaps per `.agents/rules/cli-feedback-and-evolution.md`.
-- **Backend:** .NET 10, 3-project module boundaries, AstraFlow 2.4.7 Total Ecosystem Lock, `Result<T>`, Dual-Mode Multi-DB (SQL Server / Oracle / PostgreSQL + `scripe db diff --all-providers`), `IIdempotentCommand`, `[AuditRedacted]`, Domain-First Naming (`BE-036`).
+- **Backend:** .NET 10, 3-project module boundaries, AstraFlow Total Ecosystem Lock, `Result<T>`, Dual-Mode Multi-DB (SQL Server / Oracle / PostgreSQL + `scripe db diff --all-providers`), `IIdempotentCommand`, `[AuditRedacted]`, Domain-First Naming (`BE-036`).
 - **Frontend:** Vite + TanStack Router + React 19, strict 5-layer SOLID MVVM, sub-module isolation, 100% `@core/ui/*`, Nexus flat matte card tokens (`FE-037`), strict EN/AR locale parity (zero inline `isAr ?` ternaries), Domain-First Naming (`FE-034`).
 - **5-Stage Gate & UAT Readiness:** Pass `scripe build backend`, `scripe build frontend`, `scripe arch-check`, `scripe test --all`, `scripe check`, plus the 11-Point UAT Readiness & Seeding Protocol (permissions, features, quotas, menus, idempotent seeders, real browser UAT, Evidence Pack).
 - **Archify SSOT:** Publish architectural explainers/diagrams to `SCRIPE-Docs-Portal/public/archify-hub/` and register in `SCRIPE-Docs-Portal/src/data/archify-catalog.ts`.

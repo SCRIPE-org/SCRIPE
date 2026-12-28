@@ -3,7 +3,7 @@
 ## Target and package hygiene
 
 - SCRIPE-Backend targets `net10.0`; do not retarget to .NET 11 preview.
-- Resolve AstraFlow package versions from `SCRIPE-Backend/Directory.Packages.props` and the local tool manifest. For the current migration, the 16-package family and AstraFlow CLI are pinned to 2.4.7.
+- Follow [Dependency upgrades](../../../../AGENTS.md#dependency-upgrades). Resolve the latest compatible stable release shared by every AstraFlow package and the CLI. Update `SCRIPE-Backend/Directory.Packages.props` and the root `.config/dotnet-tools.json` together. Keep explicit tested pins. Never downgrade automatically or introduce a second tool manifest.
 - Use Central Package Management. Do not add package versions directly to project references.
 - Keep generators and analyzers private, scoped to Application/API consumers, and isolated from runtime references.
 
@@ -36,11 +36,11 @@ Use each package where its feature fits SCRIPE's boundaries. Do not add a packag
 - Prefer generated mapping for compile-time member copies. Keep convention maps for justified domain profiles, value resolvers, and explicit sensitive-field decisions. Use EF projections for read paths that can be translated by the active provider.
 - Register `AddAstraFlowMapper` before `AddAstraFlowConventionMapping`; register diagnostics after the framework and module services it must report.
 - Keep `RequireExplicitSensitiveMemberAllow` enabled. Sensitive destination writes require an explicit mapping decision.
-- In AstraFlow 2.4.7, `StrictMode=false` reports mapping warnings without failing startup; it makes warning findings generally non-fatal, including AFC001/AFC002/AFC006/AFC007. Keep findings observable. There is no source-member omission allowlist for AFC002 in this release.
+- Verify `StrictMode` and omission handling against the installed release. Keep mapping findings observable, review AFC001/AFC002/AFC006/AFC007 and test the intended startup behavior. Report unsupported mappings without disabling unrelated diagnostics.
 - `AstraFlow.Diagnostics` catalog checks and provider-specific SQL translation checks are distinct. Provider checks must use each active relational DbContext's model/provider, must not open a database connection, and must not mix projections from unrelated modules.
 - Keep OpenTelemetry payload-free: do not attach DTO values, secrets, raw exception messages, or user-controlled identifiers to framework spans or metric labels.
 - Use `AstraFlow.Assertions` when its API supports the semantic check. If an assertion overload is absent, use a supported AstraFlow form or the test runner's assertion API, preserve the test's semantics, and report the API gap. Do not add AwesomeAssertions or FluentAssertions back.
-- Use the SCRIPE CLI wrapper (`scripe astraflow ...`) for version status, doctor, package lockstep, and project scans. Standalone AstraFlow CLI 2.4.7 does not expose wrapper-only commands such as `doctor` or baselines.
+- Use the SCRIPE CLI wrapper (`scripe astraflow ...`) for version status, doctor, package lockstep, and project scans. From the root, run `dotnet tool restore`, check `dotnet tool list --local` against the manifest and run `dotnet tool run astraflow -- --help` to verify the available standalone commands.
 
 ## Framework enhancement report
 
