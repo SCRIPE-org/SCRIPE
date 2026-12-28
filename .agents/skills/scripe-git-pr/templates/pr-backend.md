@@ -58,7 +58,7 @@ flowchart LR
 
 ## 🛡️ Backend Architectural Checklist
 
-- [ ] **AstraFlow / CQRS:** Commands and Queries separated, returning `Result<T>`. No business exceptions for flow control.
+- [ ] **AstraFlow / CQRS:** Commands and Queries separated, returning `Result<T>`. No business exceptions for flow control. For dependency changes, verify the latest compatible stable release and confirm that the AstraFlow package pins match the root CLI manifest.
 - [ ] **Cross-Module Isolation:** Zero EF navigation properties or foreign keys across module boundaries. Only stable Guids.
 - [ ] **Audit Trail & Soft Delete:** New entities inherit from `AuditableEntity` and carry `[AuditRedacted]` where sensitive.
 - [ ] **Concurrency & Idempotency:** `RowVersion` on mutable entities; `IIdempotentCommand` + `IRequireFeature` enforced.

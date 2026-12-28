@@ -34,6 +34,7 @@ Closes #<!-- Issue Number -->
 - [ ] **Submodule Integrity:** Submodule commits have been pushed to their respective remotes *before* updating root pointers.
 - [ ] **Zero Warning Policy:** Code compiles cleanly with 0 warnings/errors.
 - [ ] **Security & Privacy:** No credentials, tokens, or PII exposed.
+- [ ] **Dependencies:** For changed packages or tools, verified the latest compatible stable release, reviewed pins and lockfiles, and ruled out automatic downgrades. For AstraFlow, compared the backend family and root CLI pins per [Dependency upgrades](https://github.com/SCRIPE-org/SCRIPE/blob/development/AGENTS.md#dependency-upgrades).
 - [ ] **Testing:** Verified locally using corresponding CLI / test commands.
 
 ---

@@ -7,7 +7,7 @@
 ## 1. Operating Context & Start Order
 
 Before modifying code:
-1. Review `AGENTS.md` for platform architecture invariants.
+1. Review `AGENTS.md` for platform architecture invariants. Follow [Dependency upgrades](AGENTS.md#dependency-upgrades) for the latest compatible stable releases, tested pins and coordinated AstraFlow package and CLI upgrades. Never downgrade automatically.
 2. Review active sprint scope and milestone targets in `reports/CURRENT_SPRINT.md`.
 3. Check relevant modular rules in `.agents/rules/` and workflows in `.agents/workflows/`.
 4. Inspect repository status with `git status`.

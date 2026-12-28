@@ -11,7 +11,9 @@ description: Guides Vite + TanStack Router frontend development, sub-module arch
 
 ## 1. Sub-Module Directory Isolation
 
-Every module feature lives in a named sub-module directory (`src/modules/{workspace}/{module}/core/` or `src/modules/{module}/{sub-module}/`).
+Start with the owning workspace under `src/modules/{workspace}/`. Give every feature a named sub-module. For a workspace with several modules, use `src/modules/{workspace}/{module}/{feature}/`. Single-module workspaces may put their named features directly under the workspace. Keep cross-workspace entry points in `shared`.
+
+Administration owns Identity, Analytics, Communication, Custom Fields, Customization, Data Transfer, Ecosystem, Integrations, Media, Monitoring and Organization Core. Use `administration/identity/users` for operational users. The existing menu key `user` is a wire value and must never dictate the folder name. Compliance has its own workspace. Import features through their public `@modules/*` aliases.
 Module root contains ONLY:
 - `di.ts` (sub-module DI container)
 - `index.ts` (public barrel exports)
@@ -82,10 +84,11 @@ For complete token values, dark/light theme classes, and card anatomy rules, see
 
 ## 6. Routes, identity and deployment
 
-- Use native `createFileRoute` entries in `src/routes/**/*.tsx`. New protected pages go under `src/routes/_modules/`. Routes import feature views and shared layouts from `src/shell/`. Register each public, authenticated or menu-bound path in `src/core/config/app-route-manifest.ts` with the appropriate permissions. Check tenant and platform scope. The API enforces authorization.
+- Use native `createFileRoute` entries in `src/routes/**/*.tsx`. Every protected source goes under `src/routes/_modules/({workspace})/`. Parentheses are native TanStack route groups. Match the workspace directory in `src/modules`. Keep the authenticated layout in `_modules.tsx` and its home index in `(shared)`. Preserve nested layouts, guards, typed search and redirect ownership. Public, authentication, account and hub routes retain their own boundaries.
+- For example, `src/routes/_modules/(administration)/users.tsx` declares `createFileRoute("/_modules/(administration)/users")`. Use the full ID for `getRouteApi` and typed route hooks. Use `/users` for links, permissions, menu records and the public manifest. Never expose the group in the URL. Routes import feature views and shared layouts from `src/shell/`. Register each public, authenticated or menu-bound path in `src/core/config/app-route-manifest.ts` with the appropriate permissions. Check tenant and platform scope. The API enforces authorization.
 - Prefer `Route.useParams()`, validated search and typed TanStack navigation. Shared `@core/routing/navigation` and `@core/routing/link` support dynamic destinations. Let the Vite plugin split route components. Keep the public entry free of workspace-wide imports and registrations.
 - Use `src/core/locales/auth-registry.ts` for login, password recovery, account setup and signup. Workspace and preview screens load the full `module-registry.ts` through `WorkspaceI18nProvider`. Verify both languages at first render and after switching shells.
-- Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh. Verify parity with Vitest.
+- Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh. Verify parity with Vitest, including `RouteParity.test.ts` and `app-route-manifest.parity.test.ts`. When moving existing pages, compare the complete generated full paths and navigation destinations before and after.
 - Test protected deep links, redirects, language and direction on refresh, EN/AR navigation and manual keyboard traversal. Cover both hub variants. Keep auth, locale and theme handling in the shared providers.
 - Development uses Vite on 3000 and the API on 5035. Browser settings use `VITE_*` and are public. Keep identity relay secrets on the Node host. Session establishment, refresh, logout and SSO binding handlers live in `server/session/`.
 - Ship `dist/` and `build-server/` together. Start the Node host with `pnpm start`. Route documents and first-party identity requests to the host, and the remaining API and WebSocket traffic to the backend. Static-only hosting breaks session handling and request-specific security headers.

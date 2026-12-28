@@ -4,6 +4,21 @@
 
 **Decision scope.** Architecture accepted the F01 trust boundary for identity contract work only. Identity owns accounts, external bindings, credentials and sessions. CONNECT consumes an authorized action in the current scope. Preserve the revised IAM decisions, Q1, ICT and all earlier holds. This record neither selects a new identity provider nor permits policy, DNS, data or runtime changes.
 
+## Session claims at the CONNECT backend pin
+
+Backend `5fd4f34ec` issues two distinct human session types. Check the signed pair together before resolving access.
+
+| Human session | `principal_type` | `operational_user` | Issuer |
+|---|---|---|---|
+| Workforce | `user` | `true` | [User claims](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/5fd4f34ec14788294b66ba47dbe7e8af9b58bea9/src/Modules/Identity/Identity.Infrastructure/Services/JwtService.cs#L76-L81) |
+| Customer | `customer_account` | `false` | [Customer account claims](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/5fd4f34ec14788294b66ba47dbe7e8af9b58bea9/src/Modules/Identity/Identity.Infrastructure/Services/JwtService.cs#L141-L146) |
+
+The [session parser](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/5fd4f34ec14788294b66ba47dbe7e8af9b58bea9/src/Core/Core.Application/Authorization/AccountPrincipalTypes.cs#L26-L44) requires exactly one of each claim and rejects customer impersonation. The historical `admin` flag cannot substitute for `operational_user`. If the pair is missing or ambiguous, require fresh authentication in the original realm. Never infer access from the flag alone.
+
+[OperationalUserOnly](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/5fd4f34ec14788294b66ba47dbe7e8af9b58bea9/src/Core/Core.Application/Authorization/DynamicPermissionPolicyProvider.cs#L54-L59) also accepts an authenticated [API key principal](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/5fd4f34ec14788294b66ba47dbe7e8af9b58bea9/src/Core/Core.Application/Authorization/AccountPrincipalTypes.cs#L52-L65) with `auth_method=api_key`, `operational_user=true` and no `principal_type`. The [key middleware](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/5fd4f34ec14788294b66ba47dbe7e8af9b58bea9/src/Host/API/Middleware/ApiKeyUsageMiddleware.cs#L346-L366) constructs this machine identity. Keep it separate from a human session. The caller still needs the operation's permission, tenant, resource and field access. The cached creator and mixed-version revocation reviews remain open.
+
+## Historical producer evidence
+
 **Pinned producer review.** Backend `26cbe68dba72795e2c8ef02e300426174ba1c9dd` and frontend `5b6cb81ce53f931a9ea9d3efa7d0c84688440f38` on `modules/scripe-connect`. The initial review used source inspection. The paired account checks below identify the separate tested revision. Current behavior and required acceptance are distinguished below.
 
 ## Principal and endpoint map
