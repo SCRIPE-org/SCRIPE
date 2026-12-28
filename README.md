@@ -20,7 +20,7 @@ Football Academy OS Release 1 planning lives under `SCRIPE-Vertical/` (Academy W
 
 ```text
 SCRIPE/
-├── SCRIPE-Backend/        <- .NET 10 · 21 Sovereign Modules · AstraFlow 2.4.7 · Multi-DB + RLS
+├── SCRIPE-Backend/        <- .NET 10 · 21 Sovereign Modules · AstraFlow · Multi-DB + RLS
 ├── SCRIPE-Frontend/       <- Vite + TanStack Router · React 19.3.1 · Tailwind 4.3.5 · 17 Sub-Modules (MVVM)
 ├── SCRIPE-Coach-App/      <- Flutter Mobile Client (Dart ^3.13.0) · Offline-First + BLoC
 ├── SCRIPE-Docs-Portal/    <- Dedicated Docs Portal (:3002) · 7 Languages · Integrated /archify SSOT
@@ -105,7 +105,7 @@ The relay and host checks exercise the built application with fixtures. For a li
 
 | Layer | Technology | Scope & Capabilities |
 |---|---|---|
-| **Backend** | .NET 10, EF Core, AstraFlow 2.4.7 | 21 sovereign DDD/CQRS modules, `Result<T>`, 5-layer PBAC, 3-TX idempotency, Outbox/Inbox |
+| **Backend** | .NET 10, EF Core, AstraFlow | 21 sovereign DDD/CQRS modules, `Result<T>`, 5-layer PBAC, 3-TX idempotency, Outbox/Inbox |
 | **Frontend** | Vite + TanStack Router, React 19.3.1, TypeScript 7, Tailwind 4.3.5 | 17 sub-modules, strict 5-layer SOLID MVVM, `@core/ui/*`, TanStack Query v5, Zustand v5, EN/AR RTL |
 | **Database** | SQL Server, PostgreSQL, Oracle | Multi-DB parity migrations (`scripe db diff --all-providers`) + database-enforced RLS |
 | **Mobile** | Flutter (Dart `^3.13.0`), BLoC, Drift | Offline-first pitch-side coaching app with secure token vault & bilingual RTL |

@@ -62,7 +62,7 @@ Verify that the CLI wired:
     <PackageReference Include="AstraFlow.Generators" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     ```
     This guarantees compile-time source generated mappings (`[AstraGenerateMapping]`) operate with zero reflection and prevents `error CS0121` compiler call ambiguity.
-  - Central Package Management (CPM): Package versions are governed centrally in `SCRIPE-Backend/Directory.Packages.props`. Never specify hardcoded `Version="..."` in project files.
+  - Central Package Management (CPM): Package versions are governed centrally in `SCRIPE-Backend/Directory.Packages.props`. Never specify hardcoded `Version="..."` in project files. Follow [Dependency upgrades](../../../AGENTS.md#dependency-upgrades) and keep generated dependencies aligned with the tested manifests and lockfiles.
 - Frontend: `di.ts`, `module-registry.ts`, TanStack `createFileRoute` entry `src/routes/_modules/{route}.tsx`
 - Run: `scripe build backend && scripe build frontend`
 

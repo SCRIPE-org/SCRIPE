@@ -9,6 +9,8 @@ description: Generates tactical DDD primitives, CQRS commands/queries, validator
 
 ---
 
+Follow [Dependency upgrades](../../../AGENTS.md#dependency-upgrades). Generate versionless `PackageReference` entries that inherit `SCRIPE-Backend/Directory.Packages.props`. Read the matching AstraFlow CLI pin from the root `.config/dotnet-tools.json`.
+
 ## 1. Quick Command Dispatch
 
 ### Backend Domain & Application Codegen
