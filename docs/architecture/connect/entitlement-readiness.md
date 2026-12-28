@@ -8,7 +8,8 @@
 
 | Question | Evidence required before a new tenant action | If absent or adverse |
 | --- | --- | --- |
-| Purchased | Current platform subscription, effective pack and terms for the tenant, including any authorized override | No inference from a customer purchase, invoice, route or menu entry |
+| Purchased | Current platform subscription, purchased pack, add-ons and applicable terms | No inference from a customer purchase, invoice, route or menu entry |
+| Entitled | Effective tenant feature after the producer resolves active subscriptions, overrides and defaults | Do not infer eligibility from the order or use an unresolved feature to authorize an action |
 | Configured | Enabled module, applicable capability, registered provider and valid target configuration for this operation | Keep the operation unavailable. A missing module must not fall through to a permissive substitute |
 | Authorized | Verified current principal, active tenant, resource, requested fields, scope and grant for this action | Deny missing or stale authority. Recheck after workspace changes and revocation |
 | Within quota | Current source-backed limit for this resource and tenant, plus an authoritative count when bounded | Deny exhaustion. Hold unknown limits or counts for reconciliation |
@@ -41,6 +42,7 @@ Use an operational User in tenant A, a second tenant B, a CustomerAccount withou
 | Original case | Vary one condition at a time | Required and forbidden effect |
 | --- | --- | --- |
 | [CB-03-AC-01](https://drive.google.com/file/d/11dbn1q18NTfLgEBIS4CZHO-zB3CcLTZO/view) | Purchased, but permission revoked, field outside scope, principal changed to B, invalid target, feature disabled or stale producer response | No create, secret, dispatch or charge. No fallback to A, platform privileges or a cached grant |
+| CB-03-AC-01 | Subscribe tenant A to a curated pack, read the effective feature set and then add one capability. Keep the same account, permissions, routes and data | Re-read Entitlements independently of navigation. Only the agreed feature changes. No new data access, grants or changes to retained records. Tenant B remains unchanged |
 | CB-03-AC-01 | Enabled and configured with count 4 then 5 against cap 5, or count 0 against cap 0 | Only the request starting at 4 of 5 may proceed. Expect one authorized 201 and one durable record. Denials leave both tenants' counts unchanged |
 | CB-03-AC-01 | Verified explicit −1 versus unknown key, bad override, overflow, −2, stale data, unavailable HTTP, NoOp, disabled module | Only owner-confirmed unlimited may skip counting. All other dimensions still apply. Unresolved authority must never become free or unlimited |
 | [CB-08-AC-01/02](https://drive.google.com/file/d/1C6hT5x4F1l7u9KVPxEkOw-yp0BsbGwNQ/view) | Two simultaneous requests for the last slot, duplicate delivery or lost response after commit | At most one admission for the slot. Reconcile by authorized receipt and record before retry. Never return a prior secret or duplicate usage. [SCRIPE-955](https://scripe.atlassian.net/browse/SCRIPE-955) owns shared payer, beneficiary and replay evidence |
