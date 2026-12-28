@@ -4,6 +4,8 @@
 
 **Decision for CONNECT consumers.** Preserve the original account family and identifier together. The word `users` changed meaning between two producer revisions. A historical customer bookmark, cache entry or payload with that name cannot safely select a workforce account. Reuse the [Identity contracts](https://github.com/SCRIPE-org/SCRIPE-Backend/blob/26cbe68dba72795e2c8ef02e300426174ba1c9dd/src/Modules/Identity/EGM.md). This document authorizes no migration, account linking, schema edit, client rollout or credential change.
 
+**Signed sessions at backend `5fd4f34ec`.** Follow the [current human claim pairs and machine boundary](identity-realms.md#session-claims-at-the-connect-backend-pin). The `admin` flag in the historical table below describes backend `26cbe68db` only. Reauthenticate when the required `operational_user` claim is missing. Keep any mixed-version rollout on hold until Identity verifies per-account revocation or confirms that versions cannot overlap.
+
 ## Compatibility at each boundary
 
 | Input | Pinned owner contract | Required treatment |
