@@ -97,7 +97,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `db rls status` | `scripe db rls status [-m <Mod>\|--all] [-e <env>] [--json]` | READ_ONLY | Inspect Multi-DB RLS policy coverage and runtime role privilege posture |
 | `db rls apply` | `scripe db rls apply [-m <Mod>\|--all] [-e <env>] [--mode off\|audit\|enforce] [--dry-run] [--confirm]` | OPERATIONAL | Idempotently apply provider RLS policies and `FORCE ROW LEVEL SECURITY` (`--confirm` required in Production) |
 | `db rls verify` | `scripe db rls verify [-m <Mod>\|--all] [-e <env>] [--json]` | READ_ONLY | Verify runtime role (`rolsuper=false`, `rolbypassrls=false`), 100% policy coverage, and canary fail-closed isolation |
-| `db rls setup-dev-role` | `scripe db rls setup-dev-role [-e <env>] [--dry-run]` | OPERATIONAL | Provision local dev `scripe_app` (`NOSUPERUSER NOBYPASSRLS`) and `scripe_migrator` roles (non-production only) |
+| `db rls setup-dev-role` | `scripe db rls setup-dev-role [-e <env>] [--grants-only] [--dry-run]` | OPERATIONAL | Provision local dev `scripe_app` (`NOSUPERUSER NOBYPASSRLS`) and `scripe_migrator` roles (non-production only; `--grants-only` refreshes schema/table/sequence/default-privilege grants without `CREATE/ALTER ROLE`) |
 
 ### 2.4 Cryptographic Lifecycle & Key Management (6 commands)
 | Command | Syntax | Safety Tier | Description |
