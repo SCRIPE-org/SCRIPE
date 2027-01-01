@@ -76,6 +76,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-048** | Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement | 2026-12-09 | `ACTIVE` | [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md) |
 | **ADR-049** | Unified Data Exchange, Branded Reporting & Synchronous Document Generation Architecture (`BE-046`–`BE-049`, `FE-038`) | 2026-12-11 | `ACTIVE` *(Extends ADR-041)* | [`./ADR-049-unified-data-exchange-reporting-and-document-generation.md`](./ADR-049-unified-data-exchange-reporting-and-document-generation.md) |
 | **ADR-050** | Enterprise Modular Monolith Boundary Enforcement & Zero-Cycle Governance (`BE-008`, `BE-050`, `BE-051`, `FE-018`, `FE-039`–`FE-041`) | 2026-12-13 | `ACTIVE (IMPLEMENTED)` | Modular Monolith Hardening (`INDEX.md` §4) |
+| **ADR-051** | Database update orchestration | 2027-01-01 | `PROPOSED` | [ADR-051](./ADR-051-database-update.md) |
 | **ADR-V001..V030** | Football Academy OS MVP Domain Architecture Decisions (Vertical Pack) | 2026-10 | `HISTORICAL` *(Vertical Namespace)* | `a7941ba~1:SCRIPE-Vertical/football-academy-os/mvp/` |
 
 ---
