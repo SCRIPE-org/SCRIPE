@@ -6,6 +6,8 @@ description: "Backend Clean Architecture, 3-project boundary, AstraFlow CQRS han
 
 # SCRIPE Backend Architecture Rules
 
+Follow [Dependency upgrades](../../AGENTS.md#dependency-upgrades). Choose the latest compatible stable release and never downgrade automatically. Keep the AstraFlow packages in `SCRIPE-Backend/Directory.Packages.props` aligned with the CLI in the root `.config/dotnet-tools.json`. Generated projects must inherit central versions.
+
 For conditional idempotency, search/lookup, event and audit generation decisions, follow [Shared Foundations: Generation Decisions](shared-foundations-generation.md). That rule does not certify capabilities as enabled in every module; verify current registration and the accepted migration ADR.
 
 > These rules define how to create, modify, and extend backend modules and features.
@@ -288,8 +290,9 @@ Migration exclusion hacks are prohibited. Every module context includes outbox i
 ### Zero Cross-Module Physical Constraints
 - **NEVER** configure EF Core foreign keys (`.HasForeignKey`) across module boundaries.
 - Cross-module entity references must be stored as logical IDs (`Guid`).
-- Synchronous cross-module queries must use `Contracts` interfaces.
+- Use read-only interfaces in `Core.Application/Abstractions` and the shared ports in `Core.Application/DataExchange` or `Core.Application/Documents`. Keep implementations with the provider. Verify the actual provider in each host role, including fallback behavior.
 - Asynchronous updates must dispatch domain events via the Transactional Outbox.
+- Enforced automatically by `scripe arch-check` (`BE-008`: no `Application` -> `Infrastructure` dependencies, zero cross-module `ProjectReference`s, and acyclic `Modules.*` DAG; `BE-050`: no `IServiceProvider` service locator in Application `*Handler*.cs`; `BE-051`: no direct `Microsoft.EntityFrameworkCore*` `PackageReference` beyond the 4 tracked exceptions `CatalogPricing`, `CustomFields`, `Entitlements`, and `Finance`, and no `Microsoft.AspNetCore.App` `FrameworkReference` beyond `CRM` and `DataTransfer`) and by `ModularMonolithArchitectureTests` in `API.UnitTests`.
 
 ---
 

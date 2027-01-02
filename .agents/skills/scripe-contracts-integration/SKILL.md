@@ -12,7 +12,7 @@ description: Inter-module synchronous contract interfaces, transactional Outbox/
 
 ## 1. Cross-Module Communication Law
 
-In the SCRIPE Modular Monolith, modules are physically decoupled. Modules MUST communicate using only two sanctioned channels:
+Keep module implementations independent. Choose a read contract or an asynchronous event according to the operation.
 
 ### 1. Synchronous Channel (Read-Only Contracts & Shared Document/Exchange Ports)
 - For synchronous data queries and service invocations across module boundaries (e.g., Venue module needing athlete name from Academy module, or Billing generating a PDF via `IDocumentGenerationService`).
@@ -25,8 +25,8 @@ In the SCRIPE Modular Monolith, modules are physically decoupled. Modules MUST c
 - For cross-module state changes and event propagation (e.g., `BookingConfirmedEvent` triggering invoice creation in Billing).
 - **Domain Event:** Defined in `Domain/Events/` inheriting from AstraFlow `INotification`.
 - **Outbox Persistence:** Serialized and saved into the module's dedicated `outbox_messages` table in the SAME database transaction as the business entity.
-- **Relay Worker:** Background worker (`IAutoRegisteredJob`) polls `outbox_messages`, publishes to AstraFlow in-memory mediator or message bus, and records execution in the target module's `inbox_messages`.
-- **Idempotency:** Consumers check `inbox_messages` to guarantee exactly-once processing.
+- **Dispatch** — `OutboxProcessor` dispatches ordinary domain events locally. Use a versioned `IIntegrationEvent` for cross-host delivery. Verify broker configuration and the receiving handler with two processes.
+- **Replay** — A crash after publishing can cause redelivery. The consuming module must commit a unique receipt scoped by tenant, consumer and stable message ID with its business change. Verify duplicate delivery, concurrent consumers and rollback. Use a stable idempotency key and reconciliation for external effects. See [the extraction review](../../../docs/adr/module-extraction-readiness.md).
 
 ---
 
@@ -42,12 +42,11 @@ scripe new-contract <Module> <InterfaceName>
 scripe db outbox status
 scripe db outbox status -m Venue
 
-# Replay failed or poisoned Outbox messages
-scripe db outbox replay
-scripe db outbox replay -m Venue
+# Preview dead-letter messages before an authorized replay
+scripe db outbox replay -m Venue --dry-run
 
-# Purge processed Outbox messages past retention period (Requires confirmation)
-scripe db outbox purge -m Venue --confirm
+# Preview retention impact. Purging requires explicit approval.
+scripe db outbox purge -m Venue --dry-run
 ```
 
 ---

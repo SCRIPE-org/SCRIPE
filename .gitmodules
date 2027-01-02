@@ -1,15 +1,15 @@
 [submodule "SCRIPE-Backend"]
 	path = SCRIPE-Backend
 	url = https://github.com/SCRIPE-org/SCRIPE-Backend.git
-	branch = main
+	branch = development
 [submodule "SCRIPE-Frontend"]
 	path = SCRIPE-Frontend
 	url = https://github.com/SCRIPE-org/SCRIPE-Frontend.git
-	branch = main
+	branch = development
 [submodule "SCRIPE-Dev-Tools"]
 	path = SCRIPE-Dev-Tools
 	url = https://github.com/SCRIPE-org/SCRIPE-Dev-Tools.git
-	branch = main
+	branch = development
 [submodule "SCRIPE-Website"]
 	path = SCRIPE-Website
 	url = https://github.com/SCRIPE-org/SCRIPE-Website.git
@@ -21,4 +21,4 @@
 [submodule "SCRIPE-Docs-Portal"]
 	path = SCRIPE-Docs-Portal
 	url = https://github.com/SCRIPE-org/SCRIPE-Docs-Portal.git
-	branch = main
+	branch = development

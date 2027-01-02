@@ -40,7 +40,7 @@ When instructions conflict, agents MUST resolve them in strict descending order 
 | Sub-Path | Stack | Purpose & Boundaries |
 |---|---|---|
 | `SCRIPE-Backend/` | .NET 10, EF Core, AstraFlow | Modular monolith API, CQRS, multi-DB persistence (SQL Server, Oracle, PostgreSQL) |
-| `SCRIPE-Frontend/` | Next.js 15/16, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
+| `SCRIPE-Frontend/` | Vite + TanStack Router, React 19, Tailwind | Primary operational web portal, sub-module architecture, mandatory `@core/ui/*` library |
 | `SCRIPE-Docs-Portal/` | Next.js 16, React 19, Tailwind | Standalone technical and commercial documentation portal (`docs.scripe.org` / `:3002`) |
 | `SCRIPE-Coach-App/` | Flutter, Dart | Native mobile application for pitch-side coaching and athlete evaluations |
 | `SCRIPE-Dev-Tools/` | Node.js / TypeScript (`scripe-cli`) | Enterprise CLI toolchain (204 commands): scaffolding, codegen, migrations, verification |
@@ -54,13 +54,13 @@ All platform workflows MUST run through the unified CLI runner:
 ```bash
 # Compilation
 scripe build backend           # Build .NET 10 solution
-scripe build frontend          # Build Next.js 16 frontend
+scripe build frontend          # Build Vite + TanStack Router frontend
 scripe build docs              # Build decoupled documentation portal
 scripe build all               # Build entire monorepo
 
 # Hot Reload Development
 scripe dev backend             # Launch ASP.NET Core API
-scripe dev frontend            # Launch Next.js web application (:3000)
+scripe dev frontend            # Launch Vite + TanStack Router web application (:3000)
 scripe dev docs                # Launch Documentation Portal (:3002)
 
 # Quality & Verification Gates
@@ -72,12 +72,18 @@ scripe check                   # Universal Gate: Lint + format + build + test + 
 
 # Capability & Skill Discovery
 scripe skill find "<query>"    # Instant deterministic search of skills, commands, rules
-scripe skill list              # List all 19 SCRIPE skills across 6 architectural domains
+scripe skill list              # List all 27 SCRIPE skills across 7 architectural domains
 ```
 
 ---
 
 ## 4. Non-Negotiable Architecture Invariants
+
+### Dependency upgrades
+
+- For every dependency or tool added or upgraded, check the authoritative registry for the latest stable release compatible with the supported runtimes, peer requirements and security baseline. Record any compatibility constraint and the version tested. Never automatically downgrade, use a preview as a fallback or silently relax compatibility checks.
+- Keep builds and restores reproducible with reviewed pins and lockfiles. Resolve upgrades explicitly, inspect the dependency diff and run the affected builds and tests. If verification fails, retain the last tested pins and report the blocker.
+- Upgrade the AstraFlow family in `SCRIPE-Backend/Directory.Packages.props` and `astraflow.cli` in the root `.config/dotnet-tools.json` together to the same stable release. Verify both manifests, restore the tool and test the backend before merging the coordinated changes. Read versions from these manifests whenever generating code or guidance.
 
 ### 4.1 Backend Invariants
 1. **3-Project Module Boundary:** Every backend module must contain exactly:
@@ -85,7 +91,7 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
    - `Scripe.Module.{Name}.Application`: CQRS commands/queries, AstraFlow handlers, validators, DTOs.
    - `Scripe.Module.{Name}.Infrastructure`: EF Core `DbContext`, entity configurations, repositories, background workers, external adapters.
 2. **Result Pattern (No Business Exceptions):** Handlers MUST return `Result<T>` or `Result`. Never throw exceptions for expected business errors or validation failures. `UnhandledExceptionBehavior` catches unexpected runtime exceptions only.
-3. **AstraFlow Total Ecosystem Lock (Flagship In-House Framework - AstraFlow 2.4.7):** AstraFlow is our proprietary .NET 10 application framework and package family, designed and developed in-house. SCRIPE-Backend uses the pinned AstraFlow 2.4.7 family across its applicable capabilities: `AstraFlow.Mediator` & `AstraFlow.Contracts` for CQRS and notifications; `AstraFlow.Generators` for compile-time mappings and registrations; `AstraFlow.Mapper` and `AstraFlow.Mapper.Conventions` for generated and convention mapping; `AstraFlow.Mapper.EntityFrameworkCore` for query projections and provider translation checks; `AstraFlow.Security` for sensitive-data policies; `AstraFlow.FluentValidation` for validation integration; `AstraFlow.Diagnostics` for startup reports; `AstraFlow.AspNetCore` for HTTP result and diagnostics integration; `AstraFlow.OpenTelemetry` for framework traces and metrics; `AstraFlow.Assertions` and `AstraFlow.Testing` for backend test assertions and harnesses; `AstraFlow.Analyzers` for compile-time guidance; and `AstraFlow.Cli` for architecture inspection, validation, reports, graph output, scans, and assertion analysis. `AstraFlow` is the aggregate package and `AstraFlow.Cli` is pinned in the local tool manifest. Use .NET 10; do not retarget to .NET 11 preview. Whenever an agent or engineer encounters an issue, limitation, or edge case in any `AstraFlow.*` package or CLI tool, the agent MUST NOT silently bypass it, but must output a standardized AstraFlow Framework Enhancement & Patch Report per `.agents/skills/scripe-backend/references/astraflow-ecosystem-and-evolution.md` so the framework team can patch and evolve it.
+3. **AstraFlow Total Ecosystem Lock (Flagship In-House Framework):** AstraFlow is our proprietary .NET 10 application framework and package family, designed and developed in-house. SCRIPE-Backend uses the aligned AstraFlow family across its applicable capabilities: `AstraFlow.Mediator` & `AstraFlow.Contracts` for CQRS and notifications; `AstraFlow.Generators` for compile-time mappings and registrations; `AstraFlow.Mapper` and `AstraFlow.Mapper.Conventions` for generated and convention mapping; `AstraFlow.Mapper.EntityFrameworkCore` for query projections and provider translation checks; `AstraFlow.Security` for sensitive-data policies; `AstraFlow.FluentValidation` for validation integration; `AstraFlow.Diagnostics` for startup reports; `AstraFlow.AspNetCore` for HTTP result and diagnostics integration; `AstraFlow.OpenTelemetry` for framework traces and metrics; `AstraFlow.Assertions` and `AstraFlow.Testing` for backend test assertions and harnesses; `AstraFlow.Analyzers` for compile-time guidance; and `AstraFlow.Cli` for architecture inspection, validation, reports, graph output, scans, and assertion analysis. `AstraFlow` is the aggregate package and `AstraFlow.Cli` is pinned in the local tool manifest. Use .NET 10; do not retarget to .NET 11 preview. Whenever an agent or engineer encounters an issue, limitation, or edge case in any `AstraFlow.*` package or CLI tool, the agent MUST NOT silently bypass it, but must output a standardized AstraFlow Framework Enhancement & Patch Report per `.agents/skills/scripe-backend/references/astraflow-ecosystem-and-evolution.md` so the framework team can patch and evolve it.
 4. **Dual-Mode Enterprise Persistence:**
    - **Mode 1 (Single Database):** All modules connect to one physical database (`Database:ConnectionString`), but every module strictly retains and enforces its own isolated schema (`identity.*`, `venue.*`, `analytics.*`). Tables are NEVER collapsed into `dbo`/`public`.
    - **Mode 2 (Multi Database):** Modules can point to independent physical databases (`Database:Modules:{Module}:ConnectionString`) with zero code refactoring.
@@ -94,6 +100,9 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
 5. **Multi-Database Agnosticism:** Persistence must support **SQL Server**, **Oracle**, and **PostgreSQL**. No provider-specific SQL dialects. Schemas are created idempotently (`CREATE SCHEMA IF NOT EXISTS`). Run migrations exclusively through `scripe db` CLI.
 
 ### 4.2 Frontend Invariants
+
+Define new protected pages in `src/routes/_modules/` with `createFileRoute`. Commit source routes under `src/routes/`. Leave `src/routeTree.gen.ts` ignored and never edit or stage it. Vite generates the tree on dev and build. In `SCRIPE-Frontend`, `pnpm typecheck` and `pnpm test` regenerate it automatically. Use `pnpm routes:generate` for a standalone refresh.
+
 1. **Sub-Module Isolation:** Every feature lives in a named sub-module directory (`src/modules/{workspace}/{module}/core/` or `src/modules/{module}/{sub-module}/`). Module root contains ONLY `di.ts`, `index.ts`, and sub-modules. **NEVER** create root-level `src/` or `locales/` inside any module directory.
 2. **Strict SOLID Data Flow:** `View → ViewModel (hook) → Repository → Service → IApiService → HTTP`.
    - **NEVER** import `IApiService`, `getModuleApiService`, or DTO models into Views or ViewModels.
@@ -102,7 +111,7 @@ scripe skill list              # List all 19 SCRIPE skills across 6 architectura
 4. **React 19 & Compiler Discipline:**
    - Do NOT wrap lightweight derived values (`.find()`, string formatting) in manual `useMemo`.
    - **NEVER** pass optional-chaining or nested property paths (`[field?.id]`) into dependency arrays.
-5. **Decoupled Documentation Portal:** Documentation is housed in the standalone monorepo app `SCRIPE-Docs-Portal` (`docs.scripe.org` / `:3002`). `SCRIPE-Frontend` performs redirects to `NEXT_PUBLIC_DOCS_URL` and contains zero legacy docs pages or content models.
+5. **Decoupled Documentation Portal:** Documentation is housed in the standalone monorepo app `SCRIPE-Docs-Portal` (`docs.scripe.org` / `:3002`). `SCRIPE-Frontend` performs redirects to `VITE_DOCS_URL` and contains zero legacy docs pages or content models.
 6. **Nexus Token System & Card Anatomy:**
    - Always map surfaces to `--nx-ground` (canvas), `--nx-surface` (cards), and `--nx-raised` (nested containers/headers). Never hardcode dark theme colors (`bg-[#0c101a]`, `text-white`, `border-slate-*`) that break Light Theme.
    - Text hierarchy must use `--nx-ink` (primary/headings), `--nx-ink-2` (secondary/body), and `--nx-ink-3` (muted/metadata).
@@ -146,7 +155,9 @@ Scoped rules provide in-depth constraints and are activated via deliberate trigg
 | [uat-readiness-and-seeding.md](.agents/rules/uat-readiness-and-seeding.md) | `always_on` | Mandatory UAT readiness, seeding protocol, and 11-point Definition of Done |
 | [archify-docs-portal-ssot.md](.agents/rules/archify-docs-portal-ssot.md) | `always_on` | Proactive Archify explainer & native diagram generation integrated into `SCRIPE-Docs-Portal` (`/archify` mode) |
 | [naming-conventions.md](.agents/rules/naming-conventions.md) | `always_on` | Permanent Domain-First Naming Governance prohibiting ephemeral Wave/Phase/Task/Sprint/Ticket/Milestone artifacts |
-| [git-branching-and-pr-workflow.md](.agents/rules/git-branching-and-pr-workflow.md) | `always_on` | Mandatory domain feature branching, atomic sliced Conventional Commits, remote push, and Pull Request creation targeting `development` |
+| [git-branching-and-pr-workflow.md](.agents/rules/git-branching-and-pr-workflow.md) | `always_on` | Hard rule mandating `scripe-git-pr` & `scripe-coderabbit-triage`: domain+issue branches, commit-as-you-go micro-slices, 12-part PRs |
+| [issue-tracker-lifecycle-sync.md](.agents/rules/issue-tracker-lifecycle-sync.md) | `always_on` | Hard rule mandating `scripe-issue-sync`: discovery-first Jira/Linear/GitHub sync, parent+subtask parity, PR linking, hard stop before `Done` |
+| [scripe-superpowers-enforcement.md](.agents/rules/scripe-superpowers-enforcement.md) | `always_on` | Hard rule mandating `scripe-superpowers`: 1% skill-activation threshold, priority order, and zero-rationalization discipline |
 | [api-conventions.md](.agents/rules/api-conventions.md) | `model_decision` | Result<T> pattern, endpoint structure, pagination, and rate limits |
 | [backend-architecture.md](.agents/rules/backend-architecture.md) | `glob` (`SCRIPE-Backend/**`) | Clean Architecture 3-project setup, AstraFlow CQRS, DI wiring |
 | [domain-modeling-and-performance.md](.agents/rules/domain-modeling-and-performance.md) | `model_decision` | AuditableEntity, specifications, events, UTC, queries, zero-alloc |
@@ -170,30 +181,39 @@ Procedural workflows have been fully modernized into Agent Skills with progressi
 ```
 .agents/skills/
 ├── scripe-hub/                # Universal Orchestrator & Intent Router (<150 lines)
+├── scripe-superpowers/        # 1% Skill Activation & Anti-Rationalization Engine
 ├── scripe-swarm/              # Enterprise 11-Department Multi-Agent Swarm Organization
 ├── scripe-orchestrator/       # Focused 4-Phase Full-Stack Feature Pipeline
 ├── scripe-scaffolding/        # Modules, Sub-Modules & Full-Stack Features
 ├── scripe-codegen/            # Tactical DDD: Events, Specs, Validators, State Machines
+├── scripe-egm-contracts/      # Living EGM.md Module Contracts & Drift Guard
 ├── scripe-database/           # Multi-DB Migrations, Seeders & Outbox Engine
 ├── scripe-backend/            # .NET 10 Clean Architecture, AstraFlow & Result<T>
-├── scripe-frontend/           # Next.js 16 MVVM, Nexus Tokens & @core/ui/* Primitives
+├── scripe-frontend/           # Vite + TanStack Router MVVM, Nexus Tokens & @core/ui/* Primitives
 ├── scripe-quality/            # 5-Stage Verification Gate & arch-check
+├── scripe-root-cause/         # Cross-Layer Debugging, Sibling Sweep & Regression Tests
+├── scripe-uat-evidence/       # 11-Point UAT Readiness, Real Browser Captures & Evidence Pack
 ├── scripe-security-crypto/    # PBAC Authorization, AES-GCM & Key Lifecycle
-└── scripe-devops-infra/       # Docker Compose, Environments & Release Lifecycle
+├── scripe-devops-infra/       # Docker Compose, Environments & Release Lifecycle
+├── scripe-git-pr/             # Domain+Issue Branches, Micro-Commits & 12-Part Gold PRs
+├── scripe-issue-sync/         # Discovery-First Jira/Linear/GitHub Sync (Hard Stop @ Code Review)
+└── scripe-coderabbit-triage/  # Multi-Round CodeRabbit, CodeQL & CI Audit Loop
 ```
 
 ---
 
-## 8. Universal 5-Domain Routing Matrix
+## 8. Universal 7-Domain Routing Matrix
 
 Every agent turn must autonomously classify user requests into one or more domains and execute with the corresponding specialized skills:
 
 | Domain | Auto-Activated Skills | Mandatory Protocol |
 |---|---|---|
+| **Superpowers & Governance** | `scripe-superpowers`, `scripe-hub`, `scripe-find-skills` | 1% skill-check rule before edits, strict priority order, CLI-first routing, zero rationalization. |
+| **Delivery, PR & Tracker Sync** | `scripe-git-pr`, `scripe-issue-sync`, `scripe-coderabbit-triage` | Discover Jira/Linear board → `In Progress` → domain+issue branch → commit-as-you-go slices → 12-part PR → CodeRabbit triage → **Hard Stop @ `Code Review`**. |
 | **Enterprise Swarm** | `scripe-swarm`, `scripe-orchestrator`, `scripe-hub`, `egm-review` | Hierarchical 11-dept `/swarm` hive, Gemini-first allocation, Jira WP board, independent review/security/UX/QA gates, fresh-eyes review, 16-point DoD. |
 | **Backend** | `scripe-backend`, `scripe-codegen`, `dotnet-backend-patterns` | 3-project boundary, AstraFlow CQRS, Result pattern (`Result<T>`), UTC timestamps, multi-DB agnosticism. |
 | **Frontend** | `scripe-frontend`, `react-patterns`, `tanstack-query-expert` | Sub-module isolation, MVVM flow, 100% `@core/ui/*` mandate, React 19 compiler safety, bilingual locales. |
-| **Architecture** | `scripe-hub`, `scripe-scaffolding`, `senior-architect`, `archify` | C4 containers, multi-tenancy PBAC boundaries, Outbox domain events, persistent ADR ledger, Archify `/archify` Docs Portal SSOT. |
-| **Verification** | `scripe-quality`, `scripe-verification-loop`, `senior-qa` | 5-stage gate: `scripe build backend`, `scripe build frontend`, `scripe arch-check`, tests, `scripe check`. |
+| **Architecture & Contracts** | `scripe-hub`, `scripe-scaffolding`, `scripe-egm-contracts`, `archify` | C4 containers, living `EGM.md` contracts with drift checks, multi-tenancy PBAC, Outbox events, Archify `/archify` Docs Portal SSOT. |
+| **Verification, Debug & UAT** | `scripe-quality`, `scripe-verification-loop`, `scripe-root-cause`, `scripe-uat-evidence` | 5-stage gate (`scripe check`), root-cause proof + mandatory sibling sweep, real unmocked browser UAT + Evidence Pack. |
 | **Database & Infra** | `scripe-database`, `scripe-devops-infra`, `scripe-security-crypto` | Idempotent migrations via `scripe db`, schema isolation, cryptographic verification, Docker Compose. |
 

@@ -20,6 +20,7 @@ dotnet build SCRIPE-Backend.slnx --configuration Release
 
 # Frontend build & typecheck
 pnpm --dir SCRIPE-Frontend build
+pnpm --dir SCRIPE-Frontend typecheck
 ```
 
 ### Phase 3: Test Suite Execution

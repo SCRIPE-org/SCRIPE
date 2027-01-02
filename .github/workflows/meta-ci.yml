@@ -37,7 +37,7 @@ jobs:
           git submodule status
 
       - name: Check Submodule Sync Workflow Security Invariants
-        run: node --test .github/tests/submodule-sync-security.test.mjs .github/tests/pr-lint-security.test.mjs .github/tests/checkout-token-security.test.mjs
+        run: node --test .github/tests/submodule-sync-security.test.mjs .github/tests/pr-lint-security.test.mjs .github/tests/checkout-token-security.test.mjs .github/tests/meta-ci-governance.test.mjs
 
   governance-and-architecture:
     name: Architecture & Configuration Integrity
@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           echo "Checking mandatory repository governance files..."
-          for file in "AGENTS.md" "scripe.config.json" "README.md" "SECURITY.md"; do
+          for file in "AGENTS.md" "scripe.config.json" "README.md" "SECURITY.md" ".agents/rules/naming-conventions.md" ".agents/rules/git-branching-and-pr-workflow.md" "docs/adr/INDEX.md"; do
             if [ ! -f "$file" ]; then
               echo "❌ Error: Missing mandatory file: $file"
               exit 1

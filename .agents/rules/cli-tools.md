@@ -1,13 +1,13 @@
 ---
 trigger: always_on
-description: "Universal SCRIPE CLI reference covering all 176 executable leaf commands, safety tiers, and property DSL."
+description: "Universal SCRIPE CLI reference covering all 202 executable leaf commands, safety tiers, and property DSL."
 ---
 
 # SCRIPE CLI Reference & Toolchain Manual
 
 > **MANDATORY POLICY: CLI-FIRST. ARCHITECTURE-ALWAYS. EVIDENCE-REQUIRED.**  
 > If an operation can be performed by `scripe <cmd>`, agents **MUST** execute the command rather than writing boilerplate files or configs manually.  
-> The CLI guarantees strict architectural compliance, namespace isolation, DI auto-wiring, and multi-DB schema safety.
+> Review generated imports, registrations and database destinations. Run the relevant architecture and behavior checks before delivery.
 
 ---
 
@@ -26,7 +26,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `--confirm`, `-y`, `--force` | Bypass interactive confirmation prompts for non-destructive operations. PROHIBITED for Tier 4 (DESTRUCTIVE) commands in automated agent runs without explicit developer authorization in the user prompt. |
 | `--json` | Emit structured JSON output for machine parsing and CI |
 | `--backend-only` | Restrict scaffolding or codegen to .NET backend |
-| `--frontend-only` | Restrict scaffolding or codegen to Next.js frontend |
+| `--frontend-only` | Restrict scaffolding or codegen to Vite + TanStack Router frontend |
 | `-q, --quiet` | Suppress non-essential warnings, decorative banners, and scorecard summaries |
 | `--verbose` | Enable verbose diagnostic logging and telemetry streams |
 
@@ -38,7 +38,7 @@ scripe <command> [subcommand] [arguments] [options]
 
 ---
 
-## 2. Command Catalog by Domain (204 Commands)
+## 2. Command Catalog by Domain (202 Commands)
 
 ### 2.1 Scaffolding & System Architecture (7 commands)
 | Command | Syntax | Safety Tier | Description |
@@ -49,7 +49,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `remove-module` | `scripe remove-module <Mod> [--confirm\|--last]` | DESTRUCTIVE | Unwire and remove a module completely (**User authorization required**) |
 | `remove-feature` | `scripe remove-feature <Mod> <Entity> [--confirm]` | DESTRUCTIVE | Remove entity, handlers, EF configs, and frontend sub-module components |
 | `rebrand` | `scripe rebrand <NewPlatformName> [--confirm]` | OPERATIONAL | Safely rebrand platform naming across monorepo |
-| `undo` | `scripe undo [--list\|--id <id>\|--dry-run\|--force]` | OPERATIONAL | Revert generator/scaffolding changes tracked in `.scripe/undo-journal.json` |
+| `undo` | `scripe undo [--list\|--id <id>\|--dry-run\|--force]` | OPERATIONAL | Revert generator/scaffolding changes tracked in `.scripe/undo/<id>/manifest.json` |
 
 ### 2.2 Code Generation & DDD Tactical Primitives (26 commands)
 | Command | Syntax | Description |
@@ -68,7 +68,10 @@ scripe <command> [subcommand] [arguments] [options]
 | `new-middleware` | `scripe new-middleware <Name> [--wire]` | ASP.NET Core request pipeline middleware |
 | `new-hook` | `scripe new-hook <Mod> <useName>` | TanStack Query hook with React 19 safety |
 | `new-component` | `scripe new-component <Mod> <Name> [--type view\|comp]` | UI component using `@core/ui/*` primitives |
-| `new-page` | `scripe new-page <route> [--permission <perm>]` | Next.js protected route with PBAC gate |
+| `new-page` | `scripe new-page <route> [--permission <perm>]` | Vite + TanStack Router protected route with PBAC gate |
+| `new-zod-schema` / `new-zustand-store` | `scripe new-zod-schema <Mod> <Entity>` / `new-zustand-store <Mod> <Name>` | Frontend Zod v4 schema & Zustand v5 UI store |
+| `new-e2e-spec` / `new-storybook` | `scripe new-e2e-spec <Mod> <Entity>` / `new-storybook <Mod> <Comp>` | Playwright E2E spec & CSF3 Storybook story |
+| `new-bloc` / `new-screen` | `scripe new-bloc <Feat> [Bloc]` / `new-screen <Feat> [Screen]` | Flutter BLoC triad & screen (`SCRIPE-Coach-App`) |
 | `sync-api` | `scripe sync-api <url> -m <Mod>` | Generate TypeScript client, Zod schemas, and types |
 | `add-bg-service` | `scripe add-bg-service <Mod> <WorkerName>` | Register background worker in module host |
 | `remove-bg-service`| `scripe remove-bg-service <Mod> <WorkerName>` | Remove background worker and unwire host |
@@ -94,7 +97,7 @@ scripe <command> [subcommand] [arguments] [options]
 | `db rls status` | `scripe db rls status [-m <Mod>\|--all] [-e <env>] [--json]` | READ_ONLY | Inspect Multi-DB RLS policy coverage and runtime role privilege posture |
 | `db rls apply` | `scripe db rls apply [-m <Mod>\|--all] [-e <env>] [--mode off\|audit\|enforce] [--dry-run] [--confirm]` | OPERATIONAL | Idempotently apply provider RLS policies and `FORCE ROW LEVEL SECURITY` (`--confirm` required in Production) |
 | `db rls verify` | `scripe db rls verify [-m <Mod>\|--all] [-e <env>] [--json]` | READ_ONLY | Verify runtime role (`rolsuper=false`, `rolbypassrls=false`), 100% policy coverage, and canary fail-closed isolation |
-| `db rls setup-dev-role` | `scripe db rls setup-dev-role [-e <env>] [--dry-run]` | OPERATIONAL | Provision local dev `scripe_app` (`NOSUPERUSER NOBYPASSRLS`) and `scripe_migrator` roles (non-production only) |
+| `db rls setup-dev-role` | `scripe db rls setup-dev-role [-e <env>] [--grants-only] [--dry-run]` | OPERATIONAL | Provision local dev `scripe_app` (`NOSUPERUSER NOBYPASSRLS`) and `scripe_migrator` roles (non-production only; `--grants-only` refreshes schema/table/sequence/default-privilege grants without `CREATE/ALTER ROLE`) |
 
 ### 2.4 Cryptographic Lifecycle & Key Management (6 commands)
 | Command | Syntax | Safety Tier | Description |
@@ -123,9 +126,9 @@ scripe <command> [subcommand] [arguments] [options]
 | `check` | `scripe check [--quick\|--fix] [--changed] [--base <ref>]` | READ_ONLY | **Universal Gate:** oxlint/Roslynator + CSharpier + build + test + locales + EF diff (`--changed` scopes to PR/branch diff) |
 | `lint` | `scripe lint [frontend\|backend\|docs] [--fix] [--dry-run]` | READ_ONLY | Static code analysis (`oxlint` for TS, `Roslynator` for C#) |
 | `format` | `scripe format [frontend\|backend\|docs] [--check] [--dry-run] [--changed] [--base <ref>]` | OPERATIONAL | Deterministic formatting via `CSharpier` (C#) and `oxlint --fix` (TS); use `--changed` for PR-scoped runs |
-| `arch-check` | `scripe arch-check [--target frontend\|backend] [--json]` | READ_ONLY | Validate Clean Architecture rules and boundaries |
+| `arch-check` | `scripe arch-check [--target all\|frontend\|backend\|mobile] [--changed --base <ref>] [--json]` | READ_ONLY | Validate 99 Clean Architecture, security & naming rules |
 | `e2e` | `scripe e2e [--headed\|--ui\|--project <browser>] [suite]` | READ_ONLY | Run Playwright end-to-end browser tests |
-| `analyze` | `scripe analyze frontend` | READ_ONLY | Webpack/Turbopack bundle visualizer |
+| `analyze` | `scripe analyze frontend` | READ_ONLY | Vite bundle visualizer |
 | `storybook` | `scripe storybook [--build]` | READ_ONLY | Launch or compile Storybook component catalog |
 
 ### 2.7 Enterprise, Environment & Package Management (15 commands)
@@ -158,13 +161,13 @@ scripe <command> [subcommand] [arguments] [options]
 | `health` | `scripe health [url] [--ready\|--watch\|--json]` | Probe `/health` (liveness) or `/health/ready` (readiness) (default: `http://localhost:5035`) |
 | `logs` | `scripe logs <backend\|frontend>` | Stream unified application logs |
 | `config` | `scripe config [get\|set\|list\|reset]` | Manage CLI settings and diagnostic flags |
+| `astraflow` | `scripe astraflow <install\|update\|status\|versions\|doctor\|inspect\|validate\|report\|diff\|graph\|scan\|baseline\|baselines\|compare\|export\|run>` | Manage AstraFlow.Cli, graphs, and baselines (17 cmds) |
 
 ### 2.9 Documentation Portal (`SCRIPE-Docs-Portal`) (13 commands)
 | Command | Syntax | Description |
 |---|---|---|
-| `docs sync` | `scripe docs sync` | Synchronize TypeScript models into documentation stubs |
-| `docs validate` | `scripe docs validate` | Verify model coverage and documentation parity |
-| `docs coverage` | `scripe docs coverage` | Calculate API documentation completeness |
+| `docs sync` | `scripe docs sync [--category <c>] [--lang <code\|all>]` | Sync Docs Portal TypeScript into Markdown & READMEs |
+| `docs validate` / `coverage` / `health` | `scripe docs <validate\|coverage\|health\|stats\|list\|search\|diff\|open\|new\|export\|clean\|ci>` | Docs audit, search, PDF/DOCX/HTML export, and CI checks |
 
 ### 2.10 Diagnostics & Introspection (45 commands / discovery types)
 | Command | Syntax | Description |
@@ -173,13 +176,16 @@ scripe <command> [subcommand] [arguments] [options]
 | `doctor` | `scripe doctor [--full] [--fix]` | Diagnostics and toolchain prerequisite check |
 | `list modules` | `scripe list modules` | List registered backend and frontend modules |
 | `list features`| `scripe list features <Mod>` | List features and entities inside a module |
-| `list routes` | `scripe list routes` | List registered Next.js App Router routes |
+| `list routes` | `scripe list routes` | List registered TanStack Router routes |
 | `list permissions`| `scripe list permissions`| List all PBAC permission constants |
 | `list endpoints`| `scripe list endpoints` | List all registered REST API endpoints |
 | `list events` | `scripe list events` | List domain events and AstraFlow handlers |
 | `list seeders` | `scripe list seeders` | List database seeders |
 | `list middleware`| `scripe list middleware` | List ASP.NET Core pipeline middleware |
 | `list bg-jobs` | `scripe list bg-jobs` | List registered background workers |
+| `blueprint` / `catalog` | `scripe blueprint <init\|validate>` / `scripe catalog <discover\|diff\|sync>` | Reverse-engineer blueprints & reconcile essential DB catalogs |
+| `pr` / `theme` / `skill` / `mobile` | `scripe pr <create\|status>` / `theme <list\|current\|preview\|set>` / `skill <list\|find>` / `mobile check` | PR automation, 20 themes, skill search, Flutter checks |
+| `eval-agent` / `verify-codegen` | `scripe eval-agent [--suite <s>]` / `scripe verify-codegen [--quick]` | Agent eval benchmark & 3-layer codegen verification |
 
 ### 2.11 Studio Visual UI (1 command)
 | Command | Syntax | Description |
@@ -224,6 +230,10 @@ scripe build backend
 
 # 2. Verification of frontend compilation
 scripe build frontend
+# For CI, exit 2 on warnings after an otherwise successful build
+scripe build frontend --strict --json
+# Inspect an existing Vite log without rebuilding
+scripe build frontend --from-log vite-build.log --json
 
 # 3. Architectural Boundary Gate (must report 0 errors)
 scripe arch-check

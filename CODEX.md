@@ -8,7 +8,7 @@
 ## 1. Operating Context & Start Order
 
 OpenAI Codex operates as a headless, deterministic coding agent. Before modifying code:
-1. Review `AGENTS.md` for platform architecture invariants and governance rules.
+1. Review `AGENTS.md` for platform architecture invariants and governance rules. Follow [Dependency upgrades](AGENTS.md#dependency-upgrades) for the latest compatible stable releases, tested pins and coordinated AstraFlow package and CLI upgrades. Never downgrade automatically.
 2. Review active sprint scope and milestone targets in `reports/CURRENT_SPRINT.md`.
 3. Read `.codex/instructions.md` for autonomous execution guidelines and Windows shell handling.
 4. Check `.codex/config.json` for standard build and test targets.
@@ -42,7 +42,7 @@ OpenAI Codex operates as a headless, deterministic coding agent. Before modifyin
 dotnet build SCRIPE-Backend.slnx
 dotnet test SCRIPE-Backend.slnx
 
-# Frontend (Next.js 15/16)
+# Frontend (Vite + TanStack Router)
 pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend test
 pnpm --dir SCRIPE-Frontend lint

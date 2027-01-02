@@ -1,7 +1,7 @@
 {
-  "version": "5.1.3",
+  "version": "5.3.1",
   "schemaVersion": "6.0.0",
-  "generatedAt": "2026-12-06T14:08:54.354Z",
+  "generatedAt": "2026-12-28T23:12:46.109Z",
   "totalNamespaces": 108,
   "totalLeafCommands": 202,
   "tierCounts": {
@@ -176,7 +176,7 @@
         {
           "flags": "--target <target>",
           "long": "--target",
-          "description": "Scan target: all, frontend, backend",
+          "description": "Scan target: all, frontend, backend, mobile",
           "required": true,
           "optional": false,
           "bool": false,
@@ -212,6 +212,22 @@
           "flags": "--rules <rules...>",
           "long": "--rules",
           "description": "Run specific rule IDs only (e.g., FE-001 BE-007)",
+          "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
+          "flags": "--changed",
+          "long": "--changed",
+          "description": "Restrict scan findings to files changed against git base ref",
+          "required": false,
+          "optional": false,
+          "bool": true
+        },
+        {
+          "flags": "--base <ref>",
+          "long": "--base",
+          "description": "Compare changed files against specified git base ref (implies --changed)",
           "required": true,
           "optional": false,
           "bool": false
@@ -639,14 +655,14 @@
       "name": "install",
       "fullName": "scripe astraflow install",
       "namespace": "astraflow",
-      "description": "Install AstraFlow.Cli (version pinned in Directory.Packages.props by default)",
+      "description": "Restore pinned local tools or install an explicit standalone AstraFlow.Cli version",
       "aliases": [],
       "arguments": [],
       "options": [
         {
           "flags": "--tool-version <v>",
           "long": "--tool-version",
-          "description": "Install a specific version instead of the pinned one",
+          "description": "Exact stable version for standalone use, must match project pins when present",
           "required": true,
           "optional": false,
           "bool": false
@@ -822,7 +838,7 @@
       "name": "uninstall",
       "fullName": "scripe astraflow uninstall",
       "namespace": "astraflow",
-      "description": "Uninstall AstraFlow.Cli",
+      "description": "Uninstall the standalone global AstraFlow.Cli outside a managed project",
       "aliases": [],
       "arguments": [],
       "options": [
@@ -846,14 +862,14 @@
       "name": "update",
       "fullName": "scripe astraflow update",
       "namespace": "astraflow",
-      "description": "Update AstraFlow.Cli to the pinned (or given) version",
+      "description": "Restore reviewed local pins or update standalone AstraFlow.Cli without downgrading",
       "aliases": [],
       "arguments": [],
       "options": [
         {
           "flags": "--tool-version <v>",
           "long": "--tool-version",
-          "description": "Target version",
+          "description": "Exact stable version for standalone use, must match project pins when present",
           "required": true,
           "optional": false,
           "bool": false
@@ -1211,10 +1227,35 @@
       "name": "frontend",
       "fullName": "scripe build frontend",
       "namespace": "build",
-      "description": "Next.js production build",
+      "description": "Vite client and Node host build",
       "aliases": [],
       "arguments": [],
-      "options": [],
+      "options": [
+        {
+          "flags": "--from-log <path>",
+          "long": "--from-log",
+          "description": "Read a saved Vite build log without starting a build",
+          "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Emit structured build diagnostics for CI",
+          "required": false,
+          "optional": false,
+          "bool": true
+        },
+        {
+          "flags": "--strict",
+          "long": "--strict",
+          "description": "Return exit code 2 for a successful build with warnings",
+          "required": false,
+          "optional": false,
+          "bool": true
+        }
+      ],
       "safetyTier": "OPERATIONAL_MUTATING",
       "implementationStatus": "VERIFIED",
       "supportsDryRun": false,
@@ -2283,6 +2324,14 @@
           "bool": false
         },
         {
+          "flags": "--role <role>",
+          "long": "--role",
+          "description": "Database connection role: migrator | runtime (default: migrator)",
+          "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
           "flags": "--dry-run",
           "long": "--dry-run",
           "description": "Preview backup command",
@@ -2348,6 +2397,14 @@
           "long": "--env",
           "description": "Target environment (production, development, local)",
           "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
+          "flags": "--no-build",
+          "long": "--no-build",
+          "description": "Skip pre-building API host before running EF Core drift checks",
+          "required": false,
           "optional": false,
           "bool": false
         }
@@ -2979,6 +3036,14 @@
           "bool": false
         },
         {
+          "flags": "--role <role>",
+          "long": "--role",
+          "description": "Database connection role: migrator | runtime (default: migrator)",
+          "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
           "flags": "-e, --env <environment>",
           "short": "-e",
           "long": "--env",
@@ -3099,6 +3164,14 @@
           "flags": "--dry-run",
           "long": "--dry-run",
           "description": "Print exact idempotent SQL without mutating the database",
+          "required": false,
+          "optional": false,
+          "bool": true
+        },
+        {
+          "flags": "--grants-only",
+          "long": "--grants-only",
+          "description": "Skip CREATE/ALTER ROLE and only verify/apply schema, table, sequence, and default-privilege grants",
           "required": false,
           "optional": false,
           "bool": true
@@ -3314,6 +3387,14 @@
           "short": "-m",
           "long": "--module",
           "description": "Specific module",
+          "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
+          "flags": "--role <role>",
+          "long": "--role",
+          "description": "Database connection role: migrator | runtime (default: migrator)",
           "required": true,
           "optional": false,
           "bool": false
@@ -3660,7 +3741,7 @@
       "name": "frontend",
       "fullName": "scripe dev frontend",
       "namespace": "dev",
-      "description": "Next.js dev server",
+      "description": "Vite dev server",
       "aliases": [],
       "arguments": [],
       "options": [
@@ -3957,7 +4038,7 @@
       "name": "ci",
       "fullName": "scripe docs ci",
       "namespace": "docs",
-      "description": "CI pipeline check exits 1 if docs are out of sync or unhealthy",
+      "description": "Read-only CI pipeline check exits 1 if docs are out of sync or unhealthy",
       "aliases": [],
       "arguments": [],
       "options": [
@@ -3967,7 +4048,16 @@
           "description": "Exit 1 if docs out of sync with source (default: true)",
           "required": false,
           "optional": false,
-          "bool": true
+          "bool": true,
+          "defaultValue": true
+        },
+        {
+          "flags": "--no-fail-on-drift",
+          "long": "--no-fail-on-drift",
+          "description": "Do not fail when generated docs differ from disk",
+          "required": false,
+          "optional": false,
+          "bool": false
         },
         {
           "flags": "--fail-on-orphans",
@@ -4010,6 +4100,14 @@
           "optional": false,
           "bool": false,
           "defaultValue": "en"
+        },
+        {
+          "flags": "--out <dir>",
+          "long": "--out",
+          "description": "Override docs directory to check against",
+          "required": true,
+          "optional": false,
+          "bool": false
         },
         {
           "flags": "--json",
@@ -4835,7 +4933,7 @@
       "name": "validate",
       "fullName": "scripe docs validate",
       "namespace": "docs",
-      "description": "Run quality audit on generated documentation",
+      "description": "Run read-only quality audit on documentation (pass --sync to write files)",
       "aliases": [],
       "arguments": [],
       "options": [
@@ -4872,6 +4970,22 @@
           "optional": false,
           "bool": false,
           "defaultValue": "en"
+        },
+        {
+          "flags": "--out <dir>",
+          "long": "--out",
+          "description": "Override docs directory to validate against",
+          "required": true,
+          "optional": false,
+          "bool": false
+        },
+        {
+          "flags": "--sync",
+          "long": "--sync",
+          "description": "Explicitly write/sync generated markdown files (default: false / read-only)",
+          "required": false,
+          "optional": false,
+          "bool": true
         },
         {
           "flags": "--strict",
@@ -6700,7 +6814,7 @@
         {
           "flags": "--permission-preset <preset>",
           "long": "--permission-preset",
-          "description": "PBAC permission preset: admin | tenant | coach | public (default: tenant)",
+          "description": "PBAC preset: tenant (default) or user (adds OperationalUserOnly). Requires a backend controller.",
           "required": true,
           "optional": false,
           "bool": false
@@ -7060,7 +7174,7 @@
         {
           "flags": "--workspace-type <type>",
           "long": "--workspace-type",
-          "description": "Workspace type: Admin | Module (default: Module)",
+          "description": "Workspace type: User | Module (default: Module)",
           "required": true,
           "optional": false,
           "bool": false
@@ -7116,7 +7230,7 @@
         {
           "flags": "--workspace <workspace>",
           "long": "--workspace",
-          "description": "Frontend workspace directory (e.g. admin, billing, hrms, shared)",
+          "description": "Frontend workspace directory (e.g. user, billing, hrms, shared)",
           "required": true,
           "optional": false,
           "bool": false
@@ -7140,12 +7254,12 @@
       "id": "scripe_new-page",
       "name": "new-page",
       "fullName": "scripe new-page",
-      "description": "Generate Next.js route page",
+      "description": "Generate TanStack Router page",
       "aliases": [],
       "arguments": [
         {
           "name": "route",
-          "description": "Route path (e.g., reports, settings/billing, invoices/[id])",
+          "description": "Route path (e.g., reports, settings/billing, invoices/$id)",
           "required": true,
           "variadic": false
         }
@@ -7154,7 +7268,7 @@
         {
           "flags": "--permission <perm>",
           "long": "--permission",
-          "description": "Permission to add to PAGE_PERMISSIONS",
+          "description": "Permission to register manually in PAGE_PERMISSIONS",
           "required": true,
           "optional": false,
           "bool": false

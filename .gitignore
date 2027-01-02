@@ -55,3 +55,4 @@ SCRIPE-Dev-Tools/scripe-codegen/src/templates/generated-templates.ts
 UNDERSTAND_SUPER_HUB/
 wiki/
 docs/hrms/backups/*.sql
+.verify-merged/

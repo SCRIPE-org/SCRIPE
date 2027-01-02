@@ -8,7 +8,7 @@
 
 When running autonomously without interactive human guidance, adhere strictly to these principles:
 
-1. **Constitutional Authority:** `AGENTS.md` is the repository-wide engineering constitution. All actions must comply with its invariants.
+1. **Constitutional Authority:** `AGENTS.md` is the repository-wide engineering constitution. All actions must comply with its invariants. Follow [Dependency upgrades](../AGENTS.md#dependency-upgrades) for the latest compatible stable releases, tested pins and coordinated AstraFlow package and CLI upgrades. Never downgrade automatically.
 2. **Context-First Execution:** Always read relevant files, interfaces, and configurations before generating or modifying code. Never guess signatures or file paths.
 3. **Deterministic & Minimal Changes:** Keep modifications surgical and scoped strictly to the task. Avoid broad refactorings, style alterations, or touching unrelated files.
 4. **Non-Interactive Execution:** Never execute commands that block waiting for interactive stdin input or user confirmation.
@@ -26,7 +26,7 @@ When running autonomously without interactive human guidance, adhere strictly to
 ### Phase 2: Targeted Implementation
 - Apply the appropriate architecture rules:
   - **Backend (.NET 10):** Clean Architecture 3-project boundary (`.Domain`, `.Application`, `.Infrastructure`), CQRS via AstraFlow, Result pattern (`Result<T>`), UTC timestamps, `AuditableEntity`.
-  - **Frontend (Next.js / React 19):** Sub-module isolation (`src/modules/{module}/{sub-module}/`), MVVM data flow (`View → ViewModel → Repo → Service → IApiService → HTTP`), mandatory `@core/ui/*` primitives, React Compiler memoization rules.
+  - **Frontend (Vite + TanStack Router / React 19):** Sub-module isolation (`src/modules/{module}/{sub-module}/`), MVVM data flow (`View → ViewModel → Repo → Service → IApiService → HTTP`), mandatory `@core/ui/*` primitives, React Compiler memoization rules.
 - Maintain file and comment integrity: preserve existing comments and docstrings.
 
 ### Phase 3: Pre-Commit Verification

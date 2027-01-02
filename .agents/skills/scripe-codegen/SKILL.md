@@ -9,6 +9,8 @@ description: Generates tactical DDD primitives, CQRS commands/queries, validator
 
 ---
 
+Follow [Dependency upgrades](../../../AGENTS.md#dependency-upgrades). Generate versionless `PackageReference` entries that inherit `SCRIPE-Backend/Directory.Packages.props`. Read the matching AstraFlow CLI pin from the root `.config/dotnet-tools.json`.
+
 ## 1. Quick Command Dispatch
 
 ### Backend Domain & Application Codegen
@@ -53,7 +55,7 @@ scripe new-hook <Mod> <useFeatureName>
 # UI Component using @core/ui/* Primitives
 scripe new-component <Mod> <ComponentName> [--type view|comp]
 
-# Next.js Protected Route Page with PBAC Gate
+# Vite + TanStack Router Protected Route Page with PBAC Gate
 scripe new-page <routePath> --permission "<ModuleName>.<Resource>.Read"
 
 # Generate Client API, TypeScript Types & Zod Schemas

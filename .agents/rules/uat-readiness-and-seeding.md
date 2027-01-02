@@ -64,7 +64,7 @@ Maintain a strict distinction between:
 ## 2. Real Browser Founder UAT
 
 Every functional slice must be verified in a real, unmocked browser environment:
-1. Launch the actual development API (`:5035`) and Next.js frontend (`:3000`).
+1. Launch the actual development API (`:5035`) and Vite + TanStack Router frontend (`:3000`).
 2. Verify the complete end-to-end user journey across all implemented pages and states.
 3. Test that seeded data appears correctly after hard page refreshes (verifying persistence).
 4. Verify navigation, role permissions, feature activation, validation errors, and bilingual English/Arabic (RTL) layouts.
@@ -78,7 +78,7 @@ Every functional slice must be verified in a real, unmocked browser environment:
 
 For every functional vertical slice or feature deliverable, completion strictly requires:
 
-1. **Code implemented** — Clean Architecture .NET 10 backend + Next.js 16 MVVM frontend matching all invariants.
+1. **Code implemented** — Clean Architecture .NET 10 backend + Vite + TanStack Router MVVM frontend matching all invariants.
 2. **Builds and automated tests passing** — `scripe build backend` (0 errors), `scripe build frontend` (0 errors), unit tests passing.
 3. **Database migrations verified** — EF Core migrations applied safely across targeted database providers.
 4. **Permissions registered and assigned** — Registered in `IModulePermissionProvider`, seeded into roles, and enforced on endpoints/routes.
@@ -149,7 +149,7 @@ Before opening or updating any module convergence or feature PR, verify every it
 - [ ] Strict 5-layer MVVM (`View -> ViewModel -> IRepository -> Service -> IApiService`), zero `getModuleApiService` in Views, zero `window.open` unauthenticated exports.
 - [ ] Standard `@core/ui/*` primitives (`FE-019`/`FE-027`), `TanStackCrudTable` (zero legacy `GenericTable` usage), `useEnhancedToast()` (zero raw `alert()`).
 - [ ] ViewModels and TanStack Query hooks scope query keys with `useCurrentTenantId()`.
-- [ ] **`FE-037` static contrast & Tailwind 4.3.5 clean:** Zero `nx-*/<alpha>` modifiers, zero removed v3 `*-opacity-*` or non-quarter-step utilities, zero unbacked `text-white` on light/adaptive surfaces.
+- [ ] **`FE-037` static contrast & Tailwind 4.3.5 clean:** Zero removed v3 `*-opacity-*` or non-quarter-step spacing utilities, zero unbacked `text-white` on light/adaptive surfaces (Tailwind v4 `nx-*/<alpha>` via `color-mix()` is valid).
 - [ ] Full EN/AR locale parity (`scripe validate-locales` clean, zero inline `isAr ?` ternaries).
 
 ### Universal CLI Verification Gate

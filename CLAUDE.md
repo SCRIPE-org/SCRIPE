@@ -7,7 +7,7 @@
 ## 1. Operating Context & Start Order
 
 Before modifying code:
-1. Review `AGENTS.md` for platform architecture invariants.
+1. Review `AGENTS.md` for platform architecture invariants. Follow [Dependency upgrades](AGENTS.md#dependency-upgrades) for the latest compatible stable releases, tested pins and coordinated AstraFlow package and CLI upgrades. Never downgrade automatically.
 2. Review active sprint scope and milestone targets in `reports/CURRENT_SPRINT.md`.
 3. Check relevant modular rules in `.agents/rules/` and workflows in `.agents/workflows/`.
 4. Inspect repository status with `git status`.
@@ -22,7 +22,7 @@ Before modifying code:
 dotnet build SCRIPE-Backend.slnx
 dotnet test SCRIPE-Backend.slnx
 
-# Frontend (Next.js 15/16)
+# Frontend (Vite + TanStack Router)
 pnpm --dir SCRIPE-Frontend build
 pnpm --dir SCRIPE-Frontend test
 pnpm --dir SCRIPE-Frontend lint
@@ -61,7 +61,7 @@ flutter analyze SCRIPE-Coach-App
 - Every module `DbContext` declares its `ModuleName` and `Schema`, owning its dedicated `outbox_messages` and `inbox_messages` tables.
 - Dates: Always store and compute timestamps in UTC (`DateTime.UtcNow`). All entities inherit `AuditableEntity`.
 
-### Frontend (Next.js / TypeScript)
+### Frontend (Vite + TanStack Router / TypeScript)
 - Sub-Module Isolation: Code lives in `src/modules/{module}/{sub-module}/`. No root-level `src/` or `locales/` inside modules.
 - Strict SOLID Data Flow: `View → ViewModel (hook) → Repository → Service → IApiService → HTTP`.
 - Localization: Sub-modules own their `locales/`. Primary sub-module absorbs shared keys. Eagerly wired via `module-registry.ts`.

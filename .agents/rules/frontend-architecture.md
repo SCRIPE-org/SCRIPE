@@ -13,7 +13,7 @@ description: "Frontend sub-module architecture, DI container, strict MVVM data f
 
 ## Module Structure (Sub-Module Architecture)
 
-Modules are organized into **sub-modules**. Each module root contains ONLY:
+Start with the owning workspace. Use `administration` for management features such as Identity. Keep Compliance separate. A single-module workspace can contain its named features directly. Modules are organized into **sub-modules**. Each module root contains ONLY:
 - `di.ts` — Central DI container for all sub-modules
 - `index.ts` — Public barrel exports
 - `{sub-module}/` — One directory per feature/page
@@ -23,7 +23,7 @@ All code and locales MUST live inside a named sub-module.
 
 ### Module Root Structure
 ```
-src/modules/{module-name}/
+src/modules/{workspace}/{module-name}/
 ├── di.ts                              # DI container (wires all sub-modules)
 ├── index.ts                           # Public barrel exports
 ├── {sub-module-a}/                    # Sub-module A
@@ -84,51 +84,39 @@ View → ViewModel (hook) → Repository → Service → IApiService → HTTP
 
 ---
 
-## DI Container Pattern
+## DI Container Pattern (`@modules/{module}/di`)
 
-### System Container (`src/modules/system/di.ts`)
-
-All system submodules register their services and repositories here:
+Each module category owns its isolated DI container (`src/modules/{workspace}/{module}/di.ts`) wired through `getModuleApiService("<MODULE_KEY>")` and never imports another business module's `di.ts` (`FE-018`):
 
 ```typescript
-// 1. Import service and repository
-import { MyService } from "./my-module/src/data/services/MyService";
-import { MyRepository } from "./my-module/src/data/repositories/MyRepository";
+// src/modules/{workspace}/{module}/di.ts
+import { getModuleApiService } from "@core/services/api-factory";
+import { MyService } from "./my-sub-module/src/data/services/MyService";
+import { MyRepository } from "./my-sub-module/src/data/repositories/MyRepository";
+import type { IMyRepository } from "./my-sub-module/src/domain/interfaces/IMyRepository";
 
-// 2. Import interface types
-import type { IMyRepository } from "./my-module/src/domain/interfaces/IMyRepository";
-
-// 3. Add to SystemContainer interface
-export interface SystemContainer {
+export interface ModuleContainer {
   myRepository: IMyRepository;
 }
 
-// 4. Wire in getSystemContainer()
-const myService = new MyService(apiService);
-_container = {
-  myRepository: new MyRepository(myService),
-};
+let _container: ModuleContainer | null = null;
 
-// 5. Add lazy getter
-export const systemContainer = {
-  get myRepository() {
-    return getSystemContainer().myRepository;
-  },
-};
-```
-
-### Consuming DI in ViewModels
-```typescript
-import { systemContainer } from "@modules/system/di";
-
-export function useMyViewModel() {
-  const { myRepository } = systemContainer;
-  // Use repository methods...
+export function getModuleContainer(): ModuleContainer {
+  if (!_container) {
+    const apiService = getModuleApiService("MY_MODULE");
+    const myService = new MyService(apiService);
+    _container = {
+      myRepository: new MyRepository(myService),
+    };
+  }
+  return _container;
 }
 ```
 
-### Non-System Modules (standalone DI)
-Non-system modules (e.g., `products`) have their own `di.ts` that creates a standalone container using `getModuleApiService("MODULE_KEY")`.
+### Consuming DI & Cross-Module Bridges in ViewModels
+- ViewModels consume their own module's container (`get{Module}Container()`) or `@core/services/module-bridges.ts` (`refreshSessionAccessToken()`, `getPermissionRepository()`).
+- **NEVER** import another module's `di.ts` container (`FE-018`), **NEVER** import `@modules/*` from `@core/**` (`FE-039`), and **NEVER** call `getModuleApiService`/`getCoreContainer` from `@core/ui/**` (`FE-040`).
+- Cross-cutting types shared across sub-modules inside a module category live in `@modules/{module}/shared`, `@modules/{module}/core`, or `@modules/{module}/types` (`FE-018`) with zero barrel cycles.
 
 ---
 
@@ -238,7 +226,7 @@ Uses `useCrudViewModel` from `@core/crud/hooks/useCrudViewModel` for standard CR
 
 ```typescript
 export function useMyViewModel() {
-  const { myRepository } = systemContainer;
+  const { myRepository } = getMyModuleContainer();
   
   const vm = useCrudViewModel<MyEntity, CreateReq, UpdateReq>(["my-entities"], {
     getAll: async (params) => {
@@ -256,15 +244,15 @@ export function useMyViewModel() {
 
 ---
 
-## Adding a New Submodule to System
+## Adding a New Sub-Module to a Module Category
 
-1. Create folder: `src/modules/system/{module-name}/`
+1. Create folder: `src/modules/{workspace}/{module}/{sub-module}/`
 2. Create layers: `src/domain/entities/`, `src/domain/interfaces/`, `src/data/services/`, `src/data/repositories/`, `src/data/mappers/`, `src/data/models/`, `src/presentation/viewmodels/`, `src/presentation/views/`
-3. Create `index.ts` barrel file at module root
-4. Register in `src/modules/system/di.ts`
-5. Add API endpoints to `src/core/config/api-endpoints.ts`
-6. Add permissions to `src/core/common/types/permissions.ts`
-7. Add route page in `src/app/(modules)/{route}/page.tsx`
+3. Create `index.ts` and `locales/` inside `{sub-module}/`, and route intra-module sibling contracts through `@modules/{module}/{shared,core,types}`
+4. Register in `src/modules/{workspace}/{module}/di.ts`
+5. Define endpoints in `{sub-module}/src/data/services/{sub-module}.endpoints.ts` (never global monolithic endpoint files)
+6. Add permissions to the module's `permission-constants.ts` and mirror in `@core/common/types/permissions.ts`
+7. Add a `createFileRoute` entry in `src/routes/_modules/({workspace})/{route}.tsx` and update core/module boundary & query-scope checks (`FE-018`, `FE-039`–`FE-041`)
 
 ---
 
@@ -288,9 +276,26 @@ export function useMyViewModel() {
 - **ALWAYS use `buildUrl()` for query param construction** in services
 - **ALWAYS null-coalesce DTO fields in mappers** (`dto.field ?? ""`)
 - **ALWAYS export from barrel files** (`index.ts`, `data/index.ts`, `domain/interfaces/index.ts`)
-- **Use `"use client"` directive** at top of all hooks and interactive components
+- **Keep browser and host code separate.** React components and hooks run in Vite without client directives. The Node session handlers live in `server/session/` and must stay out of the browser graph.
 - **Use the CLI for new modules:** `scripe new-module` handles auto-wiring
 - **NEVER create root-level `src/` or `locales/` folders** in a module — use sub-modules only
 - **EVERY sub-module owns its own `locales/`** — shared keys go in the primary sub-module
 - **Register sub-module locales individually** in `core/locales/module-registry.ts`
+- **NEVER import `@modules/*` from `src/core/**`** (`FE-039`), never import `src/data/services/*` from presentation layers (`FE-012`) or `src/core/ui/*` (`FE-040`), never import another business module's `di.ts` (`FE-018`), and scope TanStack `queryKey`s by effective security/tenant scope (`FE-041`)
 - **Avoid manual `useMemo` for lightweight derived values and NEVER use nested/optional-chained property dependency mismatches** (preserves React Compiler auto-memoization)
+
+## Module ownership and loading
+
+Keep one application shell. It owns routing, providers, identity, tenant changes and locale selection. Consumers depend on typed capabilities. Resolve the owner at the composition boundary. Avoid importing another feature's view models, repositories or DI implementation. Use type-only imports for contracts.
+
+For synchronous hooks, publish a narrow entry point in the owning feature. Keep authorization, refresh and cancellation there. For asynchronous operations use the registered bridge inside the query or action. Check relative paths, aliases and re-exports. A public entry point that imports a feature barrel can still pull an entire workspace into login.
+
+Keep page components at TanStack split boundaries. Check per-route `codeSplitGroupings` overrides against the Vite defaults. Compare the compiled login request graph and gzip totals before and after changing public exports. Avoid a static barrel export of the same lazy view. Keep data and constants used before loading a view in dependency-light modules. Validate the generated route tree, permission manifest, deep links and EN/AR behavior. See the [frontend assessment](../../docs/adr/frontend-module-boundaries.md).
+
+## Shared view responsibilities
+
+Keep GenericCrudView as the public entry point. Tables, cards and Kanban consume type-only column and action contracts directly. Keep screen configuration separate from compatibility props. Pure transformations, including import parsing, belong outside React. Keep permission decisions and tenant-specific data with the existing owners.
+
+Review FE-020 findings over 300 lines in deep scans. Start with files that combine state, authorization, data transformation and rendering. Check what changed relative to the base branch. Avoid arbitrary splits and new exception markers just to meet a line count. Preserve public exports, field restrictions, request ordering, keyboard behavior, design tokens and both language directions.
+
+Preserve the ordered route bindings in src/core/config/app-route-manifest.ts. Import each domain list directly from ./route-manifest/ and spread the named array into APP_ROUTE_MANIFEST. Keep lifecycle flags on retired URLs. Run FE-051 and route parity tests after changing a binding. Verify the backend menu-provider fixtures are present before reporting permission parity.

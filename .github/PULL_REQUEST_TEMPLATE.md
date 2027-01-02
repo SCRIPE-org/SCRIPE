@@ -21,7 +21,7 @@ Closes #<!-- Issue Number -->
 
 - [ ] Meta-Repo / Root orchestration (`AGENTS.md`, `scripe.config.json`, Compose)
 - [ ] `SCRIPE-Backend` (.NET 10 Web API)
-- [ ] `SCRIPE-Frontend` (Next.js 16 Web Portal)
+- [ ] `SCRIPE-Frontend` (Vite + TanStack Router Web Portal)
 - [ ] `SCRIPE-Coach-App` (Flutter Mobile App)
 - [ ] `SCRIPE-Dev-Tools` (CLI & Studio)
 - [ ] `SCRIPE-Website` (Public Portal)
@@ -34,6 +34,7 @@ Closes #<!-- Issue Number -->
 - [ ] **Submodule Integrity:** Submodule commits have been pushed to their respective remotes *before* updating root pointers.
 - [ ] **Zero Warning Policy:** Code compiles cleanly with 0 warnings/errors.
 - [ ] **Security & Privacy:** No credentials, tokens, or PII exposed.
+- [ ] **Dependencies:** For changed packages or tools, verified the latest compatible stable release, reviewed pins and lockfiles, and ruled out automatic downgrades. For AstraFlow, compared the backend family and root CLI pins per [Dependency upgrades](https://github.com/SCRIPE-org/SCRIPE/blob/development/AGENTS.md#dependency-upgrades).
 - [ ] **Testing:** Verified locally using corresponding CLI / test commands.
 
 ---

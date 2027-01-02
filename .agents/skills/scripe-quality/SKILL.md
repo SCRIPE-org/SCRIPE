@@ -70,7 +70,7 @@ scripe e2e auth                # Run specific test suite
 
 When concluding a turn, the agent MUST summarize the verification evidence:
 - Backend build: Exit code and warning count.
-- Frontend build: Turbopack/Next.js output.
+- Frontend build: Vite client assets and the Node request host.
 - `arch-check`: Confirming 0 architectural violations.
 - Tests executed: Number of test files and tests passed.
 

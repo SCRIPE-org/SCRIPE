@@ -62,8 +62,8 @@ Verify that the CLI wired:
     <PackageReference Include="AstraFlow.Generators" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
     ```
     This guarantees compile-time source generated mappings (`[AstraGenerateMapping]`) operate with zero reflection and prevents `error CS0121` compiler call ambiguity.
-  - Central Package Management (CPM): Package versions are governed centrally in `SCRIPE-Backend/Directory.Packages.props`. Never specify hardcoded `Version="..."` in project files.
-- Frontend: `di.ts`, `module-registry.ts`, Next.js route `src/app/(modules)/{route}/page.tsx`
+  - Central Package Management (CPM): Package versions are governed centrally in `SCRIPE-Backend/Directory.Packages.props`. Never specify hardcoded `Version="..."` in project files. Follow [Dependency upgrades](../../../AGENTS.md#dependency-upgrades) and keep generated dependencies aligned with the tested manifests and lockfiles.
+- Frontend: `di.ts`, `module-registry.ts`, TanStack `createFileRoute` entry `src/routes/_modules/({workspace})/{route}.tsx`
 - Run: `scripe build backend && scripe build frontend`
 
 ---
@@ -75,3 +75,11 @@ The following operations are classified as **`DESTRUCTIVE`**:
 - `scripe remove-feature <Mod> <Entity>`
 
 > ⚠️ **MANDATORY POLICY:** Agents MUST request explicit user confirmation before executing any destructive removal command. Never pass `--confirm` or `-y` to destructive commands without prior user consent.
+
+## Frontend generation checks
+
+Dry-run a static path and a quoted parameter path such as `scripe new-page 'invoices/$id' --dry-run`. Inspect the generated route destination, page split, provider imports, permission metadata and locale ownership. The shell should register capabilities explicitly. Avoid cross-feature private imports and large dependencies in eager route definitions. Check that route-level split groups still include the component. Run `scripe arch-check --target frontend --rules FE-022` and `scripe build frontend --strict --json`. Compare login assets with the existing benchmark when the shell changes.
+
+For generated CRUD features, pass typed configuration to the shared view. Avoid copying table state, authorization logic, import parsing or confirmation handlers into generated views. Keep route declarations small and separate presentation, query orchestration and pure transformations. Check both generated output and template changes. Run `scripe arch-check --target frontend --rules FE-020` on a populated fixture when changing templates and inspect any result above 300 lines. A dry run alone cannot verify the generated files.
+
+Validate generated route bindings against the active manifest structure. Keep route declarations and lifecycle settings synchronized with the TanStack route tree and verify deep links with both language directions.
