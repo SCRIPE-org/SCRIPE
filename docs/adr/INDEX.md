@@ -1,6 +1,6 @@
 # SCRIPE Canonical Architecture Decision Ledger (`docs/adr/INDEX.md`)
 
-> **Authority:** Single canonical index and persistent ledger of all SCRIPE platform Architecture Decision Records (`ADR-001` through `ADR-049`).  
+> **Authority:** Single canonical index and persistent ledger of all SCRIPE platform Architecture Decision Records (`ADR-001` through `ADR-052`).  
 > **Immutability & Supersession Law:** Architecture Decision Records are **never deleted**. When a decision evolves or is replaced, its historical entry remains intact and its status transitions explicitly to `SUPERSEDED by ADR-NNN`, `PARTIALLY SUPERSEDED by ADR-NNN`, or `ACTIVE (PROPOSED-SUPERSEDED by ADR-NNN)`.
 
 ---
@@ -22,7 +22,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 
 ---
 
-## 2. Master Platform ADR Summary Registry (`ADR-001` – `ADR-049`)
+## 2. Master Platform ADR Summary Registry (`ADR-001` – `ADR-052`)
 
 | ID | Title | Date | Lifecycle Status | Primary Domain / Source |
 |---|---|---|---|---|
@@ -73,10 +73,11 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 | **ADR-045** | Business Ownership (`OwnerUserId`) vs Audit Provenance (`CreatedBy`) & Dead Construct Retirement | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 1–3 (`INDEX.md` §4) |
 | **ADR-046** | Six-Class Principal Privilege Charter, Customer Lockbox Support Access & Coarse-RLS / Rich-PDP Boundary | 2026-12-06 | `ACTIVE (IMPLEMENTED)` | Enterprise AuthZ Track 0–3 (`INDEX.md` §4) |
 | **ADR-047** | Functional Modularity, Capability-Aware Commercial Settlement, Unified Personnel Directory & Sovereign Commercial Workspaces | 2026-12-09 | `ACTIVE` | [`./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md`](./ADR-047-functional-modularity-commercial-settlement-and-capability-composability.md) |
-| **ADR-048** | Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement | 2026-12-09 | `ACTIVE` | [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md) |
+| **ADR-048** | Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement | 2026-12-09 | `PARTIALLY SUPERSEDED by ADR-052 (§2.3)` | [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md) |
 | **ADR-049** | Unified Data Exchange, Branded Reporting & Synchronous Document Generation Architecture (`BE-046`–`BE-049`, `FE-038`) | 2026-12-11 | `ACTIVE` *(Extends ADR-041)* | [`./ADR-049-unified-data-exchange-reporting-and-document-generation.md`](./ADR-049-unified-data-exchange-reporting-and-document-generation.md) |
 | **ADR-050** | Enterprise Modular Monolith Boundary Enforcement & Zero-Cycle Governance (`BE-008`, `BE-050`, `BE-051`, `FE-018`, `FE-039`–`FE-041`) | 2026-12-13 | `ACTIVE (IMPLEMENTED)` | Modular Monolith Hardening (`INDEX.md` §4) |
 | **ADR-051** | Database update orchestration | 2027-01-01 | `PROPOSED` | [ADR-051](./ADR-051-database-update.md) |
+| **ADR-052** | 4-Plane Context Isolation, Customer Lockbox Support Access, M:N Branch-Department & Hybrid Phase-1 Branch DB RLS | 2027-01-02 | `ACTIVE` *(Partially Supersedes ADR-048 §2.3)* | [`./ADR-052-branch-db-rls-and-enterprise-support-lockbox.md`](./ADR-052-branch-db-rls-and-enterprise-support-lockbox.md) |
 | **ADR-V001..V030** | Football Academy OS MVP Domain Architecture Decisions (Vertical Pack) | 2026-10 | `HISTORICAL` *(Vertical Namespace)* | `a7941ba~1:SCRIPE-Vertical/football-academy-os/mvp/` |
 
 ---
@@ -402,7 +403,7 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 
 ---
 
-## 4. Registered Post-Ledger ADRs (`ADR-041` – `ADR-048`)
+## 4. Registered Post-Ledger ADRs (`ADR-041` – `ADR-052`)
 
 ### ADR-041: SCRIPE Data Exchange Studio — 3-Project `DataTransfer` Module, Cross-Module Contract Boundary, Security Controls & Dual-Mode Persistence
 - **Status:** ACTIVE (`ACCEPTED`)
@@ -448,15 +449,33 @@ On `2026-11-14` (commit `e0de1f7`), `.agents/memory/DECISION_LEDGER.md` (`ADR-00
 - **Summary:** Separates the 6 orthogonal capability axes, removes unjustified cross-module startup `FATAL` locks in `ModuleRegistration.cs`, introduces `CommercialSettlementMode` / `ExternalSettlementStatus` / `ICommercialCapabilityResolver` (non-instantiating `IServiceProviderIsService` + fail-closed settlement policy, zero fake `Paid` states), defines versioned zero-reflection allowlisted Outbox `CommercialCommitmentEvents`, establishes `IPersonnelDirectoryReader` (`Hrms` primary + `PartyKernel` fallback with zero circularity), retires silent `FeaturePackExpansion`, adds neutral `enterprise-core` / `enterprise-commerce` editions, makes `SportsCore` optional in `Venue`/`CRM`, fixes `ManualAdjustment` snapshots, and promotes `CatalogPricing` (`/catalog-pricing/*`) and `Finance` (`/finance/*`) to sovereign workspaces alongside Tailwind CSS `4.3.5` `FE-037` parity.
 
 ### ADR-048: Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement
-- **Status:** ACTIVE (`ACCEPTED` — Complements `ADR-012`, `ADR-014`, `ADR-019`, `ADR-025`–`ADR-027`, Reserved `ADR-046`, `ADR-047`)
+- **Status:** `PARTIALLY SUPERSEDED by ADR-052 (§2.3)` *(Accepted; §2.1, §2.2 & §2.4 remain `ACTIVE`; §2.3 prohibition on pushing `BranchId` into DB RLS is partially superseded by `ADR-052` Phase-1 `(TenantId, BranchId)` native RLS while App-PDP retains M:N `DepartmentId`, `SiteId`, `FacilityResourceProfileId` & Consolidated Invoice redaction; Complements `ADR-012`, `ADR-014`, `ADR-019`, `ADR-025`–`ADR-027`, Reserved `ADR-046`, `ADR-047`)*
 - **Date:** 2026-12-09
 - **Canonical Specification:** [`./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md`](./ADR-048-line-level-financial-scope-organization-core-enforcement-and-rls-placement.md)
 - **Summary:** Introduces explicit `OperationalScopeLevel` and `IOperationalScopeAccessResolver.HasTenantWideScopeAsync` (eliminating null-scope bypasses, PAT owner shortcuts, future-dated grant activation, and unguarded grant revocation), adds line-level operational scope, `IEntityTypeRegistry` provenance, and `PaymentAllocationLine` / `PaymentRefundLine` settlement tables (`380/380` RLS Tier A tables across `22` modules, `66/66` synced DbContexts), enforces the exact accounting invariant (`Sum(VisibleLines) + RedactedLinesAmount == Invoice.TotalAmount`) on cross-branch consolidated invoices, hardens `OrganizationCore` / `Hrms` / `Venue` fail-closed operational scope, enforces Frontend tenant-keyed query/context parity, and formalizes Coarse 3-DB Tenant RLS vs App-Layer PDP placement while honoring Section 8 frozen blockers (`ODB-01..09`).
+
+### ADR-049: Unified Data Exchange, Branded Reporting & Synchronous Document Generation Architecture
+- **Status:** ACTIVE (`ACCEPTED` — Extends `ADR-041`)
+- **Date:** 2026-12-11
+- **Canonical Specification:** [`./ADR-049-unified-data-exchange-reporting-and-document-generation.md`](./ADR-049-unified-data-exchange-reporting-and-document-generation.md)
+- **Summary:** Consolidates bulk data exchange, branded reporting, and synchronous document generation behind `DataTransfer` (3-slice ownership: `DataExchange`, `Reporting`, `Governance`) and stateless `Core.Infrastructure/Documents` (`IDocumentGenerationService` vs normal-RLS `IReportDatasetProvider`, `BE-046`–`BE-049` banning 3rd-party doc libraries inside business modules), enforces white-label WCAG `>= 4.5:1` contrast safety via `DocumentBrandContextResolver`, preserves international `+phone` values via OpenXML `QuotePrefix` while enforcing RFC-4180 CSV CWE-1236 formula neutralization, and converges Frontend export/download flows on `@core/ui/data-exchange` + `@core/common/file-download` (`FE-038`).
 
 ### ADR-050: Enterprise Modular Monolith Boundary Enforcement & Zero-Cycle Governance
 - **Status:** ACTIVE (`IMPLEMENTED`)
 - **Date:** 2026-12-13
 - **Summary:** Closes backend/frontend/mobile `scripe arch-check` blind spots (`BE-008` module cycles + cross-module / Application->Infrastructure project refs, `BE-050` handler `IServiceProvider` service locator ban, `BE-051` Application-layer `Microsoft.EntityFrameworkCore` / `Microsoft.AspNetCore.App` reference ceiling with explicitly tracked exceptions `CatalogPricing`, `CustomFields`, `Entitlements`, `Finance` for EF Core and `CRM`, `DataTransfer` for AspNetCore, plus `FE-039` core-to-module isolation, `FE-040` Core UI direct API/container prohibition, `FE-041` effective security-scope TanStack `queryKey` isolation, recursive `FE-018` sibling/cross-module `di.ts` isolation via `shared`/`core`/`types` barrels, and `MO-004` mobile token hygiene), adds `ModularMonolithArchitectureTests` (`API.UnitTests`) and CI workflow gates across `SCRIPE-Backend`, `SCRIPE-Frontend`, and `SCRIPE` meta-repo, eliminates all 98 intra-module barrel cycles via `@core/services/module-bridges.ts` and `@core/common/types/*`, and establishes explicit Cross-Workstream Dependency & Exception tracking without modifying Section 8 frozen UI/UX surfaces.
+
+### ADR-051: Database Update Orchestration
+- **Status:** `PROPOSED` (`SCRIPE-1183`)
+- **Date:** 2027-01-01
+- **Canonical Specification:** [`./ADR-051-database-update.md`](./ADR-051-database-update.md)
+- **Summary:** Defines single-build CLI-to-API database update orchestration across Single and Multi-DB topologies, keeping provider DDL, connection resolution, runtime role checks, RLS policy enforcement, isolation canaries, and seeder execution owned by the Host API without passing database credentials on the CLI command line.
+
+### ADR-052: 4-Plane Context Isolation, Enterprise Customer Lockbox Support Access, M:N Branch-Department Model & Hybrid Phase-1 Branch DB RLS
+- **Status:** ACTIVE (`ACCEPTED` — Partially Supersedes `ADR-048` §2.3; Complements `ADR-013`, `ADR-015`, `ADR-019`, `ADR-025`, `ADR-030`, `ADR-032`, `ADR-037`, `ADR-046`, `ADR-048`)
+- **Date:** 2027-01-02 (`SCRIPE-1188` / `SCRIPE-1189`..`1192`)
+- **Canonical Specification:** [`./ADR-052-branch-db-rls-and-enterprise-support-lockbox.md`](./ADR-052-branch-db-rls-and-enterprise-support-lockbox.md)
+- **Summary:** Establishes four strict non-overlapping context planes (Platform Control Plane, Support Access / Break-Glass, Multi-Org Membership Switcher, and In-Tenant `[Org] > [Branch] [Dept]` scope chips), remediates Track 1 (`SCRIPE-1189`) drill-down logout/reload/`Switch Here` lockouts via `IsPlatformHomeActor` 3-DB RLS (`app.is_platform_home_actor` / `scripe_is_platform_home_actor` / `IS_PLATFORM_HOME_ACTOR`), hardens impersonation (`60m` TTL cap, mandatory `TenantContext` grant, signed server principal hydration, PAT/impersonation header/grant blocks) and 18 `Hrms` + `OrganizationCore.GetTeamMembers` cross-branch read guards, schedules Track 2 (`SCRIPE-1190`) Customer Lockbox + Knock-to-Enter + Smart Four-Eyes Break-Glass + full impersonation retirement + Hard Deny-List, and locks Track 3–4 (`SCRIPE-1191`..`1192`) `ADR-013` M:N `BranchDepartment` + Phase-1 `(TenantId, BranchId)` native 3-DB RLS while retaining M:N `DepartmentId` and Consolidated Invoice redaction math in App-PDP.
 
 ## Module readiness reviews
 
