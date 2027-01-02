@@ -1,6 +1,6 @@
 # ADR-048: Line-Level Financial Operational Scope, Redacted Consolidated Invoices, OrganizationCore Fail-Closed Enforcement & Coarse-RLS / App-PDP Placement
 
-- **Status:** Accepted
+- **Status:** Accepted *(Partially Superseded by [`ADR-052`](./ADR-052-branch-db-rls-and-enterprise-support-lockbox.md) for §2.3 Phase-1 `(TenantId, BranchId)` native DB RLS; §2.1, §2.2, §2.4, and App-PDP ownership of M:N `DepartmentId`, `SiteId`, `FacilityResourceProfileId` & Consolidated Invoice redaction remain Active)*
 - **Date:** 2026-12-09
 - **Deciders:** SCRIPE Platform Architecture Board (Chief Architect, Security Lead, Org Scope Security Lead, Review Lead, Executive Orchestrator)
 - **Modules Affected:** `Core.Domain`, `Core.Application`, `Core.Infrastructure`, `Identity`, `OrganizationCore`, `CatalogPricing`, `Finance`, `Hrms`, `Venue`, `Academy`, `SCRIPE-Frontend`
@@ -63,6 +63,8 @@ In `Finance.Domain`, `Finance.Application`, and `Finance.Infrastructure` (`2124b
    - **Line-Level Settlement Authorization:** `AllocatePaymentCommandHandler` and `RefundPaymentCommandHandler` authorize every targeted `CustomerInvoiceLine` individually, reject unauthorized lines fail-closed, persist `PaymentAllocationLine` / `PaymentRefundLine` attribution rows (`Sum(lines) == header Amount`), and forbid Branch A from allocating or refunding funds attributed to Branch B's lines.
 
 ### 2.3 Multi-Provider 3-DB Migrations & Coarse-RLS / App-PDP Placement Law
+
+> **Supersession Note (`2027-01-02`, [`ADR-052`](./ADR-052-branch-db-rls-and-enterprise-support-lockbox.md) §2.4):** `ADR-052` partially supersedes the `BranchId` prohibition below for Track 3 Phase-1 native DB-level RLS (`(TenantId, BranchId)` composite SARGable predicates across PostgreSQL, SQL Server, and Oracle), while retaining App-PDP ownership for M:N `DepartmentId`, `SiteId`, `FacilityResourceProfileId`, and Consolidated Invoice redaction math.
 
 In `SCRIPE-Backend` (`62d91a49b`):
 - **Placement Law:**
